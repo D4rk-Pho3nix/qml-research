@@ -1,0 +1,7 @@
+{
+  "summary": "Proposes an adaptive momentum rule for CNN training that raises or lowers momentum from each epoch's error change, removing momentum hyperparameter tuning. Tested on REMBRANDT brain cancer, NIH Chest X-ray and COVID-19 CT. Reduced SGD classification error from 6.12% to 5.44% and beat Adam and RMSprop.",
+  "key_method": "Momentum is adjusted each epoch according to error variation within backpropagation gradient descent, so the weight update adapts without a hand-tuned momentum constant. Compared against SGD, Adam and RMSprop, and applied to pre-trained CNNs (Xception, ResNet50, VGG16) on three medical image datasets.",
+  "introduction": "Deep neural networks and large medical image sets enable faster, more accurate diagnosis, including in neuro-oncology. CNNs learn features automatically. Plain gradient descent converges slowly with high steady error; constant momentum helps but needs costly hyperparameter tuning, motivating adaptive momentum.",
+  "conclusion": "The adaptive algorithm converged faster and reduced steady-state misadjustment. Test accuracy was 95% (brain tumor), 85% (chest X-ray) and 93% (COVID-19). It beat pre-trained benchmarks on REMBRANDT and chest X-ray with about 60% faster execution time.",
+  "shortcomings": "Authors' own limits: not stated. Visible: only three datasets; chest X-ray accuracy is lowest at 85%; the error reduction from 6.12% to 5.44% is modest; no variance or significance testing described; purely classical optimizer, no quantum component."
+}

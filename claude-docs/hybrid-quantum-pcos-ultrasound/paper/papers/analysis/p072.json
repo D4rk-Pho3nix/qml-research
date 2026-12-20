@@ -1,0 +1,7 @@
+{
+  "summary": "FCAU-Net adds Fuzzy Contrast Enhanced preprocessing and a Feature Fusion Context module to Attention U-Net for PCOS detection on a public ultrasound dataset of 3,800 images. Final accuracy is not visible in the pack; the abstract is truncated.",
+  "key_method": "Fuzzy Contrast Enhanced imaging prepares the data. A Feature Fusion Context module in Attention U-Net extracts context and position weights from feature maps. Originals are held out for testing; 3040 images were augmented to 45,600 for training and validation, split 80:20.",
+  "introduction": "Not stated in pack. The abstract says traditional PCOS diagnosis (clinical evaluation, radiology, surgery) is time-consuming, costly and not always reliable, motivating a deep learning model for more accurate and efficient diagnosis.",
+  "conclusion": "Not stated in pack. The abstract reports Attention U-Net initially achieved over 80% accuracy among the compared models (DenseNet, AlexNet, VGG19, ResNet, U-Net), before the proposed modifications; the final result is cut off.",
+  "shortcomings": "Authors' own limits not stated in pack; a conclusion section covering challenges and future work exists but is not shown. Visible: one public dataset, no external validation, and heavy augmentation of 3040 images to 45,600. Final metrics are unavailable here."
+}

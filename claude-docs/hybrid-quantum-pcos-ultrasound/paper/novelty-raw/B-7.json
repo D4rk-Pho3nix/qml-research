@@ -1,0 +1,42 @@
+[
+ {
+  "title": "HQCNN: A Hybrid Quantum-Classical Neural Network for Medical Image Classification",
+  "url": "https://arxiv.org/html/2509.14277v1",
+  "snippet": "# HQCNN: A Hybrid Quantum-Classical Neural Network for Medical Image Classification\n## 2 Related Work\nQNNs based on Variational Quantum Circuits (VQCs) have emerged as expressive models capable of representing complex nonlinear functions using a limited number of qubits \\. These circuits leverage qu"
+ },
+ {
+  "title": "Quantum Machine Learning and Data Re-Uploading: Evaluation on Benchmark and Laboratory Medicine Datasets | medRxiv",
+  "url": "https://www.medrxiv.org/content/10.1101/2025.05.14.25327605v1.full-text",
+  "snippet": "# ABSTRACT\nMethods Four datasets containing between 2 and 30 features were selected for evaluation. The quantum re-uploading algorithm was compared against variational quantum classifiers, quantum neural networks and four, commonly used classical machine learning algorithms. Initial, baseline compar"
+ },
+ {
+  "title": "A hybrid classical-quantum approach for medical image classification | Scientific Reports",
+  "url": "https://www.nature.com/articles/s41598-026-70175-4",
+  "snippet": "# Abstract\nWith millions of medical data being produced daily, it is important to leverage current technology to improve the healthcare system. As traditional deep learning models are unable to effectively handle high-dimensional data, a hybrid classical-quantum approach is used to enhance tradition"
+ },
+ {
+  "title": "Data re-uploading for a universal quantum classifier – Quantum",
+  "url": "https://quantum-journal.org/papers/q-2020-02-06-226",
+  "snippet": "# Data re-uploading for a universal quantum classifier\n## Cited by\n\\ Gabriele Agliardi and Enrico Prati, \"Optimal Tuning of Quantum Generative Adversarial Networks for Multivariate Distribution Loading\", Quantum Reports 4 1, 75 (2022).\n\n\\ Jonas Landman, Natansh Mathur, Yun Yvonna Li, Martin Strahm, "
+ },
+ {
+  "title": "Quantum-Enhanced Transfer Learning for MS Lesion Detection in MRI: A Hybrid Classical-Quantum Framework | medRxiv",
+  "url": "https://www.medrxiv.org/content/10.1101/2025.11.16.25340339v1.full-text",
+  "snippet": "# 3 Methods\n## 3.3 Hybrid classical-quantum model\nIn this study, we introduced hybrid classical-quantum models including QCNN, QDenseNet121, QResNet50, and QEfficientNet-B3 that integrate classical convolutional feature extraction with a variational quantum circuit to construct a quantum-enhanced cl"
+ },
+ {
+  "title": "Architectural Robustness to Label Noise Using Variational Quantum Circuits for Medical Image Classification",
+  "url": "https://arxiv.org/html/2610.16153v1",
+  "snippet": "# Architectural Robustness to Label Noise Using Variational Quantum Circuits for Medical Image Classification\n## 2 Proposed Architecture\nIn this section, we present our proposed hybrid quantum-classical transfer learning framework for medical image classification. The sequential classical-quantum-cl"
+ },
+ {
+  "title": "QSupCon Model Leverages Quantum Machine Learning To Tackle Data Scarcity In Image Classification",
+  "url": "https://quantumzeitgeist.com/qsupcon-model-leverages-quantum-machine-learning-to-tackle-data-scarcity-in-image-classification",
+  "snippet": "# QSupCon Model Leverages Quantum Machine Learning to Tackle Data Scarcity in Image Classification\nThe QSupCon model is a quantum-powered supervised contrastive learning model designed to address data scarcity in deep learning models, particularly in fields like medical applications. The model uses "
+ },
+ {
+  "title": "Quantum Hamiltonian Embedding of Images for Data Reuploading Classifiers",
+  "url": "https://arxiv.org/html/2407.14055v2",
+  "snippet": "# Quantum Hamiltonian Embedding of Images for Data Reuploading Classifiers\n## 1 Introduction\nConstruction of a quantum classifier based on the quantum Hamiltonian embedding approach and the data reuploading circuit;\n- •\nResults from numerical experiments show that the proposed model could outperform"
+ }
+]

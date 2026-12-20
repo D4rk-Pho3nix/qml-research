@@ -1,0 +1,7 @@
+{
+  "summary": "Proposes MDU-CNN, a Multi-Dimensional U-Convolutional Neural Network as a successor to U-Net for multimodal biomedical image segmentation. Tested on five datasets, it reports improvements of 1.32%, 5.19%, 4.50%, 10.23% and 0.87%, with large gains on difficult images.",
+  "key_method": "Modifies U-Net with encoder-decoder convolution paths using pre-processing to make the two feature mappings more similar, plus Inception-inspired multidimensional blocks for multi-resolution analysis, giving a lighter, lower-memory network.",
+  "introduction": "Skin lesion segmentation is hard because shapes and sizes vary, and manual segmentation is arduous. Melanoma is deadly and early detection matters. Encoder-decoder networks can lose location information. The study aims for an efficient non-invasive computerized tool based on deep learning segmentation.",
+  "conclusion": "Authors examined U-Net, assumed an encoder-decoder feature mismatch, and added matched convolution paths and multidimensional blocks, yielding MDU-CNN. They used five public, distinct biomedical datasets, each with its own difficulty. Remaining conclusion text is cut off in the pack.",
+  "shortcomings": "Limitations not stated in the pack. Visible: the metric behind the five improvement figures is not stated; gains on easy images are small; datasets are mixed modalities; no statistical testing, clinical validation or runtime figures given in pack."
+}

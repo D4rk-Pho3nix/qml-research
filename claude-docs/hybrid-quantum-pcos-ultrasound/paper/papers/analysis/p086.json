@@ -1,0 +1,7 @@
+{
+  "summary": "Classifies four tongue lesion types plus normal tongue from images of 623 patients using VGG19, ResNet50, ResNet101, GoogLeNet and fusion-based majority voting (FBMV). Binary accuracy rose from 93.53% (ResNet101) to 95.15% with FBMV; five-class accuracy rose from 83.93% (VGG19) to 88.76%.",
+  "key_method": "A new clinic dataset in five classes (coated, geographic, fissured, median rhomboid glossitis, normal). Four DCNNs are evaluated, then FBMV combines their outputs; the authors say FBMV is applied for the first time in the literature for this task.",
+  "introduction": "Tongue examination is noninvasive and routine, but clinical evaluation is subjective and depends on physician experience. AI can give objective assessment. Earlier work classified oral lesions with transfer learning (ResNet50, VGG16, InceptionV3, Xception, VGG19, DeIT, MobileNet).",
+  "conclusion": "FBMV gave over 95% accuracy for two classes and 88% for five classes. Authors plan to enlarge the dataset, compensate for its unbalanced class distribution and add lesion classes, to help clinicians diagnose and screen tongue lesions.",
+  "shortcomings": "Admitted: dataset is small and unbalanced (67 to 175 images per class); more lesion classes are needed. Seen: images come from one dental clinic; external validation, data split and per-class results are not stated in the pack."
+}

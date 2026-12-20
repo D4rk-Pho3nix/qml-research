@@ -1,0 +1,7 @@
+{
+  "summary": "QDCGAN adds a quantum computing layer to a DCGAN to denoise brain MRI from BraTS, using TensorFlow Quantum. Reports PSNR up 7.35% and SSIM up 3.4% (conclusion: versus DCGAN), beating median filtering and BM3D.",
+  "key_method": "Entangled light-path quantum imaging framework feeding a DCGAN. Training loss combines adversarial, pixel-wise reconstruction, perceptual and quantum-regularized terms. Evaluated on grayscale BraTS brain MRI with qualitative, quantitative, baseline and statistical comparisons.",
+  "introduction": "Noise degrades medical images (CT, MRI, X-ray, ultrasound) and can cause misdiagnosis. Denoising restores the original signal and detail, improving clarity and diagnostic reliability. GANs are widely used, and quantum imaging is argued to surpass conventional optical resolution limits.",
+  "conclusion": "QDCGAN removes noise while preserving anatomical information, beating median filtering and BM3D, with PSNR and SSIM up 7.35% and 3.4% over DCGAN. Authors say gaps remain and several areas need further work.",
+  "shortcomings": "Authors say gaps remain and note GAN gradient instability and mode collapse; section 7.2 details are not in the pack. Visible: only grayscale brain MRI from one dataset; image-quality metrics only, no downstream diagnostic test."
+}

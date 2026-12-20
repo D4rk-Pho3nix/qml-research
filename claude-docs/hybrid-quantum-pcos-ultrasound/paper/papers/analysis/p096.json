@@ -1,0 +1,7 @@
+{
+  "summary": "Proposes involutional neural networks (InvNets) for benign versus malignant breast cancer classification from MRI, paired conceptually with IoT wearable devices (smart bra). After augmentation the authors report 100% training, 98.5% validation and 98.6% testing accuracy.",
+  "key_method": "InvNets use a location-specific, channel-agnostic involution kernel instead of convolution to cut parameters. Pipeline: 1480 Kaggle MRIs (740 benign, 740 malignant), pixel normalization, median filter, augmentation to 4440 images (2220 per class), InvNets feature extraction and classification.",
+  "introduction": "Breast cancer is the most common cancer and leading cause of cancer death in women, with over 2.3 million yearly cases. Early detection improves recovery. Smart-bra wearables could help, but have limited accuracy and false results, motivating MRI-based deep learning with InvNets.",
+  "conclusion": "InvNets reduce CNN computational cost and capture fine features in medical images. The authors present an optimization-based classification technique with image processing that lowers complexity and false positives, and claim it supports early, timely breast cancer diagnosis.",
+  "shortcomings": "Authors acknowledge smart-bra limits: limited accuracy, implementation problems, false positives and negatives. Visible limits: wearable component not evaluated with data; one public Kaggle MRI set; 100% training accuracy suggests overfitting; pack does not say whether augmentation preceded the split."
+}

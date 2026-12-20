@@ -1,0 +1,7 @@
+{
+  "summary": "Extended ML technique for PCOS detection on 594 ovary ultrasound images: transfer-learning CNN feature extraction, then stacking ensemble classification. Best results used a VGGNet16 extractor with a stacking ensemble; authors report higher accuracy and shorter training time than existing ML methods.",
+  "key_method": "Images converted to grayscale and resized to 224x224. CNN with pretrained models extracts a reduced feature set; stacking ensemble (conventional base learners, bagging or boosting meta-learner) classifies PCOS versus non-PCOS. Three other techniques were compared.",
+  "introduction": "not stated. Abstract: PCOS is a common endocrine disorder and a main cause of anovulatory infertility; manual cyst identification is error-prone, so an intelligent computer-aided cyst detection system is proposed.",
+  "conclusion": "Authors call the work a pioneering PCOS study combining conventional and deep learning. Transfer-learning CNN features plus stacking ensemble outperformed traditional ML approaches, which were less accurate and needed tedious image-processing steps.",
+  "shortcomings": "Authors note deep learning's heavy computation and time cost generally. Visible: small dataset (594 images, 306 PCOS, 288 non-PCOS), 123 from internet sources, mixed formats; labels from two radiologists; no external validation stated in pack."
+}

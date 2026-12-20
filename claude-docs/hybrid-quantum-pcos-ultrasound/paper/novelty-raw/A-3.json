@@ -1,0 +1,42 @@
+[
+ {
+  "title": "Quantum-Classical Architectures in Medical Imaging | Javad Chaharlang, PhD posted on the topic | LinkedIn",
+  "url": "https://www.linkedin.com/posts/javad-chaharlang-phd-7b417555_quantummachinelearning-medicalimaging-activity-7513983371606159360-YLIN",
+  "snippet": "🩻 One Medical Image, Three Hybrid Quantum–Classical Architectures Where exactly does the quantum component fit? In our recent review of hybrid quantum–classical approaches to COVID-19 medical imaging, we organized the architectures into three families based on the placement and role of the quantum c"
+ },
+ {
+  "title": "Quantum-Refined Latent Diffusion: A Hybrid Generative Framework for Imbalanced ECG Classification | medRxiv",
+  "url": "https://www.medrxiv.org/content/10.64898/2026.04.09.26350502v1.full-text",
+  "snippet": "# Quantum-Refined Latent Diffusion: A Hybrid Generative Framework for Imbalanced ECG Classification\n## Abstract\nThe QLR module applies a bounded residual correction guided by Maximum Mean Discrepancy minimization to align synthetic latent distributions with real class-specific latent banks. A lightw"
+ },
+ {
+  "title": "Architectural Robustness to Label Noise Using Variational Quantum Circuits for Medical Image Classification",
+  "url": "https://arxiv.org/html/2610.16153v1",
+  "snippet": "# Architectural Robustness to Label Noise Using Variational Quantum Circuits for Medical Image Classification\n###### Abstract\n\nLabel noise is prevalent in medical image datasets, arising from observer disagreement and ambiguous cases and deep networks memorize the mislabeled examples at the cost of "
+ },
+ {
+  "title": "Hybrid Quantum–Classical Architectures in Medical Imaging: A Taxonomy-Based Survey of COVID-19 Models",
+  "url": "https://www.mdpi.com/2624-960x/8/2/54",
+  "snippet": "# 4. Hybrid Quantum–Classical Models in COVID-19 Diagnosis\n## 4.2. Archetype B: Classical Feature Extractor with Quantum Classifier Head\nLet the input image be\n\nAfter classical preprocessing, the image is passed through a classical feature extractor: where denotes a CNN or a pretrained backbone, and"
+ },
+ {
+  "title": "SAFE Quantum Machine Learning with Variational Quantum Classifiers | alphaXiv",
+  "url": "https://www.alphaxiv.org/abs/2605.16067",
+  "snippet": "# SAFE Quantum Machine Learning with Variational Quantum Classifiers\n## Architecture: Bridging Classical Deep Learning and Quantum Circuits\nThe proposed framework employs a hybrid classical-quantum pipeline that leverages the strengths of both paradigms. Rather than processing raw image pixels direc"
+ },
+ {
+  "title": "Do Quantum Kernels Improve Medical Image Classification? A Leakage-Controlled Benchmark Against Classical RBF-SVM | Journal of Imaging Informatics in Medicine | Springer Nature Link",
+  "url": "https://link.springer.com/article/10.1007/s10278-026-02270-x",
+  "snippet": "# Abstract\nQuantum kernel methods are often proposed as a route to improved medical image classification because quantum feature maps can embed data into high-dimensional Hilbert spaces. However, their practical value remains unclear when compared with strong classical kernels under leakage-controll"
+ },
+ {
+  "title": "Medium",
+  "url": "https://medium.com/@ddy665/hybrid-quantum-classical-ml-for-medical-imaging-an-empirical-study-05f1b2add08e",
+  "snippet": "# Hybrid Quantum-Classical Machine Learning for Medical Imaging: An Empirical Study on Chest Radiographs\n## The Dimensionality Problem: From 50,000 Pixels to 8 Qubits\nThe biggest practical obstacle was size. We were working with chest X-rays for pneumonia detection, and an image at the size we feed "
+ },
+ {
+  "title": "HQCNN: A Hybrid Quantum-Classical Neural Network for Medical Image Classification",
+  "url": "https://arxiv.org/html/2509.14277v1",
+  "snippet": "# HQCNN: A Hybrid Quantum-Classical Neural Network for Medical Image Classification\n## 3 Methodology\n### 3.2 Variational Quantum Circuit Design\n(18)\n\nTo translate this high-dimensional quantum state into a classical feature space suitable for downstream classification, we perform expectation value m"
+ }
+]

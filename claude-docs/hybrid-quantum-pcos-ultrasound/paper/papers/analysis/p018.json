@@ -1,0 +1,7 @@
+{
+  "summary": "QC-Net is a hybrid quantum-classical U-Net-style model for medical image segmentation. Tested on ISIC2018 skin lesion segmentation, it reports an average Dice of 93.2%, improvements of 5.43% over U-Net and 1.12% over CA-Net.",
+  "key_method": "Encoder built from Residual Convolutional Blocks, with Efficient Channel Attention after the blocks and pooling. A quantum convolutional layer (two parameterized quantum circuits plus a classical kernel, two qubits) links encoder and decoder. Decoder uses joint attention and deconvolution to recover spatial detail.",
+  "introduction": "Segmentation outlines regions such as tumors and lesions and supports volumetric measurement and treatment planning. FCN-based models are end-to-end but lose fine detail for small targets and subtle edges through pooling. Classical models grow more complex without large efficiency gains. Authors propose a quantum-enhanced encoder to capture richer features.",
+  "conclusion": "Conclusion section not found. Abstract reports QC-Net outperforms U-Net and CA-Net on ISIC2018, with average Dice 93.2%. Authors' own concluding statements and future work: not stated.",
+  "shortcomings": "Authors' admitted limitations: not stated. Visible: evaluated only on one dataset (ISIC2018, skin lesions), not ultrasound; experiments are labelled simulation, with no hardware or noise results stated; only two qubits; the quantum layer's separate contribution is not stated in the pack; only U-Net and CA-Net comparisons are given."
+}

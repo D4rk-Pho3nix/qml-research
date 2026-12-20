@@ -1,0 +1,7 @@
+{
+  "summary": "Proposes a light-weighted hybrid network: a modified two-stage PCANet cascaded with a simplified DenseNet, for medical image classification with small training sets. Tested on mammography (DDSM, MIAS) and osteosarcoma histology images, it outperforms AlexNet, VGG, ResNet and DenseNet in sensitivity, specificity and accuracy.",
+  "key_method": "Modified PCANet with two stages and more small learned convolution kernels produces unsupervised feature maps. A simplified DenseNet with few weights and dense shortcut connections takes all those maps as input and classifies.",
+  "introduction": "Computer-aided classification reduces subjectivity and labour in diagnosis. Hand-designed features (LBP, SIFT, HOG, Zernike) capture only low-level information; DBNs and CNNs need much labelled data and long training. Medical datasets are usually small, motivating a label-light, lightweight hybrid network.",
+  "conclusion": "The hybrid network classifies accurately from small data with fewer weights than a standard DenseNet. On DDSM, osteosarcoma and MIAS datasets it beats AlexNet, VGG, ResNet and DenseNet. Future work: deeper PCANet or other unsupervised networks, and combining feature maps during training.",
+  "shortcomings": "Authors name future work (deeper PCANet, feature-map combination) rather than limits. Visible: only mammography and histology tested, no ultrasound; pack gives no numeric results, external validation or statistical tests; PCANet stage is shallow; purely classical, no quantum component."
+}

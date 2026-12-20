@@ -1,0 +1,7 @@
+{
+  "summary": "Proposes layered hybrid quantum neural networks (LHQNN), sequential and non-sequential, for image classification. Sequential LHQNN with amplitude embedding is reported to beat traditional CNNs on MNIST and Fashion-MNIST with fewer parameters; 6 to 10 qubits gave the best accuracy-efficiency trade-off.",
+  "key_method": "CNN convolution and pooling layers feed a flatten and fully connected layer, then stacked quantum layers. Sequential circuits add structured depth; non-sequential circuits shorten the circuit. Amplitude and angle embedding and qubit counts are compared.",
+  "introduction": "Quantum computers promise parallelism, but NISQ devices have few qubits and high error rates, so quantum cannot replace classical computing. The challenge is integrating quantum properties with classical methods. Hybrid quantum-classical CNNs exist; this work studies deeper multi-layer quantum networks.",
+  "conclusion": "Sequential LHQNN with amplitude embedding achieved the highest accuracy and beat the traditional CNN. Amplitude embedding beat angle embedding on both datasets. Non-sequential circuits did better with angle embedding; amplitude did poorly there, as no feature selection handles prominent features.",
+  "shortcomings": "Admitted: NISQ hardware limits; angle encoding is impractical for large feature counts; non-sequential amplitude models lack feature selection. Visible: only MNIST and Fashion-MNIST; execution environment not stated in pack; no noise or real-hardware results stated; circuit optimisation was not the aim."
+}

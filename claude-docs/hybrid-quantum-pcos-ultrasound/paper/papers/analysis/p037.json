@@ -1,0 +1,7 @@
+{
+  "summary": "Hybrid QCNN classifying seven ocular conditions from fundus images (OIA-ODIR). Preprocessing uses anisotropic diffusion filtering and wavelet transform; augmentation addresses imbalance. Reports 94% accuracy and gains over Fundus-DeepNet, Inception-v4, VGG16 with SGD and ResNet-101.",
+  "key_method": "Quantum convolutional pooling inside a classical CNN. Features are mapped to quantum states by amplitude and angle encoding, then a variational circuit applies parameterized rotations and entanglement. Best variant: 4 conv layers with quantum conv pooling, accuracy 0.9429 versus 0.925 for 3 conv layers with max pooling.",
+  "introduction": "not stated (section not found). From the abstract and excerpts: ocular diseases cause vision impairment, manual fundus reading is labor-intensive and needs ophthalmologists, classical CNNs struggle with multilabel medical classification and need large data, and QCNNs are claimed to overcome this.",
+  "conclusion": "The multi-label QCNN beats baselines including BFENet, reaching 94% accuracy on both on-site and off-site OIA-ODIR test sets, with better precision, recall and F1. The authors see promise in adding quantum convolution and pooling to clinical diagnostic pipelines.",
+  "shortcomings": "Authors admit data scarcity and class imbalance persist despite augmentation, limiting learning of under-represented pathologies and risking varied clinical performance; further limits are cut off. Visible: single dataset; simulator versus quantum hardware not stated."
+}

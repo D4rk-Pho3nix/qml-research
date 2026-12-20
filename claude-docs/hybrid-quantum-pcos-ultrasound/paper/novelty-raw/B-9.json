@@ -1,0 +1,42 @@
+[
+ {
+  "title": "Qanary's 3 December 2026 Preprint: Classical Models Match or Beat Quantum Models on Breast Imaging, and Amplitude Encoding Needs 136 to 5,655 Times an Assumed 10,000-Step Budget",
+  "url": "https://www.quentir.ai/medicine/2026/qanary-variational-quantum-models-mammography-breast-ultrasound-amplitude-encoding-136-to-5655-times-depth-arxiv-2612-06503-3-december-2026",
+  "snippet": "# What Saad, Toufah and El Hafidi compared on the CBIS-DDSM and RSNA-2023 mammography datasets\nThe first comparison replaced the final layer of a ResNet50 image network with a hybrid quantum head and graded lesions from the public CBIS-DDSM collection of The Cancer Imaging Archive on the ordinal BI-"
+ },
+ {
+  "title": "A hybrid classical-quantum approach for medical image classification | Scientific Reports",
+  "url": "https://www.nature.com/articles/s41598-026-70175-4",
+  "snippet": "# Introduction\nMoreover, contrary to current hybrid QML research that is mainly oriented towards binary classification tasks15,16,18,19, this work analyzes both binary and clinically relevant three-class classification tasks for chest X-ray images. In addition, domain-specific image preprocessing te"
+ },
+ {
+  "title": "Hybrid quantum–classical learning for MRI-based brain tumour diagnosis | Discover Computing | Springer Nature Link",
+  "url": "https://link.springer.com/article/10.1007/s10791-026-10165-2",
+  "snippet": "# 4 Experimental results\n## 4.9 Statistical significance and confidence interval analysis\nBox-plot visualisation patient-aware 5-fold cross-validation in Fig. 15, Box-plot visualisations of fold-wise performance distributions for accuracy, F1-score, and AUC. We compare the proposed QImageNet model a"
+ },
+ {
+  "title": "Do Quantum Kernels Improve Medical Image Classification? A Leakage-Controlled Benchmark Against Classical RBF-SVM | Journal of Imaging Informatics in Medicine | Springer Nature Link",
+  "url": "https://link.springer.com/article/10.1007/s10278-026-02270-x",
+  "snippet": "# Introduction\n## Statistical Hypotheses\nThe analysis examined whether quantum kernel SVMs would outperform classical kernel baselines in macro-F1, under matched, leakage-controlled conditions. To examine this, we computed the paired quantum-minus-classical macro-F1 gap for each matched condition.\n\n"
+ },
+ {
+  "title": "Medical image diagnosis based on adaptive Hybrid Quantum CNN",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10500912",
+  "snippet": "# Medical image diagnosis based on adaptive Hybrid Quantum CNN\n## Simulation and results\n### Results and discussion\nBased on the t-test results between the classical CNN and the HQCNN at different epochs, we can observe the statistical significance of the difference in validation accuracy between th"
+ },
+ {
+  "title": "HQCNN: A Hybrid Quantum-Classical Neural Network for Medical Image Classification",
+  "url": "https://arxiv.org/html/2509.14277v1",
+  "snippet": "# HQCNN: A Hybrid Quantum-Classical Neural Network for Medical Image Classification\nThe HQCNN consistently outperforms classical and quantum baselines, achieving up to 99.91% accuracy and 100.00% AUC on PathMNIST (binary) and 99.95% accuracy on OrganAMNIST (multi-class) with strong robustness on noi"
+ },
+ {
+  "title": "A large scale statistical analysis of quantum and classical neural networks in the medical domain",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12852685",
+  "snippet": "# A large scale statistical analysis of quantum and classical neural networks in the medical domain\n## Introduction\n### Related works\nfor the hybrid architecture. The classical SVM and the DNN both achieve test accuracies of \\documentclass[12pt]{minimal} \\usepackage{amsmath} \\usepackage{wasysym} \\us"
+ },
+ {
+  "title": "Hybrid Quantum-Classical Neural Networks for Healthcare Prediction Powered by Automated Scientific Discovery[v1] | Preprints.org",
+  "url": "https://www.preprints.org/manuscript/202604.0039",
+  "snippet": "# 1. Introduction\n## 1.3. Hybrid Models and the Near-Term Path\n. A classical network handles data ingestion and dimensionality reduction; a compact PQC performs quantum feature transformation; a classical output layer produces the prediction. Transfer learning frameworks formalize this division of l"
+ }
+]

@@ -1,0 +1,7 @@
+{
+  "summary": "Proposes a hybrid quantum-classical CNN (HQCNN) with a fully adaptive momentum optimizer (FA_HQCNN) for medical image classification. Reports 98.07% accuracy in 70 epochs on brain tumor data, versus 100 epochs for a conventional CNN to reach nearly the same accuracy.",
+  "key_method": "Quantum convolution layers built from parameterized quantum circuits, followed by a classical network. A custom fully adaptive SGD-style optimizer in the fully connected layer adjusts learning rate and updates from epoch loss changes. Compared with HQCNN and a conventional CNN.",
+  "introduction": "Medical experts need accurate, fast diagnosis, but conventional CNNs on large datasets usually need costly high-performance machines. Quantum machine learning with parameterized quantum circuits is proposed as an alternative, with an adaptive optimizer added to speed loss convergence.",
+  "conclusion": "HQCNN beat a conventional CNN on Kaggle brain and RENBRANDT images: 98.07% in 70 epochs versus 100 epochs for the CNN. Per-epoch processing was faster on regular CPUs, and statistical analysis favored HQCNN on validation accuracy.",
+  "shortcomings": "Authors state no limitations in the pack text. Visible: brain tumor datasets only; results come from simulation, not quantum hardware; speed claim measured on CPUs; one conventional CNN baseline; conclusion text is truncated."
+}

@@ -1,0 +1,1020 @@
+Parallel Structure of Hybrid Quantum-Classical
+Neural Networks for Image Classification
+Zuyu Xu
+
+Anhui University
+Yuanming Hu
+Anhui University
+Tao Yang
+Anhui University
+Pengnian Cai
+Anhui University
+Kang Shen
+Anhui University
+Bin Lv
+Anhui University
+Shixian Chen
+Anhui Normal University
+Jun Wang
+Anhui University
+Yunlai Zhu
+Anhui University
+Zuheng Wu
+Anhui University
+Yuehua Dai
+Anhui University
+
+Research Article
+Keywords: Quantum computing, Quantum-Classical networks, Parallel Structure, Image classification
+Posted Date: April 19th, 2024
+DOI: https://doi.org/10.21203/rs.3.rs-4230145/v1
+
+Page 1/26
+
+License:   This work is licensed under a Creative Commons Attribution 4.0 International License.
+Read Full License
+Additional Declarations: No competing interests reported.
+
+Version of Record: A version of this preprint was published at Quantum Information Processing on June
+23rd, 2025. See the published version at https://doi.org/10.1007/s11128-025-04813-7.
+
+Page 2/26
+
+Abstract
+Hybrid quantum-classical neural networks (QCNNs) integrate principles from quantum computing
+principle and classical neural networks, offering a novel computational approach for image classification
+tasks. However, current QCNNs with sequential structures encounter limitations in accuracy and
+robustness, especially when dealing with tasks involving numerous classes. In this study, we propose a
+novel solution - the hybrid Parallel Quantum Classical Neural Network (PQCNN) - for image classification
+tasks. This architecture seamlessly integrates the parallel processing capabilities of quantum computing
+with the hierarchical feature extraction abilities of classical neural networks, aiming to overcome the
+constraints of conventional sequential structures in multi-class classification tasks. Extensive
+experimentation demonstrates the superiority of PQCNN over traditional concatenative structures in
+binary classification datasets, displaying heightened accuracy and robustness against noise. Particularly
+noteworthy is PQCNN's significantly improved accuracy on datasets with 5 and 10 classes. These
+findings underscore the transformative potential of the PQCNN architecture as an advanced solution for
+enhancing the performance of quantum-classical-based classifiers, particularly in the domain of image
+classification.
+
+1 Introduction
+The convergence of quantum computing and artificial intelligence (AI) has sparked the emergence of a
+promising paradigm known as Quantum Neural Networks (QNNs)[1, 2]. QNNs represent a fusion of
+quantum computing principles with the computational framework of artificial neural networks, offering
+the potential to revolutionize both fields and tackle computationally intractable problems beyond
+classical techniques [3, 4]. The significance of QNNs lies in their capability to address complex
+optimization tasks across various domains such as optimization, cryptography, and machine learning. By
+harnessing the inherent parallelism and entanglement of quantum systems, QNNs offer the prospect of
+achieving exponential speedup in solving complex optimization tasks compared to classical algorithms
+[5]. Moreover, QNNs require fewer resources compared to classical AI models and benefit from the
+advantages of parallel quantum computing architectures [6].
+However, implementing QNNs on current noisy intermediate-scale quantum (NISQ) devices poses
+significant challenges. Issues such as barren plateau problems and the curse of dimensionality hinder
+their practical realization [7–10]. To address these challenges, hybrid quantum-classical architectures,
+termed Hybrid Quantum-Classical Neural Networks (HQCNNs), have emerged as a promising avenue for
+AI development. These models combine relatively small, realizable quantum circuits with classical neural
+networks [11–13]. Notably, various studies have extended classical machine learning algorithms into the
+quantum domain, with examples including quantum support vector machines [14], quantum nearestneighbor algorithms [15], and quantum decision tree classifiers [16, 17]. Additionally, inspired by kernel
+methods in classical machine learning, quantum kernel methods have been proposed, utilizing quantum
+devices to estimate kernel matrices and offloading subsequent computations to classical computers
+[18–20].
+Page 3/26
+
+Despite these advancements, existing serial quantum-classical neural networks (SQCNNs), where
+information flows sequentially between quantum and classical networks, face limitations that affect
+network expressivity and trainability [21]. For instance, SQCNNs are susceptible to input perturbations
+and exhibit decreased accuracy for multi-class image classification tasks, especially in the presence of
+noisy input data [22]. In this study, we address these challenges by introducing a novel Hybrid Parallel
+Quantum Convolutional Neural Network (PQCNN) for image classification. Figure 1(a) and Fig. 1(b)
+illustrate a comparison between the traditional quantum serial network and our proposed quantum
+parallel network. By parallelizing quantum layers with classical layers, our aim is to integrate the
+advantages of quantum and classical computing, thereby constructing a more efficient and powerful
+network model. Our contributions in this work are as follows:
+1. We introduce the concept of Hybrid Parallel Quantum Convolutional Neural Network (PQCNN),
+which combines quantum and classical computing in a parallel manner, facilitating its application in
+tasks such as image classification.
+2. We detail the structure of the PQCNN model, elucidating the design of quantum and classical layers
+and their interconnections. Additionally, we explore the impact of multi-layer parallel structures on
+experimental results.
+3. We demonstrate the effectiveness of PQCNN using various datasets and classification scenarios,
+investigating its robustness by introducing noise. We analyze the effects of different numbers of
+quantum bits and circuit depths on the experiments. Moreover, we conduct comparative
+experiments to validate the efficient performance of our model.
+The remainder of the paper is organized as follows: Chap. 2 delves into Related Work, discussing
+previous research in hybrid classical-quantum machine learning and quantum transfer learning.
+Chapter 3 presents our Proposed Model and Quantum Classifier, providing a comprehensive overview of
+the model's architecture and design. Chapter 4 showcases our Experimental Results, conducting
+simulations using the Cucumber dataset and the MNIST dataset to validate the effectiveness of our
+proposed PQCNN model. Finally, in Chap. 5, we draw conclusions, summarize key findings, and reflect on
+implications and potential future directions in the field of hybrid quantum-classical machine learning.
+
+2 Related works
+Numerous significant researches have delved into the fusion of quantum computing and machine
+learning, with the objective of leveraging quantum algorithms to enrich conventional learning
+approaches. This section provides a succinct overview of the pertinent studies on the quantum
+computing framework in image classification, along with the ongoing research trajectory and challenges
+encountered.
+
+2.1 Hybrid Classical-Quantum Machine Learning
+Page 4/26
+
+Hybrid classical-quantum machine learning represents a burgeoning field at the intersection of classical
+and quantum computing, aiming to combine the strengths of both paradigms to tackle complex
+computational tasks more efficiently. In this approach, classical machine learning techniques are
+integrated with quantum algorithms to leverage the computational advantages offered by quantum
+computing while mitigating the limitations of current quantum hardware. Notable research efforts in this
+area include the Hybrid Quantum-Classical Neural Network (QCNN) proposed by Liu et al., which
+combines classical neural networks with variational quantum circuits to enhance learning capabilities
+[23]. Similarly, the Quantum Variational Classifier (QVC) introduced by Adhikary et al. (2020) utilizes
+classical optimization algorithms to train variational quantum circuits for classification tasks,
+showcasing the potential synergy between classical and quantum methodologies [24, 25]. Moreover,
+hybrid approaches such as Quantum Enhanced Support Vector Machines (QSVM) and Quantum
+Generative Adversarial Networks (QGAN) have demonstrated promising results in various machine
+learning tasks [26–28].
+Despite the challenges posed by the current limitations of quantum hardware, such as noise and
+decoherence, hybrid classical-quantum machine learning holds great promise for unlocking new
+capabilities and achieving breakthroughs in solving complex problems across diverse domains. Ongoing
+research efforts focus on refining hybrid algorithms, developing novel techniques for integrating
+classical and quantum components, and exploring applications in areas such as optimization, pattern
+recognition, and data analysis. As quantum technology continues to advance, hybrid classical-quantum
+machine learning is poised to play a pivotal role in shaping the future of computational science and
+artificial intelligence.
+
+2.2 QCNN for image classification with serial structure
+Quantum Classical Neural Networks (QCNNs) signify a compelling amalgamation of classical and
+quantum computing principles tailored for image classification endeavors. By harnessing the
+complementary attributes of classical and quantum elements, these hybrid architectures endeavor to
+exploit the inherent advantages of each paradigm. Typically, this entails the orchestration of quantum
+circuits in tandem with classical multi-layer perceptron (MLP) structures. For instance, Mari et al. [29]
+elucidated diverse approaches to hybrid transfer learning, amalgamating classical transfer learning
+techniques with quantum neural networks for image classification tasks. This strategy not only
+leverages the computational prowess of quantum computers but also integrates methodologies proven
+successful in classical machine learning, thereby showcasing substantial potential and utility.
+Furthermore, Ref. [30] proposed a scale-inspired local feature extraction technique grounded in Quantum
+Convolutional Neural Networks, demonstrating enhancements in both recognition and classification
+accuracy. Additionally, Konar et al. introduced a shallow hybrid QCNNs framework aimed at addressing
+robust image classification challenges amidst noise and adversarial attacks [31]. However, it's
+noteworthy that the majority of QCNN structures are inherently serial, a characteristic that significantly
+amplifies trainability and expressivity [32], albeit at the cost of heightened susceptibility to overfitting and
+increased computational complexity.
+Page 5/26
+
+2.3 PQCNN
+In classical neural networks, parallel structures have been extensively employed in complex
+architectures such as Inception [33], ResNet [34], and DenseNet [35]. Unlike the serial approach, parallel
+structures offer enhanced computational efficiency and expedited training times, effectively capturing
+features across multiple scales and abstraction levels. These advantages render the parallel structure of
+neural networks promising for the advancement of machine learning, a potential extension to QCNN.
+Several researches have shown that the serial architecture of Quantum Convolutional Neural Networks
+(QCNN) introduces an information bottleneck, directly impeding the network's capacity for
+representation and impacting its expressive power and performance. As referenced in [36],
+Kordzanganeh et al. proposed the Parallel QCNN, which integrates Multi-Layer Perceptron (MLP) and
+Variational Quantum Circuits (VQCs) in parallel. It has been found that PQCNN can effectively extract
+both harmonic and non-harmonic features from datasets. Leveraging its unique architecture, PQCNN
+demonstrates the ability to discern complex patterns and relationships within data, a task that traditional
+machine learning algorithms may find challenging. This work underscores the potential of parallel
+structures in QCNN to enhance performance across a broad spectrum of tasks. Currently, there is limited
+research on parallel network layers in QCNN, and its applicability to image classification tasks remains
+unexplored, warranting further investigation.
+
+3 Method
+This paper aims to develop a hybrid quantum-classical classifier tailored for multi-class classification
+tasks, utilizing a parallel network structure. Specifically, we employ a classical-to-quantum transfer
+learning approach for image classification, as illustrated in Fig. 1. Our selected classical network is
+ResNet18, a renowned Convolutional Neural Network (CNN) model esteemed for its efficacy in
+classification tasks and pre-trained on the dataset.
+
+3.1 Architecture of PQCNN
+Our research paper is based on a transfer learning architecture, serving as the foundational framework
+for our work. Within this framework, we adopt a hybrid parallel classical-quantum circuit, where the final
+fully connected layer of the base architecture is replaced with a parallel structure for multi-class
+classification. This parallel combination of classical and quantum components forms the core of our
+data processing and classification approach, allowing for multi-layer parallelization. The specific
+framework diagram is depicted in Fig. 2.
+
+3.2 Quantum Layer
+In this section, we provide a detailed explanation of the data encoding method, quantum circuit structure,
+and data decoding process of the quantum-classical multi-class classifier.
+
+Page 6/26
+
+3.2.1 Data Encoding
+Data encoding refers to the process of converting data from one format or representation into another
+format suitable for transmission, storage, or processing. In the context of quantum computing or
+quantum information processing systems, data encoding involves converting classical information into
+quantum states that can be manipulated and processed using quantum algorithms.
+In this paper, we adopt an angle-based encoding scheme for the quantum-classical parameter mapping,
+converting classical parameters into quantum parameters and then transforming them back into
+n
+classical parameters as output [37]. For a classical input data x= [x1 , … , xn ] ∈ R , We utilize angle
+encoding to transform the input x to a quantum state |x ⟩, where |x ⟩ can be written as:
+N
+
+|x ⟩ = ⊗
+
+i=1
+
+cos (xi ) |0 ⟩ + sin (xi ) |1 ⟩
+
+1
+Angle encoding utilizes N qubits along with a constant-depth quantum circuit for the encoding process.
+The state preparation unitary, denoted as Sx , is expressed as the tensor product of individual unitary
+j
+
+operators Ui , where i = 1, 2, …, N. Each Ui can be written as follows:
+(i)
+
+⎡ cos (x
+
+j
+
+)
+
+(i)
+
+−sin (x
+
+j
+
+) ⎤
+
+Ui = ⎢
+
+⎥
+(i)
+
+⎣ sin (x
+
+j
+
+)
+
+(i)
+
+−cos (x
+
+j
+
+)⎦
+
+2
+(i)
+
+where xj represents the angle associated with the j-th parameter of the classical data being encoded,
+and Ui is the corresponding unitary operator acting on the i-th qubit. This formulation enables the
+encoding of classical parameters into quantum states using angles, facilitating efficient processing
+within quantum circuits or algorithms.
+
+3.2.2 Variational Quantum Circuits
+A quantum circuit comprises a sophisticated arrangement of quantum gates, fundamental units for
+manipulating qubits, akin to classical logic gates. By organizing quantum gates in a specific sequence,
+intricate circuits are formed to execute diverse quantum algorithms and tasks. Notable quantum gates,
+including the Hadamard gate, CNOT gate, and phase gate, facilitate qubit interactions, quantum
+superposition state generation, and manipulation, among other functionalities [38]. Quantum gates
+within these circuits are typically unitary, ensuring reversibility for preserving and transmitting quantum
+information.
+Our circuit features single-qubit Ry (θ) g gates and two-qubit CNOT gates, constituting a hardwareefficient setup for network training, as depicted in Fig. 2. The formulas representing the Ry (θ) gate and
+Page 7/26
+
+the CNOT gate matrix representation are given as:
+1
+
+0
+
+0
+
+0
+
+⎢ 0
+CNOT = ⎢
+⎢ 0
+
+1
+
+0
+
+0
+
+1
+
+0 ⎥
+⎥
+0 ⎥
+
+0
+
+0
+
+1
+
+⎡
+
+⎣
+
+0
+
+⎤
+
+⎦
+
+3
+⎡ cos (
+
+θ
+2
+
+)
+
+−sin (
+
+θ
+2
+
+)⎤
+
+Ry (θ) = ⎢
+
+⎥
+
+⎣ sin (
+
+θ
+2
+
+)
+
+cos (
+
+θ
+2
+
+)
+
+⎦
+
+4
+The Controlled-NOT (CNOT) gate entangles qubits and incorporates a control parameter, θ, which assists
+in the training process and accelerates model speed by enabling parallel computation. A variational
+quantum circuit of depth q is a succession of numerous quantum layers, each representing the product
+of multiple units parameterized by distinct weight values. This concept can be mathematically expressed
+as:
+M = L1 ∪ L2 ∪ ∙ ∙ ∙ ∪ Lq
+
+5
+where M represents the overall structure of the quantum circuit, where L1 denotes one layer of the
+quantum circuit as shown in Fig. 2. The notation L1 ∪ L2 ∪ ∙ ∙ ∙ ∪ Lq represents the concatenation of
+q layers of the circuit.
+The depth of the quantum circuit is also a crucial parameter, representing the number of layers of
+quantum gates cascaded together. Deeper quantum circuits typically enable the execution of more
+complex computational tasks, but they also require more qubits and gate operations, necessitating a
+balance between depth and resource consumption when designing quantum circuits.
+Quantum circuits serve as the core tools in quantum computing. By strategically designing and
+optimizing the connections and parameters of quantum gates, various complex quantum computing
+tasks can be accomplished.
+
+3.2.3 Data Decoding
+The decoding layer plays a pivotal role in converting the quantum state into classical states, commonly
+accomplished through measurement operations. During this process, measurement is conducted
+utilizing the Pauli-Z operator to acquire the expected value of the Z-direction spin component of the
+Page 8/26
+
+qubit, thereby producing the corresponding classical state vector. The specific expression for this
+operation is as follows:
+−
+
+∣
+∣
+F = |X ⟩ → Y = ⟨X ∣Y ∣ X⟩
+∣
+∣
+
+6
+−
+
+where |X ⟩ represents the input quantum state, Y represents the decoded classical state, and Y
+denotes the measurement operator used for decoding.
+The objective of this process is to extract classical information from the quantum state, typically
+represented by the expectation value associated with a specific physical quantity. Hence, the decoding
+layer assumes a critical role in quantum computing, facilitating the conversion of quantum information
+into classical information for subsequent processing and analysis.
+
+3.3 Classical Layer
+In the classical layer segment of the parallel architecture, we implemented two fully connected layers for
+transition purposes. Each neuron within the fully connected layer establishes complete connectivity with
+all neurons in its preceding layer. This design allows the fully connected layer to amalgamate localized
+information containing category-specific discriminative features extracted from convolutional or pooling
+layers. Furthermore, at the network's culmination, we employed a fully connected layer to serve as the
+output mechanism for classification, essentially functioning as a sophisticated "classifier" within our
+comprehensive network framework.
+
+3.4 Loss Function and Evaluation of the PQCNN
+In the training process of our PQCNN, we employ the cross-entropy loss function to facilitate the
+classification task. This pivotal metric allows us to measure the dissimilarity between the predicted
+outcomes generated by our model and the actual ground truth labels associated with the data. The
+cross-entropy loss function is expressed mathematically as follows:
+M
+
+1
+Loss =
+
+∑(− ∑ y
+N
+
+ij
+
+i
+
+log (p
+
+ij
+
+))
+
+j=1
+
+6
+where M represents the number of categories, yij represents whether the sample i belongs to category j
+(1 if it does, 0 otherwise), and pij represents the predicted probability that observation i pertains to
+category j.
+
+4 Experimental Results and Analysis
+Page 9/26
+
+In this section, we delve into the intricacies of our experiments and simulations, showcasing the efficacy
+of our method across two diverse datasets: the cucumber plant disease dataset and the handwritten
+digit dataset (MNIST), both utilized for classification tasks. We meticulously examine the results
+obtained, providing comprehensive insights into the performance and robustness of our approach.
+
+4.1 Experimental Environment and Training Setup
+Our experimental setup was executed on a local computing system featuring a ten-core CPU clocked at
+2.5 GHz. The computational framework employed for our experiments comprised PennyLane and
+PyTorch. PennyLane, an open-source Python library, enables seamless integration of quantum and
+classical computing through automatic differentiation. This framework seamlessly interfaces with
+popular machine learning libraries like TensorFlow and PyTorch.
+During the training phase, we employed the Adam optimizer with a learning rate of 0.0004 for 15
+iterations. The quantum component of our model was composed of 4 qubits, while the circuit depth was
+set to 6 layers.
+
+4.2 Evaluation of Our Methodology Using Cucumber Plant
+Disease Dataset
+Our research focuses on evaluating the effectiveness of our methodology for binary classification
+employing the cucumber plant disease dataset. This dataset constitutes a vital segment within a
+comprehensive repository of plant disease data extensively employed in scientific investigations. It
+encompasses a diverse array of images showcasing different diseases afflicting cucumber plants. The
+principal purpose of curating this dataset is to expedite the advancement and optimization of machine
+learning algorithms tailored for automated detection and characterization of plant diseases.
+To thoroughly examine the performance of our proposed methodology, we conducted experiments
+involving the introduction of Gaussian noise with different level. Gaussian noise, known for its normal
+distribution, effectively replicates random disturbances encountered in real-world scenarios [39]. During
+the experimentation phase, we manipulated the variance or standard deviation of the Gaussian noise to
+modulate its intensity. By injecting Gaussian noise at varying levels into the cucumber plant disease
+dataset, we were able to assess the model's efficacy amidst differing degrees of interference, as shown
+in Fig. 3. This enabled a comprehensive evaluation of its performance under diverse environmental
+conditions.
+Figure 4(a) and Fig. 4(b) illustrate the accuracy and loss metrics extracted from binary classification
+tasks conducted on the cucumber plant disease dataset, employing a range of network architectures.
+These visual representations offer valuable insights into the performance dynamics observed across
+diverse models within the dataset. We conducted experiments utilizing neural networks featuring distinct
+parallel structures, including parallel quantum-classical (QC), quantum-classical-quantum (QCQ)
+Page 10/26
+
+configurations, among others. Our findings underscore a notable superiority in accuracy for the parallel
+structure QCN compared to its traditional serial counterpart. For instance, the parallel-QCN achieves an
+accuracy of 96.1%, contrasting with approximately 94.5% accuracy for the serial QCN. The loss function
+curves presented in Fig. 4(b) further elucidate these observations, revealing that the parallel structure's
+convergence values are consistently smaller than those of the serial structure. These outcomes strongly
+indicate that parallel structures exhibit superior image recognition capabilities relative to their serial
+counterparts in the context of QCNs.
+After introducing Gaussian noise into the data images, the superiority of the hybrid parallel quantum
+convolutional neural network over its traditional serial counterpart becomes apparent. Despite a
+marginal decrease in accuracy with escalating noise intensity, the parallel architecture consistently
+maintains a commendable level of precision. In contrast, the accuracy of the serial configuration exhibits
+a sharp downward trajectory, as depicted in Fig. 4(c). This outcome underscores the superior robustness
+of the hybrid parallel architecture in mitigating noise interference. The parallel structure's efficacy arises
+from its ability to concurrently process information from multiple branches, thereby offering heightened
+resistance against the adverse impact of noise on model performance. Conversely, the serial structure is
+more susceptible to interference in the presence of noise, resulting in a precipitous decline in accuracy.
+The high accuracy and resilience of PQCNN presumably stem from its streamlined training process
+leveraging parallel computing and the formidable anti-jamming capability inherent in quantum neural
+networks as indicated in [40].
+Moreover, the parallelization of multiple quantum or classical layers presents an opportunity to augment
+the model's capacity and expressive prowess. Envisioning the design of such parallelized structures with
+multiple quantum or classical layers holds promise for further enhancing the model's robustness and
+performance, rendering it more dependable and efficient in managing noise and intricate data.
+Consequently, harnessing the advantages of parallel structures comprehensively during the model's
+design and optimization stages can furnish us with increased options and adaptability, thereby
+culminating in superior model performance.
+
+4.3 MNIST Handwritten Digit Dataset for Multi-Class Image
+Classification
+In this investigation, we conducted an extensive evaluation of the effectiveness of our proposed
+methodology within the domain of handwritten digit recognition, using the widely recognized MNIST
+dataset as our experimental platform. Renowned for its consistency and applicability, the MNIST dataset
+consists of 70,000 grayscale images, each meticulously labeled to represent handwritten digits spanning
+from 0 to 9. To streamline our analysis, we meticulously curated a subset from this extensive dataset,
+ensuring an equitable distribution of 1000 images for each digit category. Subsequently, this subset was
+divided into distinct training and testing sets, with 800 images allocated for training and the remaining
+200 images reserved for rigorous testing.
+
+Page 11/26
+
+In framing our experimental approach, we delineated two distinct classification tasks: a five-class
+classification task and a ten-class classification task. For the former, our focus was specifically on digits
+3 through 7, resulting in a dataset comprising five thousand images representing this narrower range of
+handwritten numerals. In contrast, the latter classification task encompassed the entirety of the MNIST
+dataset, spanning all ten digits (0 through 9) and yielding a comprehensive collection of 10,000 images.
+To offer visual insights into our experimental configuration, we present representative samples from the
+5-classification and 10-classification tasks in Fig. 5(a) and Fig. 5(b) respectively. These visualizations
+provide a glimpse into the diversity and intricacy inherent in the MNIST dataset, reaffirming its pivotal
+role as a benchmark for assessing the performance of machine learning algorithms in the realm of
+handwritten digit recognition.
+In the initial phase of our research, we conducted a thorough examination of the MNIST dataset by
+employing various parallel multi-layer configurations. We addressed both five-classification and tenclassification tasks to explore the dataset comprehensively. Figure 6 illustrates the performance
+trajectories, detailing accuracy and loss for each task category. Our analysis revealed a significant
+performance gap between the QCQCQ model implemented in the parallel multi-layer architecture and its
+serial counterpart.
+For the five-classification task, the QCQCQ model exhibited an impressive accuracy of 95.90%,
+surpassing the accuracy of the serial structure by 17.30%, which stood at 78.6%. This notable
+improvement underscores the efficacy of the parallel multi-layer architecture. Similarly, in the context of
+the ten-classification task, the QCQCQ model achieved an accuracy of 93.90%, showcasing a substantial
+enhancement of 42.62% compared to the serial structure's accuracy of 51.25%. These findings highlight
+the superiority of the parallel multi-layer configuration in handling complex classification tasks.
+The elucidation provided by Fig. 7, showcasing the intricate details of the confusion matrix, offers a
+profound understanding of the predictive capabilities across individual digits. It meticulously dissects
+the performance disparities among the hybrid serial CQ, hybrid parallel QC, and hybrid parallel QCQC
+architectures. Upon scrutinizing the five-class MNIST image classification confusion matrix, as
+illustrated in Fig. 7(a), glaring differences emerge. The serial-CQ structure struggles to correctly identify a
+mere 22 instances out of 200 for the digit “3”, starkly contrasting with the commendable performance of
+the hybrid parallel QC and QCQC configurations, which accurately classify 179 and 183 instances of the
+digit "3", respectively.
+
+Page 12/26
+
+Table 1
+The summary of data for binary, five-class, and ten-class classification tasks
+Dataset
+
+Structure
+
+Accuracy
+
+Precision
+
+Recall
+
+F1-Score
+
+Cucmber-2
+
+Serial-CQ
+
+0.9459
+
+0.9446
+
+0.9462
+
+0.9454
+
+Parallel-QC
+
+0.9639
+
+0.9628
+
+0.9645
+
+0.9636
+
+Parallel-CQC
+
+0.9684
+
+0.9677
+
+0.9685
+
+0.9681
+
+Parallel-QCQC
+
+0.9774
+
+0.9768
+
+0.9777
+
+0.9772
+
+Parallel-QCQCQ
+
+0.9639
+
+0.9623
+
+0.9664
+
+0.9637
+
+Serial-CQ
+
+0.786
+
+0.7942
+
+0.786
+
+0.7413
+
+Parallel-QC
+
+0.937
+
+0.9369
+
+0.9369
+
+0.9366
+
+Parallel-CQC
+
+0.955
+
+0.9554
+
+0.955
+
+0.9548
+
+Parallel-QCQC
+
+0.955
+
+0.9550
+
+0.9549
+
+0.9549
+
+Parallel-QCQCQ
+
+0.959
+
+0.9590
+
+0.959
+
+0.9588
+
+Serial-CQ
+
+0.5125
+
+0.4936
+
+0.5125
+
+0.4371
+
+Parallel-QC
+
+0.932
+
+0.9322
+
+0.932
+
+0.9319
+
+Parallel-CQC
+
+0.9365
+
+0.9364
+
+0.9365
+
+0.9362
+
+Parallel-QCQC
+
+0.9375
+
+0.9366
+
+0.9359
+
+0.9359
+
+Parallel-QCQCQ
+
+0.939
+
+0.9398
+
+0.939
+
+0.939
+
+Mnist-5
+
+Mnist-10
+
+A comprehensive summary of the experimental results is encapsulated in Table 1. In addition to the
+accuracy advantages for the parallel-QCN compared with the serial structure, the parallel-QCN also
+outperforms the serial model across all metrics, including the precision, recall, and F1-score. The
+superior performance of the parallel-QCN model can be attributed to its ability to capture more
+information and features present in the images through the quantum and classical layers, as discussed
+in Ref.[36]. In contrast, the serial-QCN model, although capable of capturing sequential information, may
+cause the information bottlenecks, limiting the expressivity of the network.
+In our exploration of quantum circuit dynamics in relation to classification tasks, we delved into the
+interplay between the number of qubits and circuit depth, employing the MNIST dataset for a tenclassification task. Initially, with the circuit depth held constant at 6, we conducted experiments varying
+the number of qubits from 2 to 10. The resultant insights, depicted in Fig. 8(a), highlighted a notable
+trend: as the number of qubits increased, experimental accuracy exhibited a progressive enhancement.
+This phenomenon underscores the pivotal role of qubit quantity in augmenting the quantum circuit's
+representational prowess. Indeed, by affording greater degrees of freedom, an increased qubit count
+enables the circuit to adeptly capture the intricate features inherent within the dataset. Conversely, a
+Page 13/26
+
+dearth of qubits may curtail the circuit's capacity to effectively encode complex data patterns. Thus, the
+observed improvement in accuracy with escalating qubit numbers is emblematic of the circuit's
+augmented expressive power, facilitating a finer delineation of the dataset's nuanced structure.
+Subsequently, with the number of qubits set at 4, we scrutinized the impact of varying circuit depth from
+2 to 10. The resultant observations, delineated in Fig. 8(b), revealed an intriguing relationship between
+depth and classification accuracy. Remarkably, the pinnacle of accuracy was attained at a circuit depth
+of 4. This finding underscores the delicate balance required in determining an optimal circuit depth.
+Insufficient depth risks the specter of underfitting, where the circuit fails to capture the intricacies of the
+dataset, thereby compromising classification accuracy. Conversely, an excessive depth engenders the
+pernicious encroachment of noise within the circuit []. As the depth amplifies, the concomitant
+proliferation of qubit interactions may undermine coherence between quantum states, culminating in
+heightened noise levels detrimental to computational fidelity. Thus, in navigating the labyrinthine terrain
+of circuit depth optimization, considerations spanning dataset complexity, noise mitigation strategies,
+and computational resource constraints emerge as pivotal determinants in fostering the zenith of
+classification performance.
+In synthesis, our investigation into the nexus of qubit quantity and circuit depth illuminates the nuanced
+dynamics shaping the efficacy of quantum circuits in classification tasks. By discerning the intricate
+interplay between these parameters, we endeavor to chart a course towards unlocking the full potential
+of quantum computational paradigms in the realm of machine learning and beyond.
+
+4.4 Comparative Analysis
+The comparative analysis conducted in Table 2 highlights the significant advantages offered by our
+method over alternative quantum approaches in the realm of 5-class and 10-class MNIST image
+classification. Notably, our method outperforms quantum neural networks referenced in Ref. [41] and
+[42], as well as serial quantum-classical neural networks mentioned in Ref. [43]. However, it's crucial to
+acknowledge that the data presented in the table are sourced from various studies, each utilizing distinct
+dataset specifications. Direct comparisons between methodologies must be approached with caution
+due to potential discrepancies in dataset composition and characteristics. These variations can obscure
+the interpretation of results and may lead to misleading conclusions. Therefore, it's essential to view
+these findings as contextual reference points rather than definitive assessments.
+While our method demonstrates clear advantages, it's imperative to recognize the complexity of the
+broader quantum landscape. A nuanced scrutiny of different quantum methodologies is necessary,
+taking into account the intricacies inherent in dataset variability and experimental design. By doing so,
+we can gain valuable insights into the relative efficacy of various quantum approaches within their
+respective experimental contexts, thus advancing the field of quantum image classification.
+
+Page 14/26
+
+Table 2
+Comparison of accuracy with other quantum
+methods
+Dataset
+
+Accuracy
+
+Mnist(3–7)
+
+95.9%
+
+Mnist (0–9)
+
+93.9%
+
+QNN Ref.[41]
+
+Mnist (0–9)
+
+65.13%
+
+QNN Ref.[42]
+
+Mnist (3–6)
+
+85.14%
+
+QCNN Ref.[43]
+
+Mnist (0–9)
+
+79.9%
+
+Our method
+
+5 Summary
+In conclusion, our paper introduces the Hybrid Parallel Quantum Classical Neural Network (PQCNN), a
+novel approach aimed at overcoming challenges encountered in implementing serial Quantum Classical
+Neural Networks (SQCNN) for image classification tasks. Through a thorough exploration of the PQCNN
+model, backed by detailed experimental results and analysis, several significant findings have been
+elucidated. The experimental validation conducted across datasets, including the cucumber plant
+disease dataset and the MNIST handwritten digit dataset, highlights the effectiveness of PQCNN in
+achieving high accuracy and robust performance in classification tasks. Analysis of various performance
+metrics, including accuracy, precision, recall, and F1-score, emphasizes the superior capabilities of
+PQCNN over SQCNN, particularly in addressing complex classification tasks across diverse datasets.
+These findings provide valuable insights into optimizing quantum-classical neural network architecture,
+with considerations ranging from noise mitigation to multiclassification scenarios. Overall, our results
+contribute to advancing the understanding and application of quantum computing in image
+classification tasks through the development and validation of the PQCNN model. This research opens
+avenues for further exploration and investigation in the realm of hybrid quantum-classical machine
+learning, with potential implications extending beyond image classification to a wide array of
+applications.
+
+Declarations
+
+Author Contribution
+Z. Xu and Y. Hu wrote the main manuscript and conceptualized the study, T. Yang, P. cai, K. Shen, and B.
+Lv participated in data collection and analysis, S. Chen, J, Wang prepared figure 1-4 and checked the
+language, Y. Zhu and Z. Wu contributed to the writing and editing of the manuscript, Y. Dai supervised
+this work. All authors reviewed the manuscript.
+
+Page 15/26
+
+Acknowledgements
+This work was partly supported by the National Natural Science Foundation of China (Grant Nos.
+61874001, 62004001, 62201005, 62004001, 62304001), the Anhui Provincial Natural Science Foundation
+under Grant No. 2308085QF213, 2308085QF195, and the Natural Science Research Project of Anhui
+Educational Committee under Grant No. 2022AH050106, 2023AH050072.
+
+Data Availability
+The data that support the findings of this study are available from the corresponding author upon
+reasonable request.
+
+References
+1. Schuld, M., Sinayskiy, I., Petruccione, F.: The quest for a Quantum Neural Network. Quantum Inf
+Process. 13, 2567–2586 (2014). https://doi.org/10.1007/s11128-014-0809-8
+2. Jeswal, S.K., Chakraverty, S.: Recent Developments and Applications in Quantum Neural Network: A
+Review. Arch Computat Methods Eng. 26, 793–807 (2019). https://doi.org/10.1007/s11831-0189269-0
+3. Liu, J., Lim, K.H., Wood, K.L., Huang, W., Guo, C., Huang, H.-L.: Hybrid quantum-classical
+convolutional neural networks. Sci. China Phys. Mech. Astron. 64, 290311 (2021).
+https://doi.org/10.1007/s11433-021-1734-3
+4. Wang, L., Tang, F., Wu, H.: Hybrid genetic algorithm based on quantum computing for numerical
+optimization and parameter estimation. Applied Mathematics and Computation. 171, 1141–1156
+(2005). https://doi.org/10.1016/j.amc.2005.01.115
+5. Wang, D., Higgott, O., Brierley, S.: Accelerated Variational Quantum Eigensolver. Phys. Rev. Lett. 122,
+140504 (2019). https://doi.org/10.1103/PhysRevLett.122.140504
+6. Cong, I., Choi, S., Lukin, M.D.: Quantum convolutional neural networks. Nat. Phys. 15, 1273–1278
+(2019). https://doi.org/10.1038/s41567-019-0648-8
+7. Preskill, J.: Quantum Computing in the NISQ era and beyond. Quantum. 2, 79 (2018).
+https://doi.org/10.22331/q-2018-08-06-79
+8. Bharti, K., Cervera-Lierta, A., Kyaw, T.H., Haug, T., Alperin-Lea, S., Anand, A., Degroote, M., Heimonen,
+H., Kottmann, J.S., Menke, T., Mok, W.-K., Sim, S., Kwek, L.-C., Aspuru-Guzik, A.: Noisy intermediatescale quantum algorithms. Rev. Mod. Phys. 94, 015004 (2022).
+https://doi.org/10.1103/RevModPhys.94.015004
+9. Li, G., Ding, Y., Xie, Y.: Tackling the Qubit Mapping Problem for NISQ-Era Quantum Devices. In:
+Proceedings of the Twenty-Fourth International Conference on Architectural Support for
+Programming Languages and Operating Systems. pp. 1001–1014. ACM, Providence RI USA (2019)
+Page 16/26
+
+10. Leymann, F., Barzen, J.: The Bitter Truth About Quantum Algorithms in the NISQ Era. Quantum Sci.
+Technol. 5, 044007 (2020). https://doi.org/10.1088/2058-9565/abae7d
+11. Grimsley, H.R., Economou, S.E., Barnes, E., Mayhall, N.J.: An adaptive variational algorithm for exact
+molecular simulations on a quantum computer. Nat Commun. 10, 3007 (2019).
+https://doi.org/10.1038/s41467-019-10988-2
+12. Yuan, X., Endo, S., Zhao, Q., Li, Y., Benjamin, S.: Theory of variational quantum simulation. Quantum.
+3, 191 (2019). https://doi.org/10.22331/q-2019-10-07-191
+13. Cerezo, M., Arrasmith, A., Babbush, R., Benjamin, S.C., Endo, S., Fujii, K., McClean, J.R., Mitarai, K.,
+Yuan, X., Cincio, L., Coles, P.J.: Variational quantum algorithms. Nat Rev Phys. 3, 625–644 (2021).
+https://doi.org/10.1038/s42254-021-00348-9
+14. Rebentrost, P., Mohseni, M., Lloyd, S.: Quantum Support Vector Machine for Big Data Classification.
+Phys. Rev. Lett. 113, 130503 (2014). https://doi.org/10.1103/PhysRevLett.113.130503
+15. Li, J., Lin, S., Yu, K., Guo, G.: Quantum K-nearest neighbor classification algorithm based on
+Hamming distance. Quantum Inf Process. 21, 18 (2022). https://doi.org/10.1007/s11128-02103361-0
+16. Wall, M.L.: Tree-tensor-network classifiers for machine learning: From quantum inspired to quantum
+assisted. Phys. Rev. A. 104, (2021). https://doi.org/10.1103/PhysRevA.104.042408
+17. Lu, S., Braunstein, S.L.: Quantum decision tree classifier. Quantum Inf Process. 13, 757–770 (2014).
+https://doi.org/10.1007/s11128-013-0687-5
+18. Schuld, M.: Circuit-centric quantum classifiers. Phys. Rev. A. 101, (2020).
+https://doi.org/10.1103/PhysRevA.101.032308
+19. Mitarai, K.: Quantum circuit learning. Phys. Rev. A. 98, (2018).
+https://doi.org/10.1103/PhysRevA.98.032309
+20. McClean, J.R., Romero, J., Babbush, R., Aspuru-Guzik, A.: The theory of variational hybrid quantumclassical algorithms. New J. Phys. 18, 023023 (2016). https://doi.org/10.1088/13672630/18/2/023023
+21. Du, Y., Tu, Z., Yuan, X., Tao, D.: Efficient Measure for the Expressivity of Variational Quantum
+Algorithms. Phys. Rev. Lett. 128, 080506 (2022). https://doi.org/10.1103/PhysRevLett.128.080506
+22. Weber, M., Liu, N., Li, B., Zhang, C., Zhao, Z.: Optimal provable robustness of quantum classification
+via quantum hypothesis testing. npj Quantum Inf. 7, 1–12 (2021). https://doi.org/10.1038/s41534021-00410-5
+23. Liu, J., Lim, K.H., Wood, K.L., Huang, W., Guo, C., Huang, H.-L.: Hybrid quantum-classical
+convolutional neural networks. Sci. China Phys. Mech. Astron. 64, 290311 (2021).
+https://doi.org/10.1007/s11433-021-1734-3
+24. Jäger, J., Krems, R.V.: Universal expressiveness of variational quantum classifiers and quantum
+kernels for support vector machines. Nat Commun. 14, 576 (2023). https://doi.org/10.1038/s41467023-36144-5
+Page 17/26
+
+25. Adhikary, S., Dangwal, S., Bhowmik, D.: Supervised learning with a quantum classifier using multilevel systems. Quantum Inf Process. 19, 89 (2020). https://doi.org/10.1007/s11128-020-2587-9
+26. Bishwas, A.K., Mani, A., Palade, V.: An all-pair quantum SVM approach for big data multiclass
+classification. Quantum Inf Process. 17, 282 (2018). https://doi.org/10.1007/s11128-018-2046-z
+27. Wang, H., Song, Z., Wang, Y., Tian, Y., Ma, H.: Target-generating quantum error correction coding
+scheme based on generative confrontation network. Quantum Inf Process. 21, 280 (2022).
+https://doi.org/10.1007/s11128-022-03616-4
+28. Innan, N., Khan, M.A.Z., Panda, B., Bennai, M.: Enhancing quantum support vector machines through
+variational kernel training. Quantum Inf Process. 22, 374 (2023). https://doi.org/10.1007/s11128023-04138-3
+29. Mari, A., Bromley, T.R., Izaac, J., Schuld, M., Killoran, N.: Transfer learning in hybrid classical-quantum
+neural networks. Quantum. 4, 340 (2020). https://doi.org/10.22331/q-2020-10-09-340
+30. Chen, G., Chen, Q., Long, S., Zhu, W., Yuan, Z., Wu, Y.: Quantum convolutional neural network for
+image classification. Pattern Anal Applic. 26, 655–667 (2023). https://doi.org/10.1007/s10044-02201113-z
+31. Konar, D., Sarma, A.D., Bhandary, S., Bhattacharyya, S., Cangi, A., Aggarwal, V.: A shallow hybrid
+classical–quantum spiking feedforward neural network for noise-robust image classification.
+Applied Soft Computing. 136, 110099 (2023). https://doi.org/10.1016/j.asoc.2023.110099
+32. Sim, S., Johnson, P.D., Aspuru‐Guzik, A.: Expressibility and Entangling Capability of Parameterized
+Quantum Circuits for Hybrid Quantum‐Classical Algorithms. Adv Quantum Tech. 2, 1900070 (2019).
+https://doi.org/10.1002/qute.201900070
+33. Szegedy, C., Wei Liu, Yangqing Jia, Sermanet, P., Reed, S., Anguelov, D., Erhan, D., Vanhoucke, V.,
+Rabinovich, A.: Going deeper with convolutions. In: 2015 IEEE Conference on Computer Vision and
+Pattern Recognition (CVPR). pp. 1–9. IEEE, Boston, MA, USA (2015)
+34. Wang, F., Jiang, M., Qian, C., Yang, S., Li, C., Zhang, H., Wang, X., Tang, X.: Residual Attention Network
+for Image Classification. In: 2017 IEEE Conference on Computer Vision and Pattern Recognition
+(CVPR). pp. 6450–6458. IEEE, Honolulu, HI, USA (2017)
+35. Huang, G., Liu, Z., Van Der Maaten, L., Weinberger, K.Q.: Densely Connected Convolutional Networks.
+In: 2017 IEEE Conference on Computer Vision and Pattern Recognition (CVPR). pp. 2261–2269.
+IEEE, Honolulu, HI (2017)
+36. Kordzanganeh, M., Kosichkina, D., Melnikov, A.: Parallel Hybrid Networks: An Interplay between
+Quantum and Classical Neural Networks. Intell Comput. 2, 0028 (2023).
+https://doi.org/10.34133/icomputing.0028
+37. LaRose, R., Coyle, B.: Robust data encodings for quantum classifiers. Phys. Rev. A. 102, 032420
+(2020). https://doi.org/10.1103/PhysRevA.102.032420
+38. Mohammadi, M., Niknafs, A., Eshghi, M.: Controlled gates for multi-level quantum computation.
+Quantum Inf Process. 10, 241–256 (2011). https://doi.org/10.1007/s11128-010-0192-z
+
+Page 18/26
+
+39. Rahman, A.U., Noman, M., Javed, M., Luo, M.-X., Ullah, A.: Quantum correlations of tripartite
+entangled states under Gaussian noise. Quantum Inf Process. 20, 290 (2021).
+https://doi.org/10.1007/s11128-021-03231-9
+40. Beer, K., Bondarenko, D., Farrelly, T., Osborne, T.J., Salzmann, R., Scheiermann, D., Wolf, R.: Training
+deep quantum neural networks. Nat Commun. 11, 808 (2020). https://doi.org/10.1038/s41467-02014454-2
+41. Trochun, Y., Pavlov, E., Stirenko, S., Gordienko, Y.: Impact of Hybrid Neural Network Structure on
+Performance of Multiclass Classification. In: IEEE EUROCON 2021 - 19th International Conference
+on Smart Technologies. pp. 152–156. IEEE, Lviv, Ukraine (2021)
+42. Bokhan, D., Mastiukova, A.S., Boev, A.S., Trubnikov, D.N., Fedorov, A.K.: Multiclass classification
+using quantum convolutional neural networks with hybrid quantum-classical learning. Front. Phys.
+10, 1069985 (2022). https://doi.org/10.3389/fphy.2022.1069985
+43. Kashyap, S., Garani, S.S.: Quantum Convolutional Neural Network Architecture for Multi-Class
+Classification. In: 2023 International Joint Conference on Neural Networks (IJCNN). pp. 1–8. IEEE,
+Gold Coast, Australia (2023)
+
+Figures
+
+Figure 1
+Page 19/26
+
+Comparison between serial QCNN (a) and parallel QCNN (b). (c) Illustration of the overall parallel QCNN
+framework, wherein the final fully connected layer of the base architecture is substituted with a parallel
+structure comprising classical and quantum components. The Input Layer functions as the point of entry
+for classical data, while the Classical Layers and Quantum Layers are employed for classical and
+quantum feature extraction, respectively. The ultimate fully connected layer is responsible for the output
+of multi-class classification tasks.
+
+Figure 2
+The quantum circuit used in our PQCNN with one layer
+
+Page 20/26
+
+Figure 3
+Cucumber plant disease dataset. (a) The left panel displays the original image of a healthy leaf, while the
+right panel exhibits the same image with added Gaussian noise of intensity 0.5. (b) The left panel
+illustrates the original image of a diseased leaf, with the right panel showcasing the image perturbed by
+Gaussian noise with intensity 1.0.
+
+Page 21/26
+
+Figure 4
+(a) and (b) The accuracy and loss values comparison between the hybrid serial network and various
+configurations of hybrid parallel networks for binary classification using the cucumber dataset during
+training process. In particular, "Parallel-QCQC" denotes a configuration where the first and third layers are
+quantum, while the second and fourth layers are classical. (c) A graph comparing the accuracy of the
+hybrid serial structure (blue curve) with the hybrid parallel structure QCQC (red curve) across different
+noise intensities.
+
+Page 22/26
+
+Figure 5
+The MNIST handwritten dataset used for five-class (a) and ten-class (b) classification tasks.
+
+Page 23/26
+
+Figure 6
+Performance comparison between hybrid serial networks and hybrid parallel networks with different
+configurations for both 5-class and 10-class classification tasks using the MNIST dataset.
+
+Page 24/26
+
+Figure 7
+The confusion matrix of the two network structures for comparison. The confusion matrix above
+pertains to the MNIST five-class classification, while the one below corresponds to the MNIST ten-class
+classification.
+
+Figure 8
+
+Page 25/26
+
+The graphs (a) and (b) depict the trends of accuracy variation with different numbers of quantum bits
+and different circuit depths, where the horizontal axes of graphs (a) and (b) represent different numbers
+of quantum bits and different circuit depths, respectively.
+
+Page 26/26
+

@@ -1,0 +1,7 @@
+{
+  "summary": "A quantum convolutional neural network (QCNN) is run on a 7-qubit superconducting processor to identify symmetry-protected topological phases of a cluster-Ising spin model. The authors report it recognizes the phase with higher fidelity than direct measurement of the string order parameter, despite using finite-fidelity gates.",
+  "key_method": "QCNN combining unitary operations, measurements and feedforward, benchmarked on approximate ground states of cluster-Ising Hamiltonians. States are prepared with a hardware-efficient, low-depth circuit. Performance is compared against direct string-order-parameter measurement.",
+  "introduction": "Not stated (section not found in pack). Abstract motivation: characterizing hardware output states by direct measurement and classical correlations becomes expensive as system size grows. Quantum neural networks promise fewer measurements and error tolerance.",
+  "conclusion": "Not stated (section not found in pack). Abstract only: the QCNN recognizes the topological phase with higher fidelity than direct string-order measurements for the prepared states.",
+  "shortcomings": "Authors note direct measurement sampling cost rises near the phase transition, and that whether quantum computers can fully exploit classical-data tasks is open. Visible limits: only 7 qubits, one spin-model family, approximate prepared states. No admitted limits of the QCNN itself found in pack."
+}

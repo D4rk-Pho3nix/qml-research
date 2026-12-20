@@ -1,0 +1,42 @@
+[
+ {
+  "title": "Hybrid quantum-classical machine learning for enhanced PCOS classification | Request PDF",
+  "url": "https://www.researchgate.net/publication/394386883_Hybrid_quantum-classical_machine_learning_for_enhanced_PCOS_classification",
+  "snippet": "Polycystic ovary syndrome (PCOS) exists as an extensive endocrine condition that generates substantial effects on the female body. Traditional diagnostic approaches often depend on clinical data and subjective interpretation of ultrasound images, which can benefit from advanced computational methods"
+ },
+ {
+  "title": "Hybrid quantum-classical machine learning for enhanced PCOS classification | Quantum Machine Intelligence | Springer Nature Link",
+  "url": "https://link.springer.com/article/10.1007/s42484-025-00307-y",
+  "snippet": "Advertisement\n\nAdvertisement\nSpringer Nature Link\n\n# Hybrid quantum-classical machine learning for enhanced PCOS classification\n\n672 Accesses\n\n5 Citations\n\nExplore all metrics\n\n## Abstract\n\nPolycystic ovary syndrome (PCOS) exists as an extensive endocrine condition that generates substantial effects"
+ },
+ {
+  "title": "AI-quantum framework for accurate infertility risk classification in PCOS patients using EHR data",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13054945",
+  "snippet": "# AI-quantum framework for accurate infertility risk classification in PCOS patients using EHR data\n## 3 Methodology\n### 3.1 Methods\n#### 3.1.9 Quantum LSTM\n\nQuantum computing uses qubits to leverage the principles of superposition and entanglement, enabling computation of vast amounts of complicate"
+ },
+ {
+  "title": "AI-powered diagnosis of ovarian conditions: insights from a newly introduced ultrasound dataset",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12279744",
+  "snippet": "# AI-powered diagnosis of ovarian conditions: insights from a newly introduced ultrasound dataset\n## Abstract\n### Results\nThe results showed that ResNet18 demonstrated the highest performance across all metrics, particularly excelling in the classification of Normal and PCOS conditions. ResNet18 ach"
+ },
+ {
+  "title": "Advanced holographic convolutional dense networks and Tangent runner optimization for enhanced polycystic ovarian disease classification | Scientific Reports",
+  "url": "https://www.nature.com/articles/s41598-025-98873-5",
+  "snippet": "# Related works\nThis finally can be complemented by a more in-depth comparison against other state-of-the-art techniques which aim at better contextualizing the advantages and limitations of the proposed method.\n\nJha, et al.41 introduced an interesting approach to help the clinician and radiologist "
+ },
+ {
+  "title": "Kaleidoscope Academic Conference Proceedings 2026 - ITU",
+  "url": "https://www.itu.int/dms_pub/itu-t/opb/proc/T-PROC-KALEI-2026-PDF-E.pdf",
+  "snippet": "It comprises three coordinated pipelines: a custom Convolutional Neural Networks for sperm morphology classification, an XGBoost regressor for motility prediction and a lightweight two-layer CNN for PCOS detection from ultrasound images. Morphology models trained on two lab datasets used Grad-CAM to"
+ },
+ {
+  "title": "Hybrid Quantum-Classical Neural Networks – Oak Ridge National Lab",
+  "url": "https://www.ornl.gov/research-highlight/hybrid-quantum-classical-neural-networks",
+  "snippet": "Achievement: A team of researchers from the Oak Ridge National Laboratory (ORNL) developed a novel architecture for a hybrid quantum-classical neural network. As compared to the traditional quantum neural networks based on variational quantum circuits, the hybrid neural network achieves around 10% h"
+ },
+ {
+  "title": "THE INDIAN JOURNAL OF TECHNICAL EDUCATION",
+  "url": "https://sgm.edu.in/sgm_admin/uploads/research/research_1786082433_5509.pdf",
+  "snippet": "# TECHNICAL EDUCATION\n## Pchanges in fertility age women that has a worldwide\n##### Deep Learning and Imaging-Based Studies\n\nThe majority of studies focused on tabular data, but a small number of the reviewed publications investigated image-based classification using ultrasound scans. For the automa"
+ }
+]

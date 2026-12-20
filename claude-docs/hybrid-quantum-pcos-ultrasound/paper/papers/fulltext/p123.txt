@@ -1,0 +1,1412 @@
+www.nature.com/scientificreports
+
+OPEN
+
+A hybrid classical-quantum
+approach for medical image
+classification
+Trilok Nath Pandey1 , Shrishti Singh1, Smriti Verma1 & Sunil Kumar Pradhan2,3
+With millions of medical data being produced daily, it is important to leverage current technology to
+improve the healthcare system. As traditional deep learning models are unable to effectively handle
+high-dimensional data, a hybrid classical-quantum approach is used to enhance traditional deep
+learning algorithms. The hybrid classical-quantum models are built upon the classical deep learning
+framework with quantum techniques. The classical layers are utilized for feature extraction while the
+quantum layer is used for computational tasks. This addresses computational limitations and data
+imbalance challenges in medical image analysis. Transfer learning models, such as ResNet18 and
+InceptionV3, are used in conjunction with a quantum variational circuit to perform the task. The model
+is trained on a chest X-ray dataset, which consists of two sets of data: binary and multiclass. The binary
+dataset consists of Normal and COVID-19 images, while the multiclass dataset has COVID-19, Normal,
+and Tuberculosis images for classification. PennyLane, as a simulator, has been used to perform
+quantum computing. The dataset has also been used to train the traditional transfer learning models,
+pre-trained ResNet18, and their results have been compared. Out of all the models tested, the hybrid
+classical-quantum model, namely Hybrid ResNet18, performed the best. It achieved an accuracy of
+93.22% for the binary classification task and 93.91% for the multiclass classification. The results show
+that there is a statistically significant improvement in classification accuracy and F1-score of the hybrid
+approach over the classical transfer learning baselines under a simulation-based environment. This
+sets the stage for further research on real-world physical quantum hardware. Class imbalance and
+overlapping predictions have been addressed using methods such as data augmentation and confusion
+matrix analysis. Thus, quantum machine learning could be used as a vital tool to analyze medical data
+for better diagnostic results.
+
+Keywords Quantum, Transfer learning, PennyLane, Deep learning, ResNet18, InceptionV3
+Medical Science, Quantum Computing and Machine Learning make a tale of progressive advancements where
+each field has been pushing the possible boundaries to set the stage for revolutionary synergies. Quantum
+computing started developing back in the early 1980s when the computer scientist David Deutsch and physicist
+Richard Feynman proposed that quantum systems could give better performance in certain computations than
+the classical computers. On the other hand, medical science has been evolving continuously. With the discovery
+of X-rays in the late 19th century to the developing image techniques like MRI, CT scans have enhanced the
+diagnostic capabilities significantly. Simultaneously, machine learning has been developing with deep learning,
+transfer learning coming into the forefront. This amalgamation of quantum computing and machine learning
+holds unprecedented potential, particularly in healthcare, where it promises to revolutionize the analysis and
+interpretation of complex medical data. Domains like finance, satellite imaging and healthcare are producing
+enormous amounts of data on a per day basis that need to be dealt with precision1,2. Healthcare is one of the most
+important domains where the introduction of technology, specifically artificial intelligence and deep learning,
+has the potential to bring about a huge revolution in the diagnosis and treatment of ailments.
+There is a surge of medical data every day that requires innovative as well as authentic approaches to deal
+with. Medical images like X-rays, MRIs, and CT scans are a valuable source to provide information about a
+person’s internal body. They help to visualize the disease in an efficient manner. Medical Image Analysis faces
+
+1School of Computer Science and Engineering, Vellore Institute of Technology, Chennai, Tamil Nadu 600 127, India.
+2School of Electronics Engineering, Vellore Institute of Technology, Chennai, Tamil Nadu 600127, India. 3Electric
+
+Vehicles Incubation, Testing and Research Centre (eVIT-RC), Vellore Institute of Technology, Chennai, Tamil Nadu
+600127, India. email: triloknath.pandey@vit.ac.in; sunilkumar.pradhan@vit.ac.in
+Scientific Reports |
+
+(2026) 16:29034
+
+| https://doi.org/10.1038/s41598-026-70175-4
+
+1
+
+www.nature.com/scientificreports
+two major converging challenges- the high dimensionality of image data and the limited availability of labelled
+medical samples. Over the past two decades, deep learning has been shown to be the solution to numerous
+machine learning issues. Even though classical deep learning models are powerful, they need a large amount of
+labelled data, and they are computationally intensive, especially when fine-tuning is required. The Deep Transfer
+Learning (DTL) approach to deep learning aims to decrease dependency and expenses by repurposing acquired
+knowledge from a source task for training on a target task3.
+The significance of comprehending which applications may leverage the capabilities of quantum technologies
+is growing as these devices continue to progress at a rapid pace1. In this scenario, the amalgamation of quantum
+computing and deep learning algorithms emerges as one of the most popular methods for medical image analysis.
+A pre-trained classical network is driven by a quantum network and performs better4. The use of quantum
+coherence and quantum entanglement makes the quantum algorithms superior to the classical counterparts in
+terms of accuracy as well as time6,7,12. It introduces unique capabilities such as superposition and entanglement,
+enabling parallelism and exploration of a broader solution space. The research paper dives into the application of
+the quantum approach to classical transfer learning, a hybrid transfer learning model3,8. This model capitalizes
+on the best of both worlds—robust classical representation learning and efficient quantum optimization.
+Although quantum phenomena such as superposition, coherence, and entanglement have been suggested
+to offer theoretical advantages for certain computational tasks6,7,12, these benefits remain dependent on the
+problem, algorithm, and hardware. Consequently, the present study does not claim a quantum computational
+advantage, as all experiments were conducted using classical simulation of quantum circuits. This paper explores
+whether hybrid transfer learning would be better in terms of chest X-ray classification compared to its purely
+classical counterpart.
+The primary objective of this work is to enhance medical image classification, in this instance, chest X-ray
+analysis, through the implementation of a hybrid classical-quantum machine learning system. Since pure
+quantum methods are constrained by currently available hardware, we address this by implementing deep
+learning for feature extraction and quantum circuits for classification. This method not only tackles computation
+and data imbalance problems but also enhances prediction accuracy with the help of entanglement and quantum
+parallelism and is thus best suited for complex medical data. This work basically explores the synergy between
+two cutting-edge technologies for the enhancement of the analysis of chest X-ray images10,11. Pretrained models
+from large datasets like ImageNet are an effective tool for increasing training convergence and accuracy10.
+The study has utilized PennyLane as a quantum simulator, taking advantage of its capabilities to perform
+complex computations and exploit the quantum approach for better integration of quantum computation.
+PennyLane is a Python software framework that is dedicated to quantum machine learning and research
+development in the field of quantum computing. With PennyLane, defining and optimizing quantum circuits
+is easy. PennyLane also helps in exploring other quantum algorithms as well. Its core feature involves its ability
+to compute gradients of variational quantum circuits12. The process of computation is compatible with classical
+methods and thus PennyLane quantum and hybrid calculations into the automatic differentiation methods
+commonly used in machine learning and optimization. The use of a real quantum computer will be highly
+expensive and hence the quantum simulators are used.
+There are two datasets for binary classification and multiclass classifications, respectively. The binary dataset
+contains normal and covid19 images, while the multiclass dataset contains covid19, normal, and tuberculosis
+cases. The two different classification sets enable us to understand the model’s working for different approaches
+and how efficient it is in both cases. The binary dataset contained around 13 thousand images, while the
+multiclass dataset consisted of around 15 thousand images before splitting. A basic preprocessing was done
+on the images like augmentation, resizing based on the model requirements, and cropping. Along with this,
+another set of preprocessing was performed on the original images, where the images were subjected to filters for
+sharpening and noise removal. The quantum variational circuit was set up with a quantum depth of 6 and other
+parameters were initialized. The base model that has been used for the study is ResNet18 and InceptionV3. The
+last layer of the base models has been modified and substituted by a quantum layer to perform the computation
+and classification. ResNet18 and InceptionV3 have been used to extract features from the images13,14. In Fig. 1,
+a schematic overview is given that summarizes the systematic flows developed in this study for classification of
+medical images including the traditional and hybrid quantum deep learning methods, as well as the types of
+datasets employed (binary and multiclass) for assessment.
+The main contributions of this work are summarized as follows. Even though replacing the last classification
+layer of a pretrained CNN with a variational quantum circuit is based on the hybrid quantum transfer learning
+architecture proposed by Mari et al.15 and later adopted in other works11,16–18, this work stands out through
+its comprehensive and careful experimental analysis rather than by introducing a novel quantum circuit
+architecture. Contrary to most previous works in hybrid QML that focus on only one pretrained backbone15–17,
+this work considers two different hybrid architectures, Hybrid ResNet18 and Hybrid InceptionV3, using the
+same configuration of the quantum layer to analyze the impact of backbone choice. Moreover, contrary to current
+hybrid QML research that is mainly oriented towards binary classification tasks15,16,18,19, this work analyzes both
+binary and clinically relevant three-class classification tasks for chest X-ray images. In addition, domain-specific
+image preprocessing techniques, including Gaussian blur, unsharp masking, and histogram equalization, are
+investigated through ablation analysis. Finally, the results of this work include statistical verification of the
+findings, bootstrap confidence intervals, and analyses of parameter efficiency and inference time.
+Traditional transfer learning models are also trained on the same datasets for comparative analysis. A
+comparative analysis was drawn between traditional methods and quantum methods based on metrics such as
+accuracy, f1 score, recall, and precision. As the healthcare domain continues to grow, this research adds to the
+ongoing research on quantum approaches to deep learning for enhanced healthcare diagnostics and treatment
+strategies.
+Scientific Reports |
+
+(2026) 16:29034
+
+| https://doi.org/10.1038/s41598-026-70175-4
+
+2
+
+www.nature.com/scientificreports
+
+Fig. 1. Overview of approaches and dataset types for medical image classification.
+
+The research is organized as follows: “Related work” presents relevant field work, and “Proposed work”
+provides an in-depth introduction to the algorithms used and about the description of them with proposed
+system architecture. “Experimental study” deals with the experimental study which includes details about the
+dataset used, experimental setup, metrics values on which comparative study have been drawn followed by
+results and analysis. The end of this section gives a brief about the computational time analysis. In “Conclusion
+and future work”, overall conclusion of the work has been given, and future scope of the work is discussed.
+
+Related work
+
+In this section, works related to the domain have been reviewed. This review of related work acts as the basic
+step in our research work, methodology and the way in which we interpret our findings. The related works also
+highlights the key challenges faced and demonstrate why there is a need to explore quantum techniques.
+Mari et al. in their paper described the potential of a quantum approach towards machine learning. They
+used a transfer learning approach to classify images into two classes. They used ResNet18 model and modified
+the last layer with a dressed quantum layer. The model was executed on quantum simulators, along with testing
+it on two different real quantum computers, namely the ibmqx4 processor and the Aspen-4-4Q-A processor by
+Rigetti. They obtained an accuracy of around 96% on simulator and around 95% on ibmqx4 with 80% on Aspen4-4Q-A, highlighting hardware variability-a key issue in quantum adoption15.
+Azevedo et al. used a quantum transfer learning approach to detect breast cancer. They have used classical
+approach of CNN, transfer learning and then quantum approach to transfer learning and compared the results.
+They found that their quantum approach was faster compared to traditional approaches and achieved better
+accuracy of around 84% as compared to 67% in traditional CNN. This suggests that quantum computing can
+overcome computational limitations of traditional approaches, especially in complex biomedical data scenarios16.
+Kim et al. proposed a classical-to-quantum transfer learning (C2Q-CNN) framework, where a classical CNN
+pre-trained on Fashion-MNIST was used to extract features and a QCNN was fine-tuned on MNIST for binary
+classification (0 vs. 1, 2 vs. 3, and 8 vs. 9). By evaluating ZX pooling and a generalized pooling strategy across
+multiple convolutional ansätze, the C2Q models consistently outperformed classical 1D and 2D CNN baselines
+while using fewer trainable parameters, although the underlying reason for this performance advantage remains
+unclear11.
+Pardamean et al. in their paper proposed a transfer learning method to classify the cancerous and noncancerous images. In this work, they tried to find a better combination of parameters for transfer learning from
+CheXNet. Their study showed that transfer learning from CheXNet for CNN can be effective to learn from the
+DDSM (Digital Dataset for Screening Mammography) dataset. After trying various configurations, it was found
+that using 2 dense blocks, the accuracy achieved was the best20. Kamil et al. in their paper proposed a light
+Scientific Reports |
+
+(2026) 16:29034
+
+| https://doi.org/10.1038/s41598-026-70175-4
+
+3
+
+www.nature.com/scientificreports
+architecture of transfer learning model from CNN for skin lesion classification. A multinomial classification
+was done on the dataset without applying any preprocessing and image augmentation. A comparative analysis
+was made between the two models i.e. a normal CNN and a transfer learning model using CNN. It was found
+that the transfer learning model performed better than the conventional CNN with an accuracy of around 86%
+while the traditional CNN was able to achieve only 68% accuracy. A five-fold cross validation method was used
+on the dataset21.
+Mangini et al. in their paper conducted in-depth research on quantum computing models for artificial neural
+networks. They stated that the biggest theoretical and practical challenges today include trainability, identification
+and suitability on different data sets and comparison with its classical counterparts. The authors focused on a
+training problem called barren plateaus that makes the finding of global minimum difficult. They emphasized
+the computational speed of quantum computing and how it can be useful further for complex datasets22.
+Gokhale et al. in their paper used the quantum transfer learning approach to detecting image splicing. They
+used the pretrained ResNet50 model to train the dataset. They removed the final layer and substituted it with a
+dressed quantum layer. The choice of qubit was 4. They found that the model’s accuracy and recall were better as
+compared to classical approach. The model was executed on Kaggle CPU and GPU, PennyLane simulator and
+IBM quantum processor. Among all the average test accuracy was best for IBM quantum processor with 85%
+while average recall was best for PennyLane simulator with 91.67%17.
+Nahiduzzaman et al. propose a lightweight convolutional neural network (CNN) named ChestXray6, which
+can automatically detect multiple diseases from digital chest X-ray images, including pneumonia, covid19,
+cardiomegaly, lung opacity, and pleural effusion. The model achieved an accuracy of 80% for the detection of six
+diseases. The study combined several datasets for more variations and created a multiclass environment, used
+augmentation to balance the datasets, and compared the model’s performance with different transfer learning
+approaches, such as VGG19, ResNet50, DenseNet121, and MobileNetV2. The ChestX-ray6 model outperformed
+the state-of-the art models in terms of accuracy, precision, and recall measures23. Chouhan et al. similarly
+demonstrated a transfer learning approach for pneumonia detection from chest X-ray images, achieving strong
+classification performance with pretrained CNN architectures24. Hur et al. in their paper used the MNIST and
+Fashion MNIST dataset for applying quantum machine learning. They used QCNN in this paper to classify the
+dataset taking into consideration the binary classification. For dimension reduction they used PCA (Principal
+Component Analysis), Autoencoding and bilinear interpolation. They used cross entropy loss function and
+performed the preprocessing in a classical manner. It was found that the QCNN surpassed the normal CNN
+with achieving an accuracy as high as 94% for fashion MNIST and 99% for MNIST25.
+In recent years, the use of deep learning networks for the multi-disease diagnosis of chest X-rays has
+received considerable attention. Using real-world data, Chen et al. sought to improve the accuracy of these
+networks in their study. Studies on the formulation and evaluation of deep learning models for multi-disease
+diagnosis of chest X-rays were performed. ResNet50 with weighted binary cross-entropy loss served as the
+baseline for the research, which addressed the degradation issue and introduced the Bottleneck structure to
+reduce computational consumption26. Chen et al. introduced Med3D, a heterogeneous 3D network pre-trained
+on a large multi-domain 3D medical dataset (3DSeg-8), demonstrating that transfer learning from medical
+data significantly accelerates training convergence and improves accuracy across 3D medical imaging tasks
+such as lung segmentation and pulmonary nodule classification27. Soronzobold et al. in their paper worked
+on real world small and large datasets using quantum transfer learning. They used real amplitude and strongly
+entangled N-layer quantum machine learning network in two ways namely with data reuploading and without
+data reuploading. The paper also dealt with two challenges that are usual in quantum machine learning, the
+embedding challenge and the small dataset challenges28.
+Victor Ikechukwu et al. compared the performance of pre-trained deep convolutional neural network
+(CNN) models, VGG-19 and ResNet-50, with a fine-tuned CNN model trained from scratch, called Iyke-Net,
+for pneumonia detection in chest X-ray images. The study concluded that pre-trained models, with proper
+fine-tuning, perform comparably to the Iyke-Net model. The authors used data augmentation and dropout
+regularization to reduce overfitting which improved their generalization performance29. Kumsetty et al. in their
+paper introduced a new dataset called “Trash Box” that consisted of around 17,785 images, which consisted of
+seven classes that have medical waste and e-waste. The authors used a transfer learning approach to classify them
+and achieved a high accuracy of around 98%. To enhance the research further they undertook a deep learning
+approach equipped with quantum layers to classify the dataset30.
+Wang et al. demonstrated the practical application of the QDTL scheme on the Iris dataset showcases a
+substantial improvement in classification accuracy compared to traditional Quantum Machine Learning
+(QML) algorithms. The key components of the knowledge transfer process, encompassing quantum feature
+data generation using Quantum Boltzmann Machines (QBM), computation of kernel matrices for mixed
+quantum states, and a quantum alignment algorithm, collectively contribute to the efficacy of the proposed
+framework31. Sebastianelli et al. explored circuit-based hybrid quantum neural networks for remote sensing
+imagery classification, providing evidence of the generalizability of hybrid quantum approaches across imaging
+domains32. Amin et al. in their paper proposed a model to classify brain tumors using a quantum variational
+circuit, and then after the classification, a segment network has been developed to find out the parts of the brain
+that have the tumors. The authors have used the Inception v3 model to calculate a score vector by retrieving the
+features of the images, and then the score vector has been passed down to the quantum variational circuit to
+classify the images33.
+Soto-Paredes et al. in their paper worked on a hybrid model of quantum transfer learning to detect if the
+covid-19 masks were correctly worn in the images or not. The authors have used variational quantum circuits
+with basic entanglement layer, a strong entanglement layer, and custom entanglement layer. They also used
+different sets of parameters to train the model and analyze the results. It was interpreted that the one with the
+Scientific Reports |
+
+(2026) 16:29034
+
+| https://doi.org/10.1038/s41598-026-70175-4
+
+4
+
+www.nature.com/scientificreports
+basic entanglement layer showed best accuracy among all. The authors focused on research on CV neural net
+layers in future work in this domain18. Acar and Yılmaz demonstrated COVID-19 detection using classicalquantum transfer learning on an IBM quantum computer, highlighting the practical feasibility of hybrid
+quantum models for real disease classification tasks19. Khamparia et al. in their paper proposed a hybrid transfer
+learning approach to detect breast cancers in women based on modern mammography. They modified the
+existing VGG16 architecture, and the final model consisted of the fusion of the pretrained VGG16 and the
+modified VGG16 (MVGG). It was shown that the hybrid model surpassed the other models with an accuracy
+of around 94%34.
+Misra et al. in their paper discusses the limitations of the gold standard PCR test as it takes more time
+and accuracy is limited. They suggest chest X-rays as faster screening alternative. They, however, point out that
+because of their varied features, covid-19 chest X-ray images require professional interpretation. They draw
+attention to the difficulties in training CNNs from scratch because there aren’t many labelled covid-19 images,
+which has led to the use of transfer learning and utilized a multi-channel ensemble transfer learning method
+that combines three pre-trained ResNet sub-models that have been fine-tuned with various datasets to improve
+the accuracy and performance of the model35. Shukla et al. similarly proposed a deep transfer learning-based
+classification model for COVID-19 disease using chest imaging, demonstrating the effectiveness of pretrained
+architectures for pandemic-era diagnostic tasks36.
+Additional transfer learning investigations have provided evidence of the flexibility of pretrained models
+across medical imaging applications. Joshi et al. presented an efficient transfer learning strategy based on
+the VGG16 architecture for predicting and classifying COVID-19 from CT scans, achieving 95% accuracy,
+precision, and F1-score on a composite dataset of SARS-CoV-2 and UCSD-AI4H CT images37. In a follow-up
+study, Joshi et al. proposed a transfer learning-based technique for SARS-CoV-2 detection using chest X-ray,
+CT, and ultrasound images, achieving 95% accuracy and a 96% true positive rate38. Beyond chest imaging,
+Khemariya et al. introduced a hybrid deep transfer learning model combining EfficientNetV2B3 and ResNetV2
+for multiclass brain tumor classification, achieving over 99% training accuracy and near-perfect test performance
+across glioma, meningioma, pituitary, and no-tumor classes39. Khemariya and Sonker developed a fine-tuned
+DenseNet201-based deep transfer learning platform for multiclass brain tumor classification on MRI images,
+achieving 98.1% testing accuracy, 98.9% average sensitivity, and 99.4% average specificity40.
+Many prior works have focused on binary classification or required large, labeled datasets for multiclass
+classification. Additionally, traditional methods struggle with high computational loads and overlapping decision
+boundaries in medical data. Quantum techniques, with their entanglement and superposition properties, offer a
+solution by enabling efficient learning with fewer resources.
+
+Proposed work
+
+This section describes about the proposed work that has been carried out that includes the data preprocessing
+part along with the models used to train the data.
+
+Data pre-processing
+
+There are various pre-processing methods that have been deployed to preprocess the images. These methods
+have been described below. The datasets have been divided into a training set and validation set in the ratio
+of 7:3. 70% of the data is used for training the model, while 30% is used to validate the model and see its
+performance on the unknown images. The original datasets were preprocessed using various filters and masking.
+The filters and masking process was followed by further preprocessing; the preprocessed images were re-sized as
+per the model used. For ResNet18, the images were rescaled to a dimension of 224 × 224, while for InceptionV3,
+they were rescaled to a size of 299 × 299. The images were also normalized using the mean values and standard
+deviation values of the ImageNet dataset. The mean values and standard deviation values for ImageNet dataset
+are [0.485, 0.456, 0.406] for mean and [0.229, 0.224, 0.225] for standard deviation. A Gaussian blur filter was
+applied to the original images to remove any sort of noise present in the images. This filter uses a Gaussian Kernel
+and performs convolution by giving weights to the neighboring pixels. These weights depend on the distance
+between the current pixel and the middle pixel. This whole convolutional process helps to smoothen the sharp
+transitions and helps in reducing any kind of high-frequency noise present in the images. This filtering process
+was followed by the unsharp masking of the images. The unsharp masking of the images is done by creating
+a sharpened version of the image. Now, this sharpened version is created by subtracting the blurred images
+from the original raw images. The main use case of this unsharp masking is that it highlights the edges which
+in turn makes them appear more distinct and sharper. The last step was to perform histogram equalization on
+the sharpened images. This technique is used to enhance the contrast and brightness of the image. Histogram
+equalization does this by redistributing the intensity values of the images. One of the key advantages of using
+histogram equalization is to highlight important features and patterns. These features and patterns may be useful
+and help in better classification of the images. Also, it can be used for better feature extraction by the model.
+There is a possibility that histogram equalization may help to reduce the visibility of noise that might be present
+in the images. It does this by enhancing the contrast and sharpening the edges. This makes the noise less visible
+and hence improves the overall robustness of the model. Figure 2 shows the original image, Gaussian blur image,
+unsharp masked image, and histogram equalized image for Normal class.
+To verify the necessity of each preprocessing step and to dispel any concerns regarding potential artificial
+enhancement of the medical data, a series of ablation experiments with Classical ResNet18 has been performed
+on a complete binary version of the dataset. Three settings were considered: without preprocessing, Gaussian blur
+alone, and the full proposed pipeline (Gaussian blur + unsharp masking + histogram equalization). The results
+are presented in Table 1. The highest value of validation accuracy is reached when applying the full preprocessing
+pipeline, namely 93.07% (against 92.52% in the case of no preprocessing and 91.94% in the case of Gaussian blur
+Scientific Reports |
+
+(2026) 16:29034
+
+| https://doi.org/10.1038/s41598-026-70175-4
+
+5
+
+www.nature.com/scientificreports
+
+Fig. 2. Pre-processed normal class image.
+
+Preprocessing configuration
+
+Validation accuracy (%)
+
+No preprocessing
+
+92.52
+
+Gaussian blur only
+
+91.94
+
+Full pipeline (Gaussian Blur + Unsharp Masking + Histogram Equalization)
+
+93.07
+
+Table 1. Preprocessing ablation results.
+
+alone). It should be noted that Gaussian blur alone leads to a decrease in accuracy, thus showing that it alone is
+not enough and unsharp masking along with histogram equalization must follow to restore clinically valuable
+features which have been lost due to the application of Gaussian blur. Overall, the increase in accuracy of the full
+pipeline over the no-preprocessing scenario is 0.55%. Table 1 shows the preprocessing ablation results.
+
+Hybrid classical-quantum model
+
+The hybrid classical-quantum model is a blend of a classical transfer learning model and a quantum variational
+circuit. The classical layers of the model handle the feature extraction task as they are highly effective at
+extracting hierarchical features from medical images. However, the classification layers in traditional models
+often struggle with optimization in high-dimensional spaces. The quantum circuit deals with complex patterns
+and tasks. Quantum circuits can achieve parallelism by using quantum superposition to access several solutions
+simultaneously and operate with probabilistic amplitudes. The classification is performed by the fully connected
+classifier. In this paper, we have utilized two pre-trained models namely ResNet18 and InceptionV3. Aside from
+replicating hybrid ResNet18 discussed in Mari et al.15, additionally, InceptionV3 was selected due to its ability
+to capture multi-scale features through inception modules, which is particularly beneficial for complex medical
+images with varying lesion sizes. These two models were modified into hybrid models and the classification task
+was carried out. The use of a quantum variational circuit involves qubits, which can represent multiple states
+simultaneously. This gives rise to parallel computations. The quantum layers give leverage and help in exploring
+a wider solution space with more efficiency.
+In this case, the designed hybrid network consists of four qubits and quantum circuit depth of six. In
+particular, the decision about the number of qubits was determined during the dimensionality reduction stage
+when the classical feature vector is converted into a four-dimensional quantum state before quantum encoding.
+Such an approach is inspired by previous work on hybrid transfer learning15. A larger number of qubits leads
+to higher complexity of the simulation as well as higher memory consumption. These parameters were chosen
+based on empirical studies and fixed for all models.
+The circuit depth was fixed at six since it offered an optimal balance between good classification accuracy
+and efficiency of the learning process. The RY gates were chosen due to their natural fit for representing realvalued features obtained from the classical network while being entirely differentiable during the variational
+optimization process. The entanglement layer is based on the well-known design utilizing CNOT gates in
+variational quantum circuits that enable information exchange between qubits.
+The known problem of a parameterized quantum circuit is the presence of barren plateaus, where gradients
+may vanish exponentially during optimization. Fortunately, the designed system utilizes a relatively shallow
+network (with depth of 6) and just four qubits, which minimizes the likelihood of encountering such an outcome.
+Moreover, quantum parameters were initialized using a small parameter spread to ensure stable optimization
+throughout the training process.
+
+Scientific Reports |
+
+(2026) 16:29034
+
+| https://doi.org/10.1038/s41598-026-70175-4
+
+6
+
+www.nature.com/scientificreports
+Proposed system
+
+The proposed system consists of the hybrid classical-quantum models and quantum variational circuit with
+the gates such as Hadamard gate, Ry(θ) gate and entanglement layer. Figure 3 shows the block diagram of the
+proposed system having the number of qubits as four.
+The input images are preprocessed using filters followed by masking and then saved in a suitable format.
+These saved images are then resized according to the input size accepted by the respective model. For example,
+the hybrid ResNet18 model accepts an input image size of 224 × 224 while the hybrid InceptionV3 works on an
+input image size of 299 × 299. The resizing was followed by normalization and augmentation.
+The preprocessed image is fed to the model where the ResNet18/InceptionV3 is used as feature extractor
+for further computations. ResNet18 extracts a 512-dimensional feature vector while InceptionV3 extracts a
+2048-dimensional feature vector. These feature vectors are then passed onto the quantum variational circuit for
+further computations. ResNet18 and InceptionV3 have been discussed below.
+ResNet18: The fundamental unit of ResNet18 is the residual block that consists of multiple convolutional
+layers followed by batch normalization layer and ReLu activation functions. ResNet18 uses residual connections
+to overcome the challenge of deeper neural networks. The output of the above-mentioned layer is added to the
+input via a shortcut connection, which forms the residual connection that is the heart of the model. The residual
+connections allow the whole network to learn residual function. These residual functions are the difference
+between the input of the block and output of the block. It avoids the vanishing gradient problem by transferring
+these residuals instead of the raw features. This process provides an advantage in training deeper networks. There
+is a notable feature of ResNet18 called skip connections. These skip connections help to bypass certain layers and
+help to alleviate the degradation problem. The degradation problems occur due to addition of more and more
+layers to the network. There is another layer called the global average pooling layer. This layer helps to reduce
+the dimensions of the feature map that in a way helps to combat the computational complexity. In this paper,
+the ResNet18 has been used to extract a 512-dimensional feature vector from the fully connected layer. Figure 4
+illustrates the basic architecture of ResNet18 for feature extraction.
+InceptionV3: InceptionV3 is also a transfer learning model like ResNet18 but with a few modified
+characteristics. The key feature of the inception model is the use of the “inception modules”. These inception
+modules are the sets of convolutional layers with different filter sizes. These convolutional layers are concatenated
+together to capture the features at varying scales. This feature allows the model to learn complex and more
+diverse features compared to the original CNN architectures. It combines the feature maps generated by different
+sized filters. This is the key in capturing features at different scales and allows the network to process the local
+and global features very efficiently. Every inception module is made up of a set of parallel convolutions. It also
+consists of a max pooling layer. The outputs coming from these layers are then concatenated along the depth axis
+and then passed to the next layer. In this paper, the InceptionV3 has been used to extract a 2048-dimensional
+feature vector from the logits layer. Figure 5 illustrates the basic architecture of InceptionV3 for feature extraction.
+After the feature extraction from the input image is done, the feature vector is fed into the quantum variational
+circuit. The feature vector is encoded into the number of qubits. The computational task is performed on these
+qubits with the help of the gates and layers being defined in the quantum variational circuit.
+
+Fig. 3. Block diagram of proposed system.
+
+Scientific Reports |
+
+(2026) 16:29034
+
+| https://doi.org/10.1038/s41598-026-70175-4
+
+7
+
+www.nature.com/scientificreports
+
+Fig. 4. Architecture diagram of ResNet18 (adapted from He et al.13).
+
+Fig. 5. Architecture diagram of InceptionV3 (adapted from Szegedy et al.14).
+
+Quantum variational circuit: A quantum variational circuit comprises quantum gates that help in computation.
+These are especially deployed for optimization tasks and other machine learning and deep learning applications.
+This serves as the backbone of different quantum algorithms that are specifically designed for solving and finding
+optimal solutions to problems with higher complexity. For generative tasks, parametrized quantum circuits
+(PQCs) have been widely employed as a hybrid quantum-classical machine learning approach41. There have been
+works for noisy intermediate scale quantum devices that involve training a parameterized circuit. This circuit
+employs a classical optimization loop. This hybrid classical-quantum algorithms are used for optimization,
+simulation and other classification tasks41. One of the main hopes for obtaining a quantum speedup with NISQ
+devices has been variational quantum algorithms, or VQAs. The fundamental concept involves the hybrid
+quantum-classical updating of a parametrized quantum circuit (PQC)42,43.
+Describing a quantum variational circuit, the core of it lies in its sequence of quantum gates that are
+parameterized. These gates manipulate the quantum states and perform specific computations. These gates are
+different from that of the classical gates like AND, OR, NOT. The gates used in quantum circuits are Hadamard
+gate, Pauli gates, and controlled phase gates. These gates change or manipulate the state of the qubits and
+perform quantum operations. The variational circuit is designed in such a way that the gates lying in the circuit
+are dependent on a particular set of parameters and hence the name parameterized sequence of gates. These
+parameters can be adjusted and fine-tuned to find the optimal solution to the given task. The model’s accuracy
+could be improved by increasing the complexity of the circuit44. The gates used in the circuit have been discussed
+below.
+Scientific Reports |
+
+(2026) 16:29034
+
+| https://doi.org/10.1038/s41598-026-70175-4
+
+8
+
+www.nature.com/scientificreports
+Hadamard gates: The Hadamard gate is one of the basic gates and it operates on a single qubit. This gate
+performs a specific transformation on the given qubit. Applying Hadamard gate to a layer of single qubit is used
+as an initialization step or to create an entanglement between the qubits. This particular transformation makes
+the qubit enter superposition states.
+The Eqs. (1) and (2) represent the change of states of qubit from basic to superimposed states.
+H (|0⟩) =
+
+|0⟩ + |1⟩
+√
+(1)
+2
+
+H (|1⟩) =
+
+|0⟩ − |1⟩
+√
+(2)
+2
+
+Ry(θ) gate: The Ry(θ) gates are utilized in variational quantum circuits with the goal of minimizing a cost function
+for a given problem. The parameters of the gates are adjusted and optimized to minimize the cost function. There
+is a layer of parameterized qubit rotations around the y-axis. These rotations involve applying the Ry(θ) gates to
+every qubit in the quantum variational circuit. The parameter θ can be varied for every gate by Eq. (3).
+Ry(θ) =
+
+[
+
+cos θ/2
+sin θ/2
+
+sin θ/2
+cos θ/2
+
+]
+
+(3)
+
+where θ is the angle of rotation along the y-axis.
+Entanglement layer: Entanglement refers to a quantum phenomenon in which the states of two or more
+qubits become correlated. In the context of quantum computing, entanglement layer serves as the layer to
+create entanglement between the qubits. These are specifically designed for a given task. It is one of the most
+fundamental features of the quantum computing. By applying this layer to the qubits, the quantum states of two
+or more qubits become correlated such that the state of one qubit cannot be described independently of the
+state of other qubits. This feature helps the quantum variational circuit to explore a larger solution space which
+leads to improved optimization. We have briefly described two pretrained models to build the hybrid classicalquantum models. Out of the two pretrained models, ResNet18 has been used to train the data in a classical
+manner to compare the results with the quantum models.
+Once the computation is done, the qubits are then mapped into the number of classes that the dataset contains.
+The post-processing layer performs the classification task and classifies the given image into a class label.
+PennyLane: PennyLane is an open-source Python library, generally used for quantum machine learning. It
+smoothly integrates with machine learning frameworks like PyTorch, TensorFlow, and JAX, while supporting
+the design, simulation, and optimization of quantum circuits. This allows for the embedding of quantum nodes
+(QNodes) within classical deep learning architecture frameworks, enabling the development of hybrid quantumclassical neural networks.
+In this paper, we built a hybrid model where PennyLane was utilized for the simulation of a variational
+quantum circuit as a trainable layer within a PyTorch deep learning framework. Feature vectors from ResNet18
+and InceptionV3 were extracted, and then they were reduced to match the number of qubits via a linear
+transformation. The Hadamard gates were used to initialize the qubits to superposition. These vectors were then
+encoded into quantum states using parameterized rotation gates (e.g., RY(θ)), followed by entangling layers
+(e.g., CNOT gates) to establish qubit correlations. Parameters of the quantum circuits were refined during the
+training phase, and the resulting qubit measurements were sent through a linear post-processing layer to yield
+class probabilities. This architecture supports end-to-end training using PyTorch’s automatic differentiation and
+the AdamW optimizer.
+The following three characteristics form the theoretical foundation for using the variational quantum classifier
+for the classification of features extracted in the classical domain. First, the expressivity of quantum circuits with
+alternating layers of entanglements and rotations is sufficient to approximate any unitary operation acting on
+the features45,46. Second, the evolution of quantum states is made possible by the embedding of the classical
+data in the Hilbert space through RY rotations. Specifically, quantum states evolution, a quantum counterpart
+of the kernel method, aids in the separation of linearly inseparable classes of features by embedding them in a
+higher dimensional Hilbert space47,48. Lastly, the parameter-shift rule can be used to calculate gradients because
+quantum processes are fully differentiable.
+In our experiments, the hybrid ResNet18 model achieves better accuracy and F1-score compared to its
+classical counterpart under equivalent simulation-based training conditions, demonstrating the potential of
+quantum-enhanced classification layers. This improvement is likely due to the efficient simulation backend of
+PennyLane and its hybrid quantum-classical workflows. It is critical to mention, however, that the increasing
+number of qubits, or depth of the quantum circuit, makes the simulation exponentially more resource intensive.
+This creates practical boundaries limiting simulations to under 20 qubits on standard hardware. Even with these
+limitations, PennyLane’s consistent and reproducible results serve as a reliable starting point for testing hybrid
+quantum models, regardless of skill level. It adds value during the research phase where there is no access to
+quantum hardware, allowing researchers to easily test the grounds of quantum-powered machine learning. The
+real quantum cloud computing systems face limitations in terms of time delays in queueing, availability of only
+few qubits, and cost, which makes it practically impossible to conduct such a massive training pipeline using the
+physical system.
+The hybrid ResNet18 model performs better in terms of accuracy and F1-score compared to its classical
+counterparts in equivalent training settings, proving the effectiveness of using a variational quantum classification
+layer in the proposed hybrid model. Since the output from the quantum circuit is taken in the form of Pauli-Z
+Scientific Reports |
+
+(2026) 16:29034
+
+| https://doi.org/10.1038/s41598-026-70175-4
+
+9
+
+www.nature.com/scientificreports
+expectations, which is inherently confined in [− 1, 1], the quantum classification layer has an inherent property
+of performing regularization without needing to explicitly use dropouts or normalization methods. Moreover,
+the inputs for the circuit are scaled in the range (−π/2, π/2) using the tanh (·) × π/2 function before being fed into
+the quantum circuit so that the angle inputs to RY gates are always confined within (−π/2, π/2). The number of
+trainable parameters in the quantum classification layer is 24 (4 qubits × circuit depth 6), which is substantially
+fewer than those of classical fully connected layer of similar capacity. It is noted that the inference time of the
+hybrid model will be longer in simulation settings since the quantum circuit needs to run sequentially in a
+simulator setting, while this does not occur in quantum processing devices.
+
+Experimental study
+
+This section has been divided into four sub-sections describing the dataset that has been used for the study, the
+experimental analysis in detail, the in-depth analysis of the results followed by computational time complexity
+analysis sub-section.
+
+About the dataset
+
+The datasets employed in this study were assembled from two publicly available Kaggle collections for the
+COVID-19 and Normal classes—the Chest X-Ray (Pneumonia, COVID-19, Tuberculosis) dataset49 and the
+Chest X-ray COVID-19 & Pneumonia dataset50—and from the Tuberculosis (TB) Chest X-ray Database51 for
+the Tuberculosis class. The Chest X-Ray (Pneumonia, COVID-19, Tuberculosis) dataset49 is an aggregated
+collection comprising images from four established source datasets: the Chest X-ray Images (Pneumonia)
+dataset52, the Tuberculosis (TB) Chest X-ray Database51, the COVID-19 Image Data Collection53, and the Chest
+X-ray COVID-19 & Pneumonia dataset50.
+Because dataset49 already contains images originating from dataset50, directly combining the two introduces
+the possibility of duplicate samples. To mitigate this, MD5 hashing and perceptual hashing (pHash) were applied
+to the pooled COVID-19 and Normal image sets to identify and remove both exact and near-duplicate images,
+ensuring that each image in the final dataset was unique.
+As with other datasets aggregated from multiple sources, differences in imaging equipment, acquisition
+protocols, or patient populations among the constituent datasets may contribute to class separability in addition
+to pathology-related features. Moreover, the datasets collected from Kaggle do not have any image-level
+information related to case confirmation (RT-PCR/radiologist confirmed), acquisition information, or ethics
+board approval apart from what is provided in the metadata. Therefore, these aspects could not be independently
+verified. Datasets are publicly available without any patient identification details.
+The binary dataset contained approximately 13,808 images (Normal and COVID-19), while the multiclass
+dataset consisted of approximately 15,153 images (COVID-19, Normal, and Tuberculosis) before augmentation
+and splitting. Class imbalance was handled by applying data augmentation techniques. These included horizontal
+flipping, random rotation (± 15°), zooming (range of 0.8 to 1.2), and brightness adjustments. These augmentation
+techniques were applied to the minority classes (COVID-19, Tuberculosis) to increase their counts and bring
+them closer to the majority classes. This led to a balanced dataset thereby increasing representation of the
+minority classes.
+The datasets were split in the ratio of 7:3 for training and validation i.e., 70% of the data was used for training
+and the rest 30% was used for validation. Overall, after the 70:30 split, there are ~ 9666 images used for training
+in binary classification and ~ 10,607 images for training in multiclass classification. Images were stored in JPEG
+(.jpg/.jpeg) and PNG (.png) formats and were uniformly preprocessed before being provided as input to the
+models.
+
+Experimental analysis
+
+There have been two sets of experiments performed to study the effect of the quantum approach over the
+traditional transfer learning approach. The first experiment has been performed over a binary dataset that involves
+the classification of covid19 images and normal images. The images went through a series of preprocessing steps
+that involved noise removal by using a Gaussian filter, followed by unsharp masking. The images were then
+subjected to histogram equalization to redistribute the intensity values and help in any other kind of noise
+removal. The images were saved after this preprocessing. The next step of preprocessing involved the basic
+resizing and rescaling the images based on the input size required by the model like the hybrid ResNet18 model
+required an input size of 224 × 224, while the hybrid InceptionV3 model required an input size of 299 × 299. The
+images were normalized using the mean and standard deviation value of the ImageNet dataset.
+The preprocessed images were fed to the hybrid classical quantum model ResNet18 the structure was like
+Mari et al.15; additionally, InceptionV3 has also been used to create a hybrid model. The number of qubits was
+initially kept as 2, which after fine-tuning was increased to 4. The other parameters, such as number of epochs
+and learning rate were also fine-tuned and the best set was the one proposed by Mari et al. The pretrained models
+were used as a feature extractor35,54, and the variational quantum circuit has been used to compute the loss,
+and a linear classifier has been used to classify the images. The quantum layer, under PennyLane simulation,
+contributes to improved optimization convergence in this experimental setting. The ResNet18 extracts 512
+features while the InceptionV3 extracts 2048 features from the fed input image which is then given to the
+quantum variational circuit. The features are mapped into the number of qubits present in the circuit, which
+in our case is 4. Superposition of the qubits helps to explore a wider solution space. The optimizer used in our
+experiment is AdamW which is different from the one used in prior work. Adam applies the weight decay along
+with parameter updating of the models while in AdamW, weight decay is applied but separately. This helps in
+achieving better convergence than in the former case. Cross entropy has been used as the loss function.
+
+Scientific Reports |
+
+(2026) 16:29034
+
+| https://doi.org/10.1038/s41598-026-70175-4
+
+10
+
+www.nature.com/scientificreports
+
+Fig. 6. (a) Training vs. validation loss curve for binary class dataset. (b) Training vs. validation loss curve for
+multiclass dataset
+
+Hyperparameters
+
+Values
+
+Number of qubits
+
+4
+
+Learning rate
+
+0.0004
+
+Optimizer
+
+AdamW
+
+Quantum depth
+
+6
+
+LR scheduler step size
+
+10 epochs
+
+Learning rate scheduler decay factor (gamma)
+
+0.1
+
+Loss function
+
+Cross-entropy
+
+Batch size
+
+8
+
+Number of epochs
+
+20
+
+Table 2. Hybrid classical-quantum model.
+
+To reduce the risk of overfitting, several regularization strategies were employed during training. Data
+augmentation techniques, including horizontal flipping, random rotation (± 15°), and zooming (0.8–1.2),
+were applied to increase dataset diversity and improve generalization. In addition, the AdamW optimizer was
+used, which incorporates weight decay regularization to prevent excessive growth of model parameters and
+improve convergence stability. Explicit dropout was not applied to the quantum variational circuit, as dropout
+is not commonly used in parameterized quantum circuits. Furthermore, the quantum component contains a
+relatively small number of trainable parameters, reducing its susceptibility to overfitting. The effectiveness of
+these regularization mechanisms is further supported by the training and validation loss curves presented in
+Fig. 6a,b, which demonstrate stable convergence and limited overfitting.
+The experiment has been performed on Google Colab platform with PennyLane simulator imported in the
+code. The second experiment has been done on the multiclass dataset in which there are three classes namely
+covid19 images, normal images and tuberculosis images. The preprocessing done on these images was the same
+as of the binary dataset. The choice of the hyperparameters for the quantum variational circuit was identical to
+those of Experiment 1. This was done to study the performance of the hybrid model on more than two classes.
+In addition to the accuracy and loss parameters that were calculated in other papers, recall, precision, and F1score were also calculated as performance metrics to evaluate the efficiency of the hybrid models and draw a
+comparison with their classical counterparts. The confusion matrix was plotted to analyze the classification by
+the model in a more precise way. The binary and the multiclass datasets were also trained on the classical transfer
+learning model ResNet18, and the performance metrics were calculated. The code is implemented in the Pytorch
+framework, and all the models are imported from the Pytorch library. PennyLane has been used as the quantum
+circuit simulator in the experiment.
+Table 2 presents the parameters that have been used in the hybrid classical-quantum model. The parameters
+have been kept constant across both models namely, hybrid ResNet18 and hybrid InceptionV3.
+
+Results and analysis
+
+This sub-section mentions the results and analysis obtained. The hybrid classical-quantum models were trained
+on the datasets and the results were analyzed. Overall, the proposed hybrid classical-quantum approach
+Scientific Reports |
+
+(2026) 16:29034
+
+| https://doi.org/10.1038/s41598-026-70175-4
+
+11
+
+www.nature.com/scientificreports
+
+Dataset type
+Binary (COVID-19 vs. normal)
+
+Multiclass (COVID-19 vs. normal vs. tuberculosis)
+
+Model
+
+Precision (%)
+
+Recall (%)
+
+F1-Score (%)
+
+Accuracy (%)
+
+Hybrid ResNet18
+
+93.93
+
+98.05
+
+95.95
+
+93.22 ± 0.84
+
+Hybrid InceptionV3
+
+87.18
+
+98.55
+
+92.52
+
+91.85 ± 1.12
+
+Pre-trained ResNet18
+
+95.00
+
+89.00
+
+91.00
+
+89.07 ± 1.46
+
+Hybrid ResNet18
+
+93.96
+
+93.90
+
+93.89
+
+93.91 ± 0.78
+
+Hybrid InceptionV3
+
+87.36
+
+85.85
+
+85.51
+
+85.85 ± 1.39
+
+Pre-trained ResNet18
+
+80.00
+
+73.00
+
+74.00
+
+74.20 ± 1.92
+
+Table 3. Classification report of different models.
+
+Model
+Hybrid ResNet18 (binary dataset)
+
+Hybrid ResNet18 (multiclass dataset)
+
+Class
+
+Sensitivity
+
+Specificity
+
+Covid-19
+
+0.8848
+
+0.9477
+
+Normal
+
+0.9477
+
+0.8848
+
+Covid-19
+
+0.9805
+
+0.9592
+
+Normal
+
+0.9167
+
+0.9774
+
+Tuberculosis
+
+0.9199
+
+0.9720
+
+Table 4. Per-class sensitivity and specificity for hybrid ResNet18 model.
+
+outperformed the classical transfer learning approach by a considerable margin under simulation-based
+evaluation. In the proposed system, two distinct models were deployed, namely hybrid ResNet18 and hybrid
+InceptionV3 with quantum circuits. Though both the models performed better than the classical approach
+on both the datasets, hybrid ResNet18 achieved the highest performance among all the models tested. The
+accuracy obtained by this model for binary dataset (COVID-19 vs. Normal) was 93.22% while for the multiclass dataset (COVID-19 vs. Normal vs. Tuberculosis) it was 93.91%. The dataset was split using a stratified 70:30
+train-validation ratio, ensuring balanced class representation across both subsets. All performance metrics are
+presented in Table 3.
+The other parameters such as recall, precision and F1-score were better than the classical counterparts. Table
+3 presents the accuracy, precision, recall, and F1-score for all models evaluated on the stratified 70:30 validation
+split. Table 4 reports the per-class sensitivity and specificity values for the best-performing Hybrid ResNet18
+model. The higher recall value for the hybrid ResNet18 shows that the model can classify most of the images
+correctly while having a few incorrect classifications. For the hybrid classical quantum model for multiclass
+classification, it is notable that the precision score is slightly better than the recall value, but from the F1-score,
+it is evident that the overall performance of both the models i.e., hybrid ResNet18 and hybrid InceptionV3 is
+better.
+For the classical counterpart, pre-trained ResNet18 has been used to classify the images for both the datasets.
+The low values for accuracy in the multiclass classification suggests that the model cannot perform better on the
+given dataset. The model still performs better on the binary dataset as compared to multiclass dataset.
+Statistical significance testing confirmed that the proposed hybrid quantum-classical model significantly
+outperformed the classical baseline. McNemar’s test revealed a statistically significant difference in classification
+outcomes (χ2 = 154.64, p < 0.001). The Wilcoxon signed-rank test further demonstrated significant improvements
+in paired prediction performance (p < 0.001). A permutation test showed that the observed mean accuracy
+improvement of 4.15% points was highly unlikely to occur by chance (p < 0.001). Bootstrap resampling estimated
+a mean accuracy improvement of 4.15% points, with a 95% confidence interval of 3.14–4.9% points, indicating
+that the performance gain remained consistently positive across resampled datasets. Table 3 illustrates the
+classification report of different models.
+In terms of clinical relevance, the Hybrid ResNet18 model on binary dataset demonstrates a sensitivity of
+0.8848 towards detecting COVID-19. Sensitivity measures the model’s ability to correctly identify positive
+samples of a given class, while specificity measures its ability to correctly reject samples belonging to other
+classes. The COVID-19 sensitivity of 0.8848 is competitive with reported deep learning model performance
+on similar chest X-ray datasets in the literature. From the values presented in Table IV, both sensitivity and
+specificity per class are high enough to demonstrate excellent discriminative capability. Table 4 shows per-class
+sensitivity and specificity for hybrid ResNet18 model.
+The hybrid classical-quantum models outperformed the transfer learning models in terms of accuracy and
+generalization capability. For instance, hybrid ResNet18 achieved an F1-score of 0.9595 on binary classification,
+compared to 0.9100 for the classical ResNet18. This is due to the ability of the quantum layer to represent highly
+non-linear decision boundaries using entanglement and superposition, which are not directly accessible through
+classical dense layers of equivalent parameter count. In addition, the quantum layer projects classical features
+into a high-dimensional Hilbert space that facilitates improved separation of complex decision boundaries. On
+this basis, the hybrid models were more effective in dealing with imbalanced datasets and overlapping class
+distributions, particularly in multiclass classification problems where class boundaries are less clear. This is
+evident from confusion matrices in Fig. 8a,b. Furthermore, the quantum variational circuit is less sensitive
+to input noise and converges more reliably due to built-in noise regularization effects, making it suitable for
+Scientific Reports |
+
+(2026) 16:29034
+
+| https://doi.org/10.1038/s41598-026-70175-4
+
+12
+
+www.nature.com/scientificreports
+
+Model
+
+Fold 1
+
+Fold 2
+
+Fold 3
+
+Fold 4
+
+Fold 5
+
+Mean ± SD
+
+Hybrid multiclass
+
+0.9205
+
+0.8874
+
+0.9294
+
+0.9299
+
+0.9298
+
+0.9194 ± 0.0164
+
+Hybrid binary
+
+0.9368
+
+0.9400
+
+0.9375
+
+0.9408
+
+0.9390
+
+0.9388 ± 0.0016
+
+Table 5. Stratified five-fold cross-validation accuracy of the proposed hybrid model
+
+Fig. 7. (a) Accuracy curve for multiclass dataset. (b) Accuracy curve for binary class dataset.
+
+sensitive diagnostic applications. Table 5 shows stratified 5-fold cross validation accuracy of the proposed hybrid
+model.
+The stratified five-fold cross-validation results for the proposed hybrid ResNet18 model are presented in
+Table 5. The model achieved a mean accuracy of 91.94% ± 1.64% for multiclass classification and 93.88% ± 0.16%
+for binary classification. The binary model exhibited highly consistent performance across all folds, whereas the
+multiclass model showed slightly greater variation in fold-wise accuracy, which is expected given the higher
+complexity of the classification task.
+The training and validation loss curves for the Hybrid ResNet18 model are shown in Fig. 6a,b for the binary
+and multiclass datasets, respectively. In both cases, the training and validation losses exhibit a consistent
+downward trend with increasing epochs, indicating effective learning and convergence of the model. The
+relatively small gap between the training and validation loss curves suggests good generalization performance
+and limited overfitting. Although minor fluctuations are observed in the validation loss, particularly in the
+multiclass setting, the overall trend remains stable, demonstrating the robustness of the proposed hybrid
+classical-quantum framework.
+Figure 7a,b presents the accuracy curves obtained by the hybrid ResNet18, which is the best-performing
+model, for multiclass and binary datasets respectively.
+The training accuracy shows a sharp increase in the initial epochs in the multiclass dataset classification
+with a few dips in between epochs but continues to increase after the 15th epoch. It can be inferred that with
+increasing epochs the training accuracy may continue to improve with additional epochs.
+For the binary classification, the training accuracy fluctuates but does not show any notable instability
+or sharp declines, suggesting that the optimization algorithm is operating efficiently, and the model training
+process is consistently stable.
+Figure 8a,b describe the confusion matrix for the hybrid ResNet18 for binary dataset and multiclass dataset
+respectively. In the multiclass setting, Fig. 8b, most images were classified correctly across all three classes.
+Misclassifications mainly occurred between tuberculosis and the other two classes (COVID and Normal). This
+highlights the challenge posed by visually overlapping radiological features. However, the quantum-enhanced
+hybrid ResNet18 model reduced misclassification rates significantly, particularly for the COVID class, with only
+6 total errors.
+In the binary classification, Fig. 8a, there were 125 cases incorrectly classified from the COVID-19 class to
+the Normal class, which is a clinically significant problem in practical applications where a failure to detect
+COVID-19 can cause severe consequences. Therefore, it is strongly recommended that this model be used for
+Scientific Reports |
+
+(2026) 16:29034
+
+| https://doi.org/10.1038/s41598-026-70175-4
+
+13
+
+www.nature.com/scientificreports
+
+Fig. 8. (a) Confusion matrix for binary dataset. (b) Confusion matrix for multiclass class dataset
+
+Model
+
+Training time (binary dataset)
+
+Training time (multiclass dataset)
+
+Hybrid ResNet18
+
+190 min
+
+47.46 min
+
+Pre-trained ResNet18
+
+213 min
+
+56.5 min
+
+Table 6. Computational time analysis.
+
+auxiliary screening purposes along with clinical assessment and tests such as PCR. The quantum model’s ability
+to capture non-linear patterns could be leveraged to improve this distinction.
+
+Computational time analysis
+
+The model was run on Google Colab platform. A GPU was utilized to speed up the model’s training. The training
+times mentioned in Table 6 refer to training on simulated quantum computers using classical GPU hardware in
+PennyLane and are presented here for clarity and reproducibility purposes and not to imply any computational
+superiority. In the context of quantum simulation, the hybrid approach has additional computational costs
+associated with the evaluation of the variational quantum circuit sequentially for each instance in the dataset,
+and thus any comparisons of training times do not reflect of physical quantum computer behavior.
+
+Computational complexity and inference time analysis
+
+To quantify computational efficiency, we report FLOPs, trainable parameter count, and inference time for
+both models. The pretrained ResNet18 backbone, shared and frozen in both architectures, contains 11.18 M
+parameters and requires 1.82 GMac (binary) and 1.83 GMac (multiclass), with the small increase arising from
+the additional output neuron in the multiclass classifier. Since the backbone is identical and non-trainable in
+both models, comparison is restricted to the classification head. The proposed quantum variational circuit
+(4 qubits, 6 layers) contains only 24 trainable parameters, compared with 1026 and 1539 parameters for the
+corresponding classical linear heads in the binary and multiclass settings, representing approximately 43× and
+64× reductions, respectively.
+The reduction in model complexity, however, does not translate into faster inference. The hybrid model
+requires 0.7896 s per batch of 8 samples, compared with 0.6548 s for the classical model, corresponding to an
+inference overhead of approximately 21%. This increase is primarily attributable to the sequential execution
+of the quantum variational circuit within the PennyLane simulator on classical GPU hardware. Consequently,
+the results suggest that the principal benefit of the proposed hybrid architecture lies in its parameter efficiency
+rather than reduced inference latency under the current simulation-based experimental setting. Table 7 shows
+computational complexity and inference time comparison.
+
+AUC curve analysis
+
+To compare the discriminative power of the hybrid ResNet18 model, AUC-ROC (Area Under the Curve
+– Receiver Operating Characteristic) curves for both binary and multiclass classification were plotted. From
+Fig. 9a, it can be observed that the area under the curve for binary classification has a very high value of AUC
+– 0.97, indicating that there is very good discrimination between the classes of COVID-19 and Normal. In
+Scientific Reports |
+
+(2026) 16:29034
+
+| https://doi.org/10.1038/s41598-026-70175-4
+
+14
+
+www.nature.com/scientificreports
+
+Model
+
+FLOPs (MACs)
+
+Parameters (trainable head)
+
+Quantum circuit
+
+Inference time (batch size = 8)
+
+Hybrid ResNet18 (Binary)
+
+~ 1.75 GMac
+
+24 (quantum)
+
+4 qubits, 6 layers
+
+0.7896 s
+
+Pre-trained ResNet18(Binary)
+
+1.82 GMac
+
+1026
+
+Not applicable
+
+0.6548 s
+
+Hybrid ResNet18(Multiclass)
+
+~ 1.75 GMac
+
+24 (quantum)
+
+4 qubits, 6 layers
+
+1.8536 s
+
+Pre-trained ResNet18(Multiclass)
+
+1.83 GMac
+
+1539
+
+Not applicable
+
+0.791183 s
+
+Table 7. Computational complexity and inference time comparison.
+
+Fig. 9. (a) AUC Curve for binary dataset for Hybrid ResNet18. (b) AUC Curve for multiclass dataset for
+Hybrid ResNet18.
+
+case of multiclass classification, from Fig. 9b, ROC curves along with the AUC values of 0.97, 0.98, and 0.98
+for COVID-19, Normal, and Tuberculosis respectively have been shown. The overall macro-averaged AUC is
+0.9767, reflecting strong discriminative performance across all three classes.
+The reported AUC values are consistent with the accuracy results presented in “Results and analysis” and
+were computed using data from the same source collections employed for training (“About the dataset”). As
+such, they reflect the performance of the models in the experimental framework, rather than performance on
+independently sourced clinical datasets (“Conclusion and future work”).
+
+Conclusion and future work
+
+In this paper, we have explored a hybrid classical-quantum paradigm for medical image classification using a chest
+X-ray dataset. We introduced two hybrid architectures based on ResNet18 and InceptionV3 neural networks in
+which the classical classification layer is replaced with a variational quantum circuit implemented via PennyLane
+simulation. We have studied the proposed solution with respect to binary classification (COVID-19 vs. Normal)
+and multiclass classification (COVID-19 vs. Normal vs. Tuberculosis). In terms of simulation-based assessment,
+the Hybrid ResNet18 architecture yielded the best classification performance with accuracies of 93.22% and
+93.91% on binary and multiclass datasets respectively, statistically outperforming its classical counterpart, as
+confirmed via McNemar’s test, the Wilcoxon signed-rank test, and permutation testing (all p < 0.001), with a
+bootstrap-estimated 95% CI of 3.14–4.9% points for the accuracy gain.
+The current work makes a valuable contribution to the literature on hybrid quantum machine learning not
+only through the validation of previously proposed architectures like that of Mari et al.15, but also through its
+meaningful extensions—introduction of a Hybrid InceptionV3 model, application of the proposed methods to
+the clinically relevant task of multiclass chest X-ray classification, mitigation of class imbalance through targeted
+data augmentation, and use of advanced evaluation metrics including per-class sensitivity, specificity, and
+AUC-ROC analysis. The quantum variational circuit, having only 24 trainable parameters, shows competitive
+classification performance compared to a classical dense layer of equivalent capacity, thereby highlighting
+the parameter efficiency of the quantum approach. Overall, we consider this work to be a practically oriented
+advancement in the hybrid classical-quantum machine learning field.
+One potential avenue for improving the presented models lies in the idea of their ensemble. Considering
+that the features extracted by these backbones complement each other—residual hierarchical features in
+ResNet18 (512-d) and multi-scale inception features in InceptionV3 (2048-d)—their ensemble would likely lead
+to improved robustness. However, we did not perform this step in the current paper because of the technical
+difficulties related to the synchronization of two heterogeneous simulation pipelines in PennyLane, and this is
+left as a direction for future research. Furthermore, the models could be explored on cloud quantum platforms
+provided by IBM and Azure to better assess their performance on real hardware.
+
+Scientific Reports |
+
+(2026) 16:29034
+
+| https://doi.org/10.1038/s41598-026-70175-4
+
+15
+
+www.nature.com/scientificreports
+The five-fold stratified cross-validation results on the training set should not be interpreted as evidence of
+generalization beyond the data distribution represented in the current dataset. As an independent external
+validation dataset was not available, the generalizability of the proposed model to unseen clinical data
+remains uncertain. Future work should therefore evaluate the trained model, without additional retraining, on
+independently collected Tuberculosis datasets together with independently sourced COVID-19 and Normal
+datasets. The use of the proposed hybrid quantum-classical model resulted in competitive classification
+performance; however, the inference time of this model in simulation is higher than the one of the classical
+models. In addition to this, the model was tested only in simulation and not on a physical quantum computer.
+As current noisy intermediate-scale quantum (NISQ) devices are subject to noise, limited qubit counts, and
+connectivity constraints, additional studies are required to assess the feasibility and performance of the proposed
+approach on real quantum processors. The proposed framework was evaluated primarily through comparisons
+with classical deep learning models. Comparisons with the classical models show the computational efficiency
+of the proposed framework. However, in the future, the framework should also be compared to radiologists’
+assessments.
+Several practical issues arise when implementing hybrid models on quantum hardware. The main problems
+include high susceptibility of NISQ devices to noise and decoherence, low qubit coherence times, and a limited
+number of available qubits. There are also theoretical challenges—difficulty of integrating quantum circuits into
+classical deep learning frameworks, particularly in gradient computation and model interpretability. It is also
+currently unclear how high-resolution medical images can be encoded into quantum states. Future work should
+validate these findings on real quantum hardware, as simulation-based results do not constitute evidence of
+quantum speedup. This mirrors a broader trend in medical AI toward explainable, trustworthy model design,
+suggesting that future extensions of this work should also incorporate interpretability techniques for the
+quantum layer itself.
+
+Data availability
+
+The data used to support the findings of this study are included within the article or are available from the corresponding author upon request.
+Received: 12 February 2026; Accepted: 1 September 2026
+
+References
+
+1. Otgonbaatar, S. & Kranzlmüller, D. Exploiting the quantum advantage for satellite image processing: Review and assessment, arXiv
+preprint, arXiv:2308.09453, 2023. https://doi.org/10.48550/arXiv.2308.09453
+2. Gang Chen, Z., Fu, H., Guo, S. K., Pradhan, P. & Hao Study of accumulation behaviour of tungsten based composite using electron
+probe micro analyser for the application in bone tissue engineering. Saudi J. Biol. Sci.. 27 (Issue 11), 2936–2941. ​h​t​t​p​s​:​/​/​d​o​i.​ ​o​r​g​/​1​0​
+.​1​01​ ​6​/​j​.​s​j​b​s​.2​ ​0​2​0​.​0​7​.​0​2​2​​​​ (2020).
+3. Chan, H. P., Samala, R. K., Hadjiiski, L. M. & Zhou, C. Deep learning in medical image analysis. In Deep Learning in Medical Image
+Analysis: Challenges and Applications (eds Lee, G. & Fujita, H.) 3–21. https://doi.org/10.1007/978-3-030-33128-3_1 (Springer
+International Publishing, 2020).
+4. Sahiner, B. et al. Deep learning in medical imaging and radiation therapy. Med. Phys. 46 (1). https://doi.org/10.1002/mp.13264
+(2019).
+5. Huang, H. Y. et al. Power of data in quantum machine learning. Nat. Commun. 12 (1), 2631. ​h​t​tp
+​ ​s​:​/​/​d​o​i​.​or​ ​g​/​1​0​.​1​0​3​8/​ ​s​4​1​4​6​7​-​0​21​ ​-​2​
+2​5​3​9​-​9​​​​ (2021).
+6. Ovalle-Magallanes, E., Avina-Cervantes, J. G., Cruz-Aceves, I. & Ruiz-Pinales, J. Hybrid classical-quantum convolutional neural
+network for stenosis detection in X-ray coronary angiography. Expert Syst. Appl. 189, 116112. ​h​t​t​p​s​:​/​/​d​oi​ ​.​o​r​g​/​1​0​.​10​ ​1​6​/​j​.​e​s​w​a.​ ​2​0​2​1​
+.​1​1​6​1​1​2​​​​ (2022).
+7. Biamonte, J. et al. Quantum machine learning, Nature. 549(7671), 195–202. https://doi.org/10.1038/nature23474 (2017).
+8. Iman, M., Rasheed, K. & Arabnia, H. R. A review of deep transfer learning and recent advancements. Technologies. 11(2), 40.
+https://doi.org/10.3390/technologies11020040 (2023).
+10. Subbiah, G., Krishnakumar, S. S., Asthana, N., Balaji, P. & Vaiyapuri, T. Quantum transfer learning for image classification.
+TELKOMNIKA Telecommun Comput. Electron. Control. 21 (1). https://doi.org/10.12928/telkomnika.v21i1.24103 (2023).
+11. Kim, J., Huh, J. & Park, D. K. Classical-to-quantum convolutional neural network transfer learning. Neurocomputing. 555, 126643.
+https://doi.org/10.1016/j.neucom.2023.126643 (2023).
+12. Bergholm, V. et al. PennyLane: Automatic differentiation of hybrid quantum-classical computations, arXiv preprint,
+arXiv:1811.04968 (2018).
+13. He, K., Zhang, X., Ren, S. & Sun, J. Deep residual learning for image recognition. In Proc. IEEE Conf. Comput. Vis. Pattern Recognit.
+(CVPR), Las Vegas, NV, USA, 770–778. https://doi.org/10.1109/CVPR.2016.90 (2016).
+14. Szegedy, C., Vanhoucke, V., Ioffe, S., Shlens, J. & Wojna, Z. Rethinking the inception architecture for computer vision. In Proc. IEEE
+Conf. Comput. Vis. Pattern Recognit. (CVPR), Las Vegas, NV, USA, 2818–2826. https://doi.org/10.1109/CVPR.2016.308 (2016).
+15. Mari, A., Bromley, T. R., Izaac, J., Schuld, M. & Killoran, N. Transfer learning in hybrid classical-quantum neural networks.
+Quantum 4, 340. https://doi.org/10.22331/q-2020-10-09-340 (2020).
+16. Azevedo, V., Silva, C. & Dutra, I. Quantum transfer learning for breast cancer detection. Quantum Mach. Intell. 4(1), 5. ​h​t​t​p​s​:​/​/d
+​ ​o​
+i​.​o​r​g​/​1​0.​ ​1​0​0​7​/​s​4​2​48​ ​4​-​0​2​2​-​0​0​06​ ​2​-​4​​​​ (2022).
+17. Gokhale, A., Pande, M. B. & Pramod, D. Implementation of a quantum transfer learning approach to image splicing detection, Int.
+J. Quantum Inf. 18, 2050024. https://doi.org/10.1142/S0219749920500240 (2020).
+18. Soto-Paredes, C. & Sulla-Torres, J. Hybrid model of quantum transfer learning to classify face images with a COVID-19 mask. Int.
+J. Adv. Comput. Sci. Appl. 12 https://doi.org/10.14569/IJACSA.2021.0121092 (2021).
+19. Acar, E. & Yılmaz, I. COVID-19 detection on IBM quantum computer with classical-quantum transfer learning, Turk. J. Electr. Eng.
+Comput. Sci. 29, 46–61. https://doi.org/10.3906/elk-2006-94 (2021).
+20. Pardamean, B., Cenggoro, T. W., Rahutomo, R., Budiarto, A. & Karuppiah, E. Transfer learning from chest X-ray pre-trained
+convolutional neural network for learning mammogram data. Proc. Comput. Sci. 135, 400–407. ​h​t​t​p​s​:/​ ​/​d​o​i​.​o​r​g​/1​ ​0​.​1​0​1​6​/​j​.p
+​ ​r​o​c​s​.​2​0​
+1​8.​ ​0​8​.​1​9​0​​​​ (2018).
+21. Dimililer, K. & Sekeroglu, B. Skin lesion classification using CNN-based transfer learning model. Gazi Univ. J. Sci. 36(2), 660–673.
+https://doi.org/10.35378/gujs.1063289 (2023).
+
+Scientific Reports |
+
+(2026) 16:29034
+
+| https://doi.org/10.1038/s41598-026-70175-4
+
+16
+
+www.nature.com/scientificreports
+22. Mangini, S., Tacchino, F., Gerace, D., Bajoni, D. & Macchiavello, C. Quantum computing models for artificial neural networks.
+Europhys. Lett. 134 (1), 10002. https://doi.org/10.1209/0295-5075/134/10002 (2021).
+23. Md. Nahiduzzaman, M. R., Islam & Hassan, R. ChestX-Ray6: Prediction of multiple diseases including COVID-19 from chest
+X-ray images using convolutional neural network. Expert Syst. Appl. 211, 118576. https://doi.org/10.1016/j.eswa.2022.118576
+(2023).
+24. Chouhan, V. et al. A novel transfer learning based approach for pneumonia detection in chest X-ray images. Appl. Sci. 10, 559.
+https://doi.org/10.3390/app10020559 (2020).
+25. Hur, T., Kim, L. & Park, D. K. Quantum convolutional neural network for classical data classification. Quantum Mach. Intell. 4(1),
+3. https://doi.org/10.1007/s42484-021-00061-x (2022).
+26. Chen, Y., Wan, Y. & Pan, F. Enhancing multi-disease diagnosis of chest X-rays with advanced deep-learning networks in real-world
+data. J. Digit. Imaging. 36 (4), 1332–1347. https://doi.org/10.1007/s10278-023-00801-4 (2023).
+27. Chen, S., Ma, K. & Zheng, Y. Med3D: Transfer learning for 3D Medical image analysis. arXiv preprint, arXiv:1904.00625, Apr. 2019.
+https://arxiv.org/abs/1904.00625
+28. Otgonbaatar, S., Schwarz, G., Datcu, M. & Kranzlmüller, D. Quantum transfer learning for real-world, small, and high-dimensional
+remotely sensed datasets. IEEE J. Sel. Top. Appl. Earth Obs Remote Sens. 16, 9223–9230. ​h​t​t​p​s​:​/​/​d​o​i​.​or​ ​g​/​1​0​.​1​1​0​9/​ ​J​S​T​A​R​S​.​2​02​ ​3​.​3​3​1​
+6​3​0​6​​​​ (2023).
+29. Victor Ikechukwu, A., Murali, S., Deepu, R. & Shivamurthy, R. C. ResNet-50 vs VGG-19 vs training from scratch: A comparative
+analysis of the segmentation and classification of Pneumonia from chest X-ray images, Glob. Transit. Proc. 2(2), 375–381. ​h​t​t​p​s​:​/​/​
+d​oi​ ​.​o​r​g​/​1​0​.​10​ ​1​6​/​j​.​g​l​t​p.​ ​2​0​2​1​.​0​8​.​0​2​7​​​​ (2021).
+30. Kumsetty, N., Nekkare, A., Kamath, S. & Kumar, M. S, and TrashBox: Trash detection and classification using quantum transfer
+learning. In Proc. XXth Conf. Open Innovations Association FRUCT, 1–6. https://doi.org/10.23919/FRUCT54823.2022.9770922
+(2022).
+31. Wang, L., Sun, Y. & Zhang, X. Quantum deep transfer learning. New. J. Phys. 23 (10), 103010. ​h​t​t​p​s:​ ​/​/​d​o​i​.​o​r​g/​ ​1​0​.​1​0​8​8​/​13​ ​6​7​-​2​6​3​0​/​
+a​c​2​a​5​e​​​​ (2021).
+32. Sebastianelli, A., Zaidenberg, D. A., Spiller, D., Saux, B. L. & Ullo, S. L. On circuit-based hybrid quantum neural networks for
+remote sensing imagery classification. IEEE J. Sel. Top. Appl. Earth Obs Remote Sens. 15, 565–580. ​h​tt​ ​p​s​:​/​/​d​o​i​.o
+​ ​r​g​/​1​0​.​1​1​09​ ​/​J​S​T​A​R​S​
+.​20​ ​2​1​.​3​1​3​4​7​8​5​​​​ (2022).
+33. Amin, J., Anjum, M., Sharif, M., Kadry, S. & Ger, P. A new model for brain tumor detection using ensemble transfer learning and
+quantum variational classifier. Comput. Intell. Neurosci. 2022, 1–13. https://doi.org/10.1155/2022/3236305 (2022).
+34. Khamparia, A. et al. Diagnosis of breast cancer based on modern mammography using hybrid transfer learning. Multidimens Syst.
+Signal. Process. 32 https://doi.org/10.1007/s11045-020-00756-7 (2021).
+35. Misra, S. et al. Multi-channel transfer learning of chest X-ray images for screening of COVID-19. Electronics. 9, 1388. ​h​t​tp
+​ ​s​:​/​/​d​o​i​.​
+o​r​g​/​1​0​.​3​3​9​0/​ ​e​l​e​c​t​r​o​n​ic​ ​s​9​0​9​1​3​8​8​​​​ (2020).
+36. Shukla, P. et al. Deep transfer learning-based classification model for COVID-19 disease. IRBM 43. ​h​t​t​p​s​:​/​/​d​oi​ ​.​o​r​g​/​1​0​.​10​ ​1​6​/​j​.​i​r​b​m​
+.​2​0​2​0​.​0​5​.​0​0​3​​​​ (2020).
+37. Joshi, K. K., Gupta, K. & Agrawal, J. An efficient transfer learning approach for prediction and classification of SARS-COVID-19.
+Multimed Tools Appl. 83, 39435–39457. https://doi.org/10.1007/s11042-023-17086-y (2024).
+38. Joshi, K. K., Gupta, K. & Agrawal, J. In Detection of Severe Acute Respiratory Syndrome Corona Virus Disease Using Transfer
+Learning Approach, in Modern Practices and Trends in Expert Applications and Security. Lecture Notes in Networks and Systems,
+vol. 1379 (eds Rathore, V. S.) 1–10. https://doi.org/10.1007/978-981-96-5784-1_2 (Springer, 2025).
+39. Khemariya, N., Wasim, J. & Sonker, S. S. An intelligent hybrid efficient residual transfer learning approach for multiclass brain
+tumor classification. Multimed. Tools Appl. 85, 72. https://doi.org/10.1007/s11042-026-21176-y (2026).
+40. Khemariya, N. & Sonker, S. S. An intelligent deep transfer learning platform for accurate classification of multiclass brain tumor.
+J. Integr. Sci. Technol. 13 (6), 1142. https://doi.​org/10.62110​/sciencein.j​ist.2025.v1​3.1142 (2025).
+41. Du, Y., Hsieh, M. H., Liu, T. & Tao, D. Expressive power of parametrized quantum circuits. Phys. Rev. Res. 2 ​h​t​t​p​s​:/​ ​/​d​o​i​.​o​r​g​/1​ ​0​.​1​1​0​
+3​/​P​hy​ ​s​R​e​v​R​e​s​e​ar​ ​c​h​.​2​.​0​3​3​1​2​5​​​​ (2020).
+42. Ahmed, A. Pre-trained CNNs models for content based image retrieval. Int. J. Adv. Comput. Sci. Appl. 12 ​h​t​t​p​s​:​/​/​d​o​i​.​or​ ​g​/​1​0​.​1​4​5​69​ ​
+/​I​J​A​C​S​A​.​20​ ​2​1​.​0​1​2​0​7​2​3​​​​ (2021).
+43. McClean, J. R., Boixo, S., Smelyanskiy, V. N., Babbush, R. & Neven, H. Barren plateaus in quantum neural network training
+landscapes. Nat. Commun. 9 (1), 4812. https://doi.org/10.1038/s41467-018-07090-4 (2018).
+44. Haug, T., Bharti, K. & Kim, M. S. Capacity and quantum geometry of parametrized quantum circuits. PRX Quantum. 2 ​h​t​t​p​s​:​//​ ​d​o​
+i​.​o​r​g​/​10​ ​.​1​1​0​3​/​P​R​XQ
+​ ​u​a​n​t​u​m​.​2​.0​ ​4​0​3​3​9​​​​ (2021).
+45. Cerezo, M. et al. Variational quantum algorithms. Nat. Rev. Phys. 3, 625–644. https://doi.org/10.1038/s42254-021-00348-9 (2021).
+46. Pradhan, S. K. et al. Machine learning enhanced ultra-high vacuum system for predicting field emission performance in graphene
+reinforced aluminium based metal matrix composites. Sci. Rep. 15, 26416. https://doi.org/10.1038/s41598-025-10946-7 (2025).
+47. Schuld, M. & Killoran, N. Quantum machine learning in feature Hilbert spaces. Phys. Rev. Lett. 122, 040504. ​h​t​t​p​s​:​/​/d
+​ ​o​i​.​o​r​g​/​1​0.​ ​1​1​
+0​3​/​P​h​y​sR
+​ ​e​v​L​e​t​t​.​1​22​ ​.​0​4​0​5​0​4​​​​ (2019).
+48. Pandey, T. N. et al. A comparative analysis of classical machine learning models with quantum-inspired models for predicting
+world surface temperature. Sci. Rep. 15, 28443. https://doi.org/10.1038/s41598-025-12515-4 (2025).
+49. jtiptj Chest X-Ray (Pneumonia, Covid-19, Tuberculosis), Kaggle, 2021. ​h​t​t​ps​ ​:​​/​/​w​w​w​.​​ka​ ​g​g​l​e​​.​c​o​m​/​​d​a​t​a​s​e​t​s​/j​ ​t​i​p​t​j​/​c​h​es​ ​t​-​x​r​a​y​-​p​ne​ ​u​m​
+o​n​i​a​c​o​vi​ ​d​1​9​t​u​b​e​r​cu
+​ ​l​o​s​i​s​​​​
+50. Mohta, P. Chest X-ray COVID19 & Pneumonia Dataset, Kaggle. (2022). ​h​t​t​p​s​:​​/​/​w​w​w​.k​​ ​a​g​g​l​e​​.​c​o​m​/​​d​a​t​a​s​e​t​s/​ ​p​r​a​s​h​a​n​t​26​ ​8​/​c​h​e​s​t​-​xr​ ​a​
+y​-​c​o​v​i​d​19​ ​-​p​n​e​u​m​o​n​i​a​​​​
+51. Rahman, T. et al. Tuberculosis (TB) Chest X-ray Database, Kaggle. ​h​tt​ ​p​s​:​​/​/​w​w​w​.​​k​a​g​g​l​e​​.​c​o​m​/​​d​a​t​a​s​e​ts​ ​/​t​a​w​s​i​f​u​rr​ ​a​h​m​a​n​/​t​u​be​ ​r​c​u​l​o​s​i​
+s​-t​ ​b​-​c​h​e​s​t​-​xr​ ​a​y​-​d​a​t​a​s​e​t​​​​
+52. Mooney, P. T. Chest X-ray Images (Pneumonia), Kaggle, 2018. ​h​t​t​p​s​:​​/​/​w​w​w​.​​k​a​g​g​l​e​​.​c​o​m​/​​d​a​t​a​s​et​ ​s​/​p​a​u​l​t​i​mo
+​ ​t​h​y​m​o​o​n​e​y/​ ​c​h​e​s​t​-​x​r​a​
+y​-​p​n​e​u​m​o​n​i​a​​​​
+53. Cohen, J. P. et al. COVID-19 Image Data Collection: Prospective predictions are the future, arXiv preprint, arXiv:2006.11988,
+2020. https://gith​ub.com/ieee8​023/covid-ch​estxray-dat​aset
+54. Nguyen, L. D., Lin, D., Lin, Z. & Cao, J. Deep CNNs for microscopic image classification by exploiting transfer learning and feature
+concatenation. In Proc. IEEE Int. Symp. Circuits Syst. (ISCAS), Florence, Italy, 1–5. https://doi.org/10.1109/ISCAS.2018.8351550
+(2018).
+55. Chung, A. Figure 1 COVID-19 Chest X-ray Dataset, GitHub, 2020. ​h​t​t​p​s​:​​/​/​g​i​t​h​​u​b​.​co
+​ ​m​​/​a​g​c​h​​u​ng​ ​/​F​i​g​u​r​e​1​-C
+​ ​O​V​I​D​-​c​h​e​st​ ​x​r​a​y​-​d​a​t​as​ ​
+e​t​​​​
+56. Chung, A. Actualmed COVID-19 Chest X-ray Dataset Initiative, GitHub, 2020. ​h​t​t​​​​p​s​:​​/​​/​g​i​t​​h​ub
+​ ​.​​c​o​m​​/​a​g​​c​​h​u​n​g​/​A​c​t​ua​ ​l​m​e​d​-​C​O​V​I​
+D​-​c​h​e​s​t​x​r​ay​ ​-​d​a​t​a​s​e​t​​​​
+57. Sridevi, S., Kanimozhi, T., Bhattacharjee, S., Shahwar, D. & Reddy, K. Quantum transfer learning for diagnosis of diabetic
+retinopathy, 1–5. https://doi.org/10.1109/ICITIIT54346.2022.9744184 (2022).
+58. Decoodt, P. et al. Hybrid classical–quantum transfer learning for cardiomegaly detection in chest X-rays. J. Imaging. 9, 128. ​h​tt​ ​p​s​:​
+/​/​d​o​i​.o
+​ ​r​g​/​1​0​.​3​3​90​ ​/​j​i​m​a​g​i​n​g​9​0​7​0​1​2​8​​​​ (2023).
+59. Dhara, B., Agrawal, M. & Dutta Roy, S. Multi-class classification using quantum transfer learning. Quantum Inf. Process. 23 ​h​t​t​p​s​:​
+/​/​do
+​ ​i​.​o​r​g​/​1​0​.1​ ​0​0​7​/​s​1​1​1​28​ ​-​0​2​3​-​0​4​2​37​ ​-​1​​​​ (2024).
+
+Scientific Reports |
+
+(2026) 16:29034
+
+| https://doi.org/10.1038/s41598-026-70175-4
+
+17
+
+www.nature.com/scientificreports
+
+Author contributions
+
+T.N.P., S.S. and S.V. have written the manuscript. S.K.P. has analyzed methodology and data curation.
+
+Funding
+
+Open access funding provided by Vellore Institute of Technology. This research did not receive funding.
+
+Declarations
+Competing interests
+
+The authors declare no competing interests.
+
+Ethics approval and consent to participate
+
+The authors declare that they have no known competing financial interests or personal relationships that could
+have appeared to influence the work reported in this paper.
+
+Additional information
+
+Correspondence and requests for materials should be addressed to T.N.P. or S.K.P.
+Reprints and permissions information is available at www.nature.com/reprints.
+Publisher’s note Springer Nature remains neutral with regard to jurisdictional claims in published maps and
+institutional affiliations.
+Open Access This article is licensed under a Creative Commons Attribution-NonCommercial-NoDerivatives
+4.0 International License, which permits any non-commercial use, sharing, distribution and reproduction in
+any medium or format, as long as you give appropriate credit to the original author(s) and the source, provide
+a link to the Creative Commons licence, and indicate if you modified the licensed material. You do not have
+permission under this licence to share adapted material derived from this article or parts of it. The images or
+other third party material in this article are included in the article’s Creative Commons licence, unless indicated
+otherwise in a credit line to the material. If material is not included in the article’s Creative Commons licence
+and your intended use is not permitted by statutory regulation or exceeds the permitted use, you will need to
+obtain permission directly from the copyright holder. To view a copy of this licence, visit ​h​t​t​p:​ ​/​/​c​r​e​a​t​i​ve​ ​c​o​m​m​o​
+n​s​.​or​ ​g​/​l​i​c​e​n​s​es​ ​/​b​y​-​n​c​-​n​d​/​4​.​0​/​​​​.​​
+© The Author(s) 2026
+
+Scientific Reports |
+
+(2026) 16:29034
+
+| https://doi.org/10.1038/s41598-026-70175-4
+
+18
+

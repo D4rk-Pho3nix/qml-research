@@ -1,0 +1,42 @@
+[
+ {
+  "title": "A hybrid classical-quantum approach for medical image classification | Scientific Reports",
+  "url": "https://www.nature.com/articles/s41598-026-70175-4",
+  "snippet": "# Introduction\nThe quantum variational circuit was set up with a quantum depth of 6 and other parameters were initialized. The base model that has been used for the study is ResNet18 and InceptionV3. The last layer of the base models has been modified and substituted by a quantum layer to perform th"
+ },
+ {
+  "title": "A hybrid classical-quantum approach for medical image classification | Scientific Reports | Springer Nature Link",
+  "url": "https://link.springer.com/article/10.1038/s41598-026-70175-4",
+  "snippet": "# A hybrid classical-quantum approach for medical image classification\n## Abstract\nThis addresses computational limitations and data imbalance challenges in medical image analysis. Transfer learning models, such as ResNet18 and InceptionV3, are used in conjunction with a quantum variational circuit "
+ },
+ {
+  "title": "Quantum transfer learning | PennyLane Demos",
+  "url": "https://www.pennylane.ai/demos/tutorial_quantum_transfer_learning",
+  "snippet": "# Quantum transfer learning\n## Introduction\n1. Take a network \\\\(A\\\\) that has been pre-trained on a dataset \\\\(D\\_A\\\\) and for a given task \\\\(T\\_A.\\\\)\n2. Remove some of the final layers. In this way, the resulting truncated network \\\\(A'\\\\) can be used as a feature extractor.\n3. Connect a new trai"
+ },
+ {
+  "title": "Quantum Machine and Deep Learning for Medical Image Classification: A Systematic Review of Trends, Methodologies, and Future Directions",
+  "url": "https://ijcsm.researchcommons.org/cgi/viewcontent.cgi?article=1252&context=ijcsm",
+  "snippet": "# Trends, Methodologies, and Future Directions\n## Eman A. Radhi, Mohammed Y. Kamil\n5.1. Quantum machine learning\n5.1.1. Quantum support vector machine Quantum Support Vector Machines (QSVMs) combine quantum computation with Support Vector Machine (SVM) theory in order to facilitate more sophisticate"
+ },
+ {
+  "title": "Transfer Learning and Fine-Tuning Pretrained Models: A High School Guide | Quantum Kaleido Learning",
+  "url": "https://www.quantumeducation.cn/blog/ai-research/transfer-learning-fine-tuning-pretrained-models-high-school",
+  "snippet": "# The Three Strategies\n## 1. Feature Extraction (Freeze the Backbone)\n`import torch import torch.nn as nn from torchvision import models # Load a pretrained backbone model = models.resnet18(weights=models.ResNet18_Weights.DEFAULT) # 1) Freeze every parameter in the backbone for param in model.parame"
+ },
+ {
+  "title": "Quantum classical convolutional neural network using ResNet-18 and feature optimization for multiclass skin lesion classification | Discover Artificial Intelligence | Springer Nature Link",
+  "url": "https://link.springer.com/article/10.1007/s44163-026-01384-z",
+  "snippet": "# 3 Proposed methodology\n## 3.9 Q-SkinNet algorithm\nQ-SkinNet A hybrid quantum-classical convolutional neural network to classify skin-lesions with multiple classes using the ISIC 2019 dataset. The model combines the deep feature extraction of ResNet-18, the optimal selection of features based on th"
+ },
+ {
+  "title": "Quantum Transfer Learning with Adversarial Robustness for Classification of High‐Resolution Image Datasets - Khatun - 2025 - Advanced Quantum Technologies - Wiley Online Library",
+  "url": "https://advanced.onlinelibrary.wiley.com/doi/full/10.1002/qute.202400268",
+  "snippet": "# Quantum Transfer Learning with Adversarial Robustness for Classification of High-Resolution Image Datasets\n## 2 Literature Review\n### 2.2 Quantum Transfer Learning\nThe authors propose a variety of implementations of hybrid transfer learning, with a focus on modifying and augmenting a pre-trained c"
+ },
+ {
+  "title": "Post-variational classical quantum transfer learning for binary classification",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12222755",
+  "snippet": "# Post-variational classical quantum transfer learning for binary classification\n## Introduction\n### Related work\nThese models also benefit from pre-training on large datasets like ImageNet34, which provides transferable features that reduce data requirements for quantum fine-tuning.\n\nThe first clas"
+ }
+]

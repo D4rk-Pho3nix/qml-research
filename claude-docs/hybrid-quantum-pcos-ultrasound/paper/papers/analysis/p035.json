@@ -1,0 +1,7 @@
+{
+  "summary": "Applies a QCNN to top-quark tagging on jet images and compares it with classical CNNs on a noiseless simulator, varying convolution circuit, encoding, loss function and batch size. QCNNs with proper setups tend to beat CNNs, especially with few convolution parameters; a DEA-adjusted circuit beat the comparable CNN.",
+  "key_method": "QCNN setups with varied encodings, convolutional and pooling circuits, losses and batch sizes, each paired with a matching classical CNN. Dimensional expressivity analysis (DEA) lowers the parameter count. Data come from the JetNet dataset as jet images, reduced with PCA.",
+  "introduction": "QML interest is growing, but no established method says which data suit QML or how to embed them to beat classical ML. Classical CNNs lack accuracy on highly energetic top-quark jet images, so the authors test QCNNs on this high-energy physics task.",
+  "conclusion": "not stated (conclusion section not found). The abstract reports QCNNs tend to outperform CNNs in a noiseless simulator, and the DEA circuit improved results over the comparable CNN.",
+  "shortcomings": "Authors note there is no established way to choose data or embeddings for a QML advantage. Visible: results come only from a classical noiseless simulator, so hardware noise is untested; PCA compression is used; one task; conclusion-stated limits not found."
+}

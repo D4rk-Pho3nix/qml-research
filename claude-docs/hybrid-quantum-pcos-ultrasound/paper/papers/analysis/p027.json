@@ -1,0 +1,7 @@
+{
+  "summary": "Proposes PQWGAN, a hybrid quantum-classical GAN with a patch-based quantum generator and classical critic trained with WGAN-GP. It generates full 28×28 MNIST and Fashion-MNIST images without dimensionality reduction, matching a classical WGAN-GP with three orders of magnitude fewer generator parameters.",
+  "key_method": "Quantum generator built from patches of parameterised circuits, each producing part of the image, paired with a classical Wasserstein critic using gradient penalty. Qubit count, patch number and shape, layers and prior distribution are varied in simulation.",
+  "introduction": "GANs succeed in image generation but suffer vanishing gradients, mode collapse and heavy compute; WGAN eases training. Quantum computing may help, but existing QGANs are small proof-of-concept works needing heavy image down-scaling. The paper targets higher-resolution generation by combining patch and WGAN ideas.",
+  "conclusion": "PQWGAN learned MNIST 0/1, FMNIST T-shirts/trousers and MNIST 0/1/3 subsets, comparable to WGAN-GP with far fewer generator parameters. Larger quantum generators generally improved quality. Authors call it the first QGAN with a quantum generator to learn multimodal images at this resolution.",
+  "shortcomings": "Authors note QGANs lag classical GANs, work is in the NISQ era, and the clipping range poses new problems. Visible: only class subsets of MNIST/FMNIST, grey-scale 28×28, simulations; no medical data; real-hardware use not stated."
+}

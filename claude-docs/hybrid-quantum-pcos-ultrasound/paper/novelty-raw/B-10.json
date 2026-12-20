@@ -1,0 +1,42 @@
+[
+ {
+  "title": "Generalização de Modelos de Aprendizado Profundo na Detecção da Síndrome dos Ovários Policísticos em Imagens de Ultrassom: Uma Avaliação Multibase | Anais da Escola Regional de Aprendizado de Máquina e Inteligência Artificial da Região Sul (ERAMIA-RS)",
+  "url": "https://sol.sbc.org.br/index.php/eramiars/article/view/47440",
+  "snippet": "DOI:   \n\n### Resumo\n\nModelos de aprendizado profundo em imagens médicas são frequentemente avaliados apenas por validação interna, o que pode superestimar sua capacidade de generalização. Este trabalho avalia um modelo ResNet-50 ajustado sobre o conjunto PCOSGen para detecção da síndrome dos ovários"
+ },
+ {
+  "title": "Leveraging AI for Automatic Classification of PCOS Using Ultrasound Imaging",
+  "url": "https://arxiv.org/html/2501.01984v1",
+  "snippet": "# Leveraging AI for Automatic Classification of PCOS Using Ultrasound Imaging\n## 1 Introduction\nAt the heart of this challenge lies the PCOSGen dataset, a meticulously curated collection of ultrasound images that forms the cornerstone of this initiative. The dataset comprises a total of 4,668 images"
+ },
+ {
+  "title": "CystNet: An AI driven model for PCOS detection using multilevel thresholding of ultrasound images",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11499604",
+  "snippet": "# CystNet: An AI driven model for PCOS detection using multilevel thresholding of ultrasound images\n## Methodology\n### Dataset description\nThis study has also incorporated the PCOSGen Dataset53, gathered from various online sources. This dataset includes 3,200 healthy and 1,468 unhealthy samples, di"
+ },
+ {
+  "title": "PCOSGen-test dataset | Zenodo",
+  "url": "https://zenodo.org/records/10510879",
+  "snippet": "# PCOSGen-test dataset\n## Description\nThe aim of the Auto-PCOS classification challenge is to provide an opportunity for the development, testing and evaluation of Artificial Intelligence (AI) models for automatic PCOS classification of healthy and un-healthy frames extracted from ultrasound videos."
+ },
+ {
+  "title": "PCOSFusion: a hybrid HOG–LBP feature-based approach for PCOS classification using StackPCOS and StackBoostPCOS | Scientific Reports",
+  "url": "https://www.nature.com/articles/s41598-026-60667-8",
+  "snippet": "# PCOSFusion: a hybrid HOG–LBP feature-based approach for PCOS classification using StackPCOS and StackBoostPCOS\n## Research methodology\n### Data gathering and preprocessing\nThe dataset used in this study consisted of 1468 ultrasound images from the publicly available PCOSGen dataset (Zenodo)55. [.."
+ },
+ {
+  "title": "PCOSGen-test dataset | Zenodo",
+  "url": "https://zenodo.org/records/14591782",
+  "snippet": "# PCOSGen-test dataset\n## Authors/Creators\n- 1\\. Delhi Technological University ROR icon\n- 2\\. Indira Gandhi Delhi Technical University for Women ROR icon\n- 3\\. Shri Vile Parle Kelavani Mandal ROR icon\n- 4\\. Lady Hardinge Medical College ROR icon\n## Description\n\nThe PCOSGen-test dataset contains 1,4"
+ },
+ {
+  "title": "Frontiers | Concept-traceable breast ultrasound report generation: a leakage-controlled evaluation of accuracy and faithfulness",
+  "url": "https://www.frontiersin.org/journals/medicine/articles/10.3389/fmed.2026.1965802/full",
+  "snippet": "# Abstract\nAll experiments use a patient-disjoint split of BUS-CoT (breast ultrasound dataset for chain-of-thought reasoning) with its official test set and a perceptual-hash audit that removes near-duplicate frames shared across public collections. We compare nine frozen encoders, a single-family d"
+ },
+ {
+  "title": "Auto-PCOS Classification Challenge - Authorea",
+  "url": "https://www.authorea.com/doi/pdf/10.22541/au.170629258.80995260",
+  "snippet": "The PCOSGen dataset is first of its kind, consists of different training and test datasets. PCOSGen-train and PCOSGen- test consists of 3200"
+ }
+]

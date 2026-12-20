@@ -1,0 +1,7 @@
+{
+  "summary": "A hybrid VGG16-QCNN classifies knee osteoarthritis severity as healthy versus OA-affected, reaching 97.26% accuracy with Swish activation. Quantum-layer variants on XceptionNet, ResNet and InceptionNet scored 87.84, 89.70 and 86.64 respectively.",
+  "key_method": "A custom quantum layer is added to a VGG16 CNN, using angle encoding and cyclic entanglement. Swish activation is tested in an ablation study, and the hybrid is compared against other pretrained networks with quantum convolutional layers.",
+  "introduction": "Osteoarthritis is a degenerative joint disease affecting nearly 22% to 39% of people above 50 in India. X-ray and MRI reading is subjective, and CNNs may miss subtle patterns. Quantum circuits with complex state transformations could improve feature extraction.",
+  "conclusion": "VGG16 with QCNN and Swish gave the best accuracy, 97.26%, seen as promising early evidence for quantum convolution in medical image classification. Future work should cover multi-class severity grading, multicenter validation and real quantum devices.",
+  "shortcomings": "Authors admit: binary task only, simulated quantum circuits, a single dataset, and no multicenter or real-device validation. Visible: the pack gives no classical-baseline numbers for a fair quantum-benefit comparison, and the claimed reduced memory usage is not quantified."
+}

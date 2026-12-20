@@ -1,0 +1,42 @@
+[
+ {
+  "title": "AI-quantum framework for accurate infertility risk classification in PCOS patients using EHR data",
+  "url": "https://www.frontiersin.org/journals/artificial-intelligence/articles/10.3389/frai.2026.1776461/pdf",
+  "snippet": "# classification in PCOS patients using EHR data\n## 2 Related works\nTABLE 1 Summary of findings from researchers.\n|Authors|Algorithms used|Data source used|Accuracy|\n|---|---|---|---|\n|Aggarwal and Pandey (2022)|Design of experiments (DOE), 2<sup>K-p</sup> fractional design, validation with ANOVA an"
+ },
+ {
+  "title": "AI-quantum framework for accurate infertility risk classification in PCOS patients using EHR data",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13054945",
+  "snippet": "# AI-quantum framework for accurate infertility risk classification in PCOS patients using EHR data\n## Abstract\n### Introduction\nInfertility affects nearly one in six couples worldwide, with approximately half of these cases associated with female-related factors. Among women, ovulatory disorders re"
+ },
+ {
+  "title": "High-throughput ovarian follicle counting by an innovative deep learning approach | Scientific Reports",
+  "url": "https://www.nature.com/articles/s41598-018-31883-8",
+  "snippet": "# Abstract\nThe evaluation of the number of mouse ovarian primordial follicles (PMF) can provide important information about ovarian function, regulation of folliculogenesis or the impact of chemotherapy on fertility. This counting, usually performed by specialized operators, is a tedious, time-consu"
+ },
+ {
+  "title": "Hybrid quantum-classical machine learning for enhanced PCOS classification | Request PDF",
+  "url": "https://www.researchgate.net/publication/394386883_Hybrid_quantum-classical_machine_learning_for_enhanced_PCOS_classification",
+  "snippet": "which can beneﬁt from advanced computational methods. This study introduces an innovative hybrid quantum-classical\n\nmachine learning framework to signiﬁcantly enhance PCOS classiﬁcation from ultrasound imagery. We employ a quantum\n\nconvolutional neural network (QCNN), utilizing a 16-qubit quantum ci"
+ },
+ {
+  "title": "Automatic ovarian follicle detection using object detection models",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11685387",
+  "snippet": "# Automatic ovarian follicle detection using object detection models\n## Abstract\nOur models were trained and validated using a dataset containing only 1000 images. With RetinaNet, we achieved a mean average precision of 83% whereas with YOLO of 75% on the testing dataset. Our results demonstrate tha"
+ },
+ {
+  "title": "Hybrid quantum-classical machine learning for enhanced PCOS classification | Quantum Machine Intelligence | Springer Nature Link",
+  "url": "https://link.springer.com/article/10.1007/s42484-025-00307-y",
+  "snippet": "Advertisement\n\nAdvertisement\nSpringer Nature Link\n\n# Hybrid quantum-classical machine learning for enhanced PCOS classification\n\n672 Accesses\n\n5 Citations\n\nExplore all metrics\n\n## Abstract\n\nPolycystic ovary syndrome (PCOS) exists as an extensive endocrine condition that generates substantial effects"
+ },
+ {
+  "title": "Ovarify: a generalizable deep learning method for the automatic characterization of ovarian morphology on pelvic ultrasonography | bioRxiv",
+  "url": "https://www.biorxiv.org/content/10.64898/2026.11.16.761040v1.full",
+  "snippet": "# Introduction\nHowever, the specialized training required, and time-intensive nature of offline analysis have limited its clinical adoption, and commercial semi-automated platforms that estimate OV or count and measure follicles have seen slow uptake as their detection routines are tuned for specifi"
+ },
+ {
+  "title": "A Distinctive Explainable Machine Learning Framework for Detection of Polycystic Ovary Syndrome",
+  "url": "https://www.mdpi.com/2571-5577/6/2/32",
+  "snippet": "# Abstract\nPolycystic Ovary Syndrome (PCOS) is a complex disorder predominantly defined by biochemical hyperandrogenism, oligomenorrhea, anovulation, and in some cases, the presence of ovarian microcysts. This endocrinopathy inhibits ovarian follicle development causing symptoms like obesity, acne, "
+ }
+]

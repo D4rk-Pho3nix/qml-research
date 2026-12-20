@@ -1,0 +1,7 @@
+{
+  "summary": "Introduces LCQHNN, a CNN front end plus a four-layer variational quantum circuit for image classification. Reports 100% on MNIST, 99.02% on FashionMNIST and 85.55% on CIFAR-10, with faster convergence than classical models at equal parameter counts. Visualizations show key features captured.",
+  "key_method": "A classical CNN (conv, maxpool, dropout, flatten) reduces spatial dimension and extracts features that feed a four-qubit VQC. The four-qubit measurement gives 4-bit classical states passed to a fully connected network. Trained with MSE loss and backpropagation.",
+  "introduction": "Deep learning performance depends on model scale and dataset size; large parameter counts raise compute cost, and hyperparameter optimization is expensive. Interest in combining neural networks with quantum technology is growing, and quantum algorithms may improve performance and efficiency, motivating a lean hybrid.",
+  "conclusion": "LCQHNN combines CNN feature extraction with VQC classification and improves accuracy and convergence speed over CNNs with the same parameters on public datasets. The authors call it reliable, flexible and scalable, and say visualizations link captured features to categories.",
+  "shortcomings": "Authors note fewer trainable parameters do not guarantee efficient execution, and quantum training and inference carry higher computational overhead. Visible: only general image benchmarks, no medical data; hardware use not stated; comparison limited to same-parameter CNNs; test protocol behind 100% MNIST not stated."
+}

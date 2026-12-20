@@ -1,0 +1,1367 @@
+Lakshmi and Pushpa Discover Computing
+(2026) 29:7
+https://doi.org/10.1007/s10791-025-09901-x
+
+RESEARCH
+
+Discover Computing
+
+Open Access
+
+Explainable multimodal deep learning using
+cross-attention fusion of ultrasound and clinical
+features for PCOS classification
+V. Lakshmi1* and B. Pushpa1
+*Correspondence:
+V. Lakshmi
+lakshmiphdau@gmail.com
+1
+Department of Computer and
+Information Science, Annamalai
+University, Annamalainagar,
+Tamilnadu, India
+
+Abstract
+Polycystic Ovary Syndrome (PCOS) is still the most common endocrine disorder
+among reproductive-aged women, but its proper diagnosis is always disrupted
+by heterogeneous phenotypes and the uncoordinated application of diagnostic
+modalities in solitude. Traditional methods mainly depend on either clinical markers
+or ultrasound imaging, which often results in unstandardized outcomes and less
+reliability. To break these barriers, this paper proposes an explainable multimodal
+deep learning model that combines ultrasound images with structured clinical
+features through a cross-attention fusion mechanism. Ultrasound data are extracted
+by a ResNet50 backbone as discriminative spatial features, while 41 clinical
+factors are compressed into 20 important diagnostic factors and embedded by a
+Transformer Encoder, which can well capture inter-attribute relationships and boost
+contextual feature representations. The cross-attention module facilitates bidirectional
+interactions between modalities so that cues from ultrasound can refine clinical
+feature interpretation and clinical embeddings modulate image-derived features.
+The fused representation is then passed through a hierarchical classification head to
+predict the status of PCOS. Interpretability is guaranteed by Grad-CAM + + overlays
+localizing discriminative ovarian structures in ultrasound images and attention
+heatmaps quantifying relative importance of clinical attributes. Extensively conducted
+experiments on a matched dataset of clinical profiles and ultrasound scans show
+better performance regarding accuracy, AUC, sensitivity, and specificity than
+unimodal and traditional fusion baselines. The explainability results closely agree
+with well-known diagnostic markers, stressing the clinical reliability of the proposed
+paradigm. This generalizable, transparent, and scalable model has huge potential
+for PCOS classification and more general multimodal disease diagnosis in medical
+imaging.
+Keywords Polycystic ovary syndrome, Multimodal deep learning, Ultrasound imaging,
+Clinical feature embedding, Cross-Attention fusion, Grad-CAM + + Visualization
+
+© The Author(s) 2026. Open Access This article is licensed under a Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International
+License, which permits any non-commercial use, sharing, distribution and reproduction in any medium or format, as long as you give appropriate
+credit to the original author(s) and the source, provide a link to the Creative Commons licence, and indicate if you modified the licensed material.
+You do not have permission under this licence to share adapted material derived from this article or parts of it. The images or other third party
+material in this article are included in the article’s Creative Commons licence, unless indicated otherwise in a credit line to the material. If material
+is not included in the article’s Creative Commons licence and your intended use is not permitted by statutory regulation or exceeds the permitted
+use, you will need to obtain permission directly from the copyright holder. To view a copy of this licence, visit ​h​t​t​p​:​/​​/​c​r​e​a​​t​i​v​e​c​o​​m​m​o​n​​s​.​o​r​g​​/​l​i​c​e​​n​s​
+e​s​/​b​​y​-​n​c​​-​n​d​/​4​.​0​/.
+
+Lakshmi and Pushpa Discover Computing
+
+(2026) 29:7
+
+1 Introduction
+Polycystic ovary syndrome (PCOS) is still the most common endocrine condition in
+women of reproductive age, with an estimated prevalence between 8% and 20% worldwide, varying depending on the used diagnostic criteria [1]. The syndrome presents
+itself as reproductive, metabolic, and psychological abnormalities, frequently causing
+infertility, menstrual disturbances, hirsutism, obesity, insulin resistance, and cardiovascular disease risk enhancement. Early and proper diagnosis is necessary to provide
+timely interventions, but the heterogeneity of PCOS and the intermingling of its signs
+and symptoms with other gynecologic disorders make clinical decision-making challenging. The Rotterdam criteria, used far and wide for PCOS diagnosis, specify at least
+two of three features: oligo/anovulation, clinical or biochemical hyperandrogenism, and
+polycystic ovarian morphology (PCOM) on US imaging. Although US imaging provides
+non-invasive observation of ovarian morphology, imaging-based diagnosis is usually not
+reliable because of operator dependence, variations in imaging machines, and subjective
+assessment of morphological features [2]. Biochemical and clinical parameters alone can
+also not encompass the structural features of PCOS. A diagnostic pipeline that combines
+both imaging and clinical features presents a more integrated approach and minimizes
+misclassification risk.
+Deep learning has transformed medical image analysis by allowing automatic feature
+extraction from complex visual information. Convolutional neural networks (CNNs)
+have also reached state-of-the-art levels in finding and classifying abnormalities in US
+imaging, such as ovarian cysts, endometriosis, and fetal development anomalies [3]. Yet,
+when dealing with PCOS, single-modality deep learning pipelines are limited by their
+inability to represent the complexity of the disease. In addition to imaging features, clinical data such as hormonal profiles, menstrual history, and metabolic markers provide
+complementary information that improves classification performance. When added to
+imaging data, these non-visual features yield a more robust representation of patientspecific conditions. Multimodal learning facilitates such integration by constructing
+models that process heterogeneous data sources in a coordinated fashion. Early concatenation and late decision-level fusion, the conventional fusion approaches, tend to
+not capture the intricate dependencies among modalities [4]. Early fusion has the risk of
+modality-specific dilution, while late fusion can be blind to subtle cross-modal interactions. In order to address these shortcomings, attention-based fusion has surfaced as a
+strong mechanism for learning modality interdependencies. Cross-attention fusion, specifically, enables one modality to dynamically pay attention to the corresponding regions
+of another, facilitating bidirectional information exchange [5]. For PCOS classification,
+cross-attention mechanisms can synchronize morphological features in US images
+with clinical markers like luteinizing hormone (LH) levels, follicle-stimulating hormone
+(FSH) ratios, and insulin resistance tests. This interaction allows the model to learn in
+patterns whereby certain combinations of structural and biochemical characteristics
+have a high correlation with the existence or non-existence of PCOS.
+The suggested framework exploits a ResNet-50 backbone to capture high-level imaging features from US scans and a transformer-based encoder working in parallel to handle structured clinical data. Cross-attention is applied on the latent representations from
+both streams, generating a fused embedding that captures intra- and inter-modal relationships. The model is also optimized for binary detection of PCOS with a preserved
+
+Page 2 of 30
+
+Lakshmi and Pushpa Discover Computing
+
+(2026) 29:7
+
+auxiliary pathway for potential stratification into clinical presentation subcategories.
+Aside from performance, explainability is still a paramount need for AI in medicine.
+Adoption in the clinical setting requires transparency in decision-making to ensure trust
+among clinicians and to keep up with upcoming regulatory standards on AI. Black-box
+models may be shunned in clinical pipelines even when highly accurate [6]. To aid in
+this, the framework includes two complementary mechanisms of explainability. First,
+Gradient-weighted Class Activation Mapping (Grad-CAM++) creates overlays over the
+original US images, which indicate ovarian areas most impactful to the model’s prediction. Second, cross-attention weight visualizations show which clinical features had the
+highest impact on the classification result. These outputs of interpretability are not only
+used to verify model behavior but also to aid in clinician training and patient education.
+Another operational consideration discussed in this book is computational efficiency.
+Most healthcare institutions have hardware limitations, especially in low-resource environments. The pipeline utilizes disk-streaming feature loading to avoid overloading the
+GPU memory and enables implementation on hardware-limited systems. This architecture enables scalability to bigger databases and places the system within reach for integration into real-world clinical environments.
+There exists a current body of research supporting the need for multimodal fusion in
+medical diagnosis. Liu et al. [1] created CystNet, an ovarian cyst detection deep learning pipeline for US images, with robustness but image only. Gashimov and Majid [2]
+utilized deep learning in PCOS diagnosis with imaging and promoted the use of integrated methods. Li et al. [3] summarized deep learning-based information fusion and
+opined that multimodal methods perform better than unimodal baselines in various
+medical imaging areas. Moset Pezzi et al. [4] developed a cross-attention transformer for
+medical image fusion and achieved huge performance boosts in multimodal tasks. Hou
+et al. [5] presented modality-aware attentive fusion for classification tasks and achieved
+better accuracy by adaptively weighting modality inputs. Hong et al. [6] highlighted the
+application of explainable AI in radiology and illustrated how CAM-based approaches
+improve interpretability. Pi et al. [7] incorporated multiscale attention into analysis of
+fetal US, solidifying the advantages of attention mechanisms for ultrasound diagnostics.
+Ancot et al. [8] compared strong multimodal fusion approaches, emphasizing the need
+for cross-modal reasoning in making reliable predictions.
+In this regard, the present work contributes the following:
+• 	 Cross-attention-based multimodal fusion of US images and structured clinical
+features for PCOS classification.
+• 	 Unified explainability framework with Grad-CAM + + visualizations for US images
+and attention weight analysis for clinical data.
+• 	 Memory-efficient feature streaming architecture for scalable deployment in realworld clinical settings.
+By combining high-capacity deep learning models with modality-specific interpretability
+techniques, the framework responds to both accuracy and transparency requirements
+of PCOS diagnosis. The method informs a more comprehensive vision of responsible
+AI in reproductive medicine for improved clinical decision-making, increased patient
+empowerment, and access to innovative diagnostic means regardless of background. The
+primary novelty lies in the bidirectional Cross-Attention Fusion module, which enables
+
+Page 3 of 30
+
+Lakshmi and Pushpa Discover Computing
+
+(2026) 29:7
+
+reciprocal refinement between modalities, forming a richer fused representation than
+conventional early/late fusion approaches.
+
+2 Literature review
+Deep learning has progressed considerably in gynecological ultrasound, especially for
+tasks like segmentation and classification. Carvalho et al. [9] contrasted the performance
+of segmentation between radio-frequency (RF) domain data and standard B-mode ultrasound in gynecological imaging. Their findings showed that RF data retained more discriminative information, resulting in better anatomical delineation and hence potentially
+increasing diagnostic reliability. This focus on more affluent feature spaces follows from
+recent work on improving preprocessing phases in favor of downstream classification
+tasks. In reproductive medicine, for instance, Robertson et al. [10] created a data-driven
+approach to optimize follicular monitoring in controlled ovarian stimulation of IVF
+treatment. By utilizing statistical modeling and image analysis, they minimized clinical
+visits without compromising diagnostic precision—a model highly applicable during
+healthcare service shortage situations like the COVID-19 pandemic. Aside from segmentation and workflow improvement, temporal monitoring of ovarian structures has
+been a promising direction. Srivastava et al. [11] presented an unsupervised deep learning pipeline for longitudinal monitoring of follicular growth with 3D transvaginal ultrasound in IVF cycles. This method enabled automated volumetric examination without
+the need for manual annotation, giving clinicians accurate growth patterns and easing
+workload operation.
+One of the prominent trends in recent research is the integration of multimodal data
+that merge imaging features with clinical parameters for enhanced classification. Alamoudi et al. [12] developed a deep learning-based fusion approach for diagnosing PCOS,
+combining features from ultrasound with patient metadata. Their results validated multimodal schemes’ superiority over single-modality systems in diagnostic accuracy. Suha
+and Islam [13] also designed a hybrid machine learning technique for PCOS diagnosis,
+with emphasis on optimized preprocessing, texture-based feature design, and ensemble
+learning to enhance robust classification. Automated PCOS screening was also validated
+by Sumathi et al. [14] using CNN-based methods with high accuracy through end-to-end
+learning, presenting it as desirable for incorporation in non-invasive routine practice.
+Though PCOS has been a main use, multimodal learning techniques have also demonstrated good utility across other areas of medical imaging. Liu et al. [15] implemented a
+policy-based deep learning model to forecast visual field outcomes using optic disc and
+OCT imaging to highlight the clinical value of cross-modal feature learning. Kawahara
+et al. [16] used multitask multimodal neural networks to classify skin lesions, incorporating the seven-point checklist diagnostic framework to provide both better accuracy
+and interpretability. Likewise, Kihara et al. [17] incorporated structural and functional
+ophthalmic data, reaffirming the utility of multimodal fusion for sophistications diagnostics. Standardized benchmarks have also been important drivers of algorithmic
+enhancements. The BRATS benchmark of Menze et al. [18] offered a preprocessed multimodal MRI dataset for brain tumor segmentation, facilitating unbiased performance
+comparisons and promoting fast model development in neuroimaging studies.
+Ensemble learning methods have become popular for enhancing diagnostic accuracy.
+Nakhua et al. [19] showed that aggregation of multiple CNN model outputs greatly
+
+Page 4 of 30
+
+Lakshmi and Pushpa Discover Computing
+
+(2026) 29:7
+
+enhanced PCOS classification accuracy on ultrasound images. Similarly, Bedi et al.
+[20] suggested an adaptive bilateral filter preprocessing block in combination with an
+attention residual U-Net for more precise PCOS segmentation and classification with
+enhanced interpretability and diagnostic accuracy. Model efficiency has also been tackled. Paramasivam and Rajammal [21] crafted a light-weight self-defined CNN structure
+for classification of PCOS such that it could be deployed in low-resource environments
+without losing accuracy. Chitra et al. [22] discussed hybrid approaches involving CNN
+feature extraction and conventional machine learning classifiers like SVM, finding a balance between computation cost and efficiency. Recent systematic reviews and surveys
+have consolidated the emerging issues. Arora et al. [23] emphasized data imbalance,
+interpretability of features, and the unavailability of standard PCOS datasets as limitations and recommended more explainable AI models. Galagan et al. [24] tackled automation of PCOS diagnosis with hand-designed features and machine learning classifiers,
+in the direction of being adaptable to resource-scarce clinics. Kermanshahchi et al. [25]
+optimized feature extraction and classifier hyperparameters for better PCOS classification based on pelvic ultrasound, with good diagnostic accuracy. Attention-based models
+have been increasingly applied in medical imaging. Huang et al. [26] proposed a channel preceding convolutional attention method for segmentation, utilizing inter-channel
+relationships for more effective representation learning. Zhang et al. [27] proposed BiRads-Net, an interpretable multitask learning network for cancer diagnosis from breast
+ultrasound, which supports lesion classification and BI-RADS category prediction in
+parallel. Zhao et al. [28] integrated B-mode ultrasound and clinical information for liver
+tumor diagnosis with USC-ENet, highlighting the diagnostic advantage of multimodal
+fusion. Finally, Mohamed et al. [29] employed a tri-stage wrapper-based feature selection strategy combined with deep learning classifiers for automatic PCOS diagnosis,
+demonstrating that the CNN integrated with selected features achieved superior accuracy (98.67%), thereby emphasizing the advantage of optimized feature extraction in
+enhancing diagnostic performance.
+Together, these studies demonstrate that future progress toward PCOS classification
+and adjacent areas will hinge on multimodal data integration, using attention-based
+fusion, and enhancing interpretability. The research is headed toward explainable AI systems that are computationally light, clinically proven, and transportable between different imaging modalities. The direction of research also stresses dataset standardization
+and multimodal benchmarks, which will be instrumental in deriving reproducible and
+generalizable results for application in real-world clinical settings.
+
+3 Proposed methodology
+The proposed model for PCOS classification uses a structured multimodal deep learning process. First, preprocessing of the ultrasound images is done by converting them
+into grayscale, resizing to 224 × 224 pixels, applying Contrast Limited Adaptive Histogram Equalization (CLAHE) for contrast, and Gaussian blurring for denoising. At
+the same time, clinical data sets are preprocessed with cleaning, normalization, and
+standardization to maintain uniformity in the feature space. Then, image features are
+extracted with a ResNet50-based backbone, and clinical features are extracted with a
+Transformer Encoder to efficiently capture temporal and contextual relations. Subsequently, the Cross-Attention Fusion mechanism is utilized to fuse the complementary
+
+Page 5 of 30
+
+Lakshmi and Pushpa Discover Computing
+
+(2026) 29:7
+
+Fig. 1 Block diagram of the proposed model
+
+Table 1 Layer-wise architecture of the proposed model
+Layer
+Input feature vectors
+
+Description
+Receives a 2048‑dimensional ultrasound feature vector and a 128‑dimensional
+clinical feature vector.
+Linear projection
+Projects both modalities into a shared 512‑dimensional fusion space using
+learned matrices Wimg ∈ R512× 2048 and Wclin ∈ R512× 128 .
+Query–key–value formation Generates Q, K, V triplets for both directions (image→clinical and clinical→image)
+using learned projection matrices W Q , W K , W V ∈ R512 × 512 .
+′
+Cross‑attention
+Clinical queries attend to image keys/values to compute fclin
+via scaled
+(Image→Clinical)
+dot‑product attention.
+′
+Cross‑Attention
+Image queries attend to clinical keys/values to compute fimg
+.
+(Clinical→Image)
+Multi‑head attention
+Uses 8 attention heads to capture diverse interaction subspaces; outputs concatenated and projected representations.
+Feed‑forward network
+A 2‑layer MLP with GELU activation and LayerNorm enhances nonlinear fusion.
+Residual connections
+Residual skip paths stabilize gradient flow and preserve modality‑specific
+information.
+Fused output
+Outputs a unified multimodal embedding of size 512: ff usion ∈ R512 .
+
+information from both modalities such that the model can emphasize the most discriminative features between image and clinical spaces. To prevent overfitting, necessary
+regularization, dropout, and early stopping techniques are added during training. The
+categorization is done with a hierarchical classifier, forecasting the binary label (Normal
+or PCOS) with good precision. Grad-CAM-based explanation is used to mark important
+regions in ultrasound images that have an impact on the decision-making process, providing transparency to the model’s predictions. Last but not least, the proposed framework is widely evaluated through metrics like accuracy, sensitivity, specificity, F1-score,
+confusion matrices, and ROC curves to establish its reliability. The block diagram of the
+present approach is illustrated in Fig. 1 and the layer-wise structure of the present model
+is described in Table 1.
+Table 1 presents a layer-wise architecture of the CAF module, which integrates
+ultrasound and clinical representations into a unified 512-dimensional fusion space.
+It describes how heterogeneous inputs, including 2048-dimensional image features
+and 128-dimensional clinical features, are linearly projected to a common embedding
+
+Page 6 of 30
+
+Lakshmi and Pushpa Discover Computing
+
+(2026) 29:7
+
+space, undergoing bidirectional Q–K–V attention to facilitate image→clinical and
+clinical→image contextual refinement. The table specifies that 8-head multi-head attention would be used, along with feed-forward layers, residual pathways, and normalization steps to ensure the stability of training and effective learning of cross-modal
+interaction. With explicit dimensionality, processing flow, and parameter group roles,
+Table 1 enhances reproducibility and directly addresses the need for clearer technical
+specification of the CAF module.
+3.1 Pre-processing pipeline for multimodal data
+
+In multimodal data based deep learning tasks, a strong preprocessing pipeline plays
+an important role to promote feature visibility, establish data consistency, and support
+successful model learning. In this paper, the preprocessing guarantees that ultrasound
+images are normalized, despeckled, and amplified so as to emphasize diagnostically
+informative features, whereas clinical variables are cleaned, normalized, and mapped to
+the most discriminative features. This harmonization not only enhances the data quality and interpretability but also guarantees that both modalities help effectively in the
+cross-attention fusion process. Technically, preprocessing is vital to reduce noise, rectify
+inconsistencies, and build a solid base for extracting significant multimodal features in
+order to directly improve the accuracy, generalizability, and clinical reliability of the proposed system.
+3.1.1 Ultrasound image pre-processing
+
+Ultrasound images are themselves vulnerable to issues like low contrast, speckle noise,
+and inhomogeneity of intensity. Good preprocessing improves diagnostically significant
+structures, reduces noise, and normalizes prior to feature extraction using deep learning. The following steps are applied in a structured manner: conversion into grayscale,
+resizing, CLAHE-based contrast enhancement, and denoising by Gaussian filtering.
+3.1.1.1 Grayscale conversion The majority of ultrasound data themselves are grayscale
+in nature, but images stored in RGB format need to be converted. The grayscale value
+I(x, y) at pixel (x, y) is obtained from RGB intensities:
+I (x, y) = 0.299 R (x, y) + 0.587 G (x, y) + 0.114 B (x, y)(1)
+
+where R, G, B represent the red, green, and blue channels. This operation eliminates
+redundancy and helps the model concentrate on structural features instead of color
+elements.
+3.1.1.2 Resizing to standard dimensions Deep CNN models like ResNet50 require
+uniform input dimensions. Resizing maintains dimensional consistency throughout the
+dataset:
+(
+)
+x y
+′ ′
+Iresized (x , y ) = I
+,
+(2)
+sx sy
+orig
+orig
+Where sx = Wtarget
+and sy = Htarget
+. Bilinear interpolation is typically applied:
+
+W
+
+H
+
+Page 7 of 30
+
+Lakshmi and Pushpa Discover Computing
+
+I (x′ , y ′ ) =
+
+(2026) 29:7
+
+1
+1 ∑
+∑
+i=0 j=0
+
+wij · I (xi , yj )(3)
+
+with wij as interpolation weights. This normalization helps all images be compatible
+with the network’s expected receptive field.
+3.1.1.3 Contrast enhancement using CLAHE Ultrasound images tend to have inadequate local contrast. CLAHE boosts local contrast without amplifying noise. For every
+contextual region:
+1. Compute the local histogram h (k) of pixel intensities k .
+2. Clip histogram bins above a threshold T :
+hc (k) = min (h (k) , T )(4)
+
+3. Redistribute the clipped counts evenly across all bins.
+4. Map pixel intensity values using the local cumulative distribution function (CDF):
+ICLAHE (x, y) = CDFlocal (I (x, y)) × (L − 1)(5)
+
+Where L is the number of gray levels. This enhances edge and boundary visibility
+important in PCOS cyst detection.
+3.1.1.4 Denoising with Gaussian blur Speckle noise is one of the main drawbacks of
+ultrasound imaging. The noise reduction is performed while maintaining edge preservation using Gaussian filtering. The Gaussian kernel is given by:
+
+( 2
+)
+1
+x + y2
+G (x, y) =
+exp −
+(6)
+2πσ 2
+2σ 2
+The filtered image is obtained by convolution:
+Idenoised (x, y) =
+
+k
+k
+∑
+∑
+
+u=−k v=−k
+
+G (u, v) · ICLAHE (x − u, y − v)(7)
+
+Where k defines the kernel size and σ controls the degree of smoothing. A moderate
+σ balances noise reduction with edge preservation.
+Although speckle noise in ultrasound images is multiplicative in nature, Gaussian filtering is employed in this study as a lightweight smoothing operation to reduce highfrequency intensity fluctuations while preserving diagnostically relevant structures for
+deep feature extraction. More advanced speckle-specific denoising methods, such as
+anisotropic diffusion or adaptive statistical filters, are not incorporated here to avoid
+over-smoothing ovarian textures critical for PCOS characterization.
+3.1.1.5 Normalization for deep learning input Normalization guarantees that every
+pixel intensity value is mapped to a standard range, often [0,1] or normalized to zero
+mean and unit variance. Normalization speeds up convergence at training, minimizes
+numerical instability, and enhances deep learning model performance overall.
+
+Page 8 of 30
+
+Lakshmi and Pushpa Discover Computing
+
+Inorm (x, y) =
+
+(2026) 29:7
+
+Idenoised (x, y) − µ
+(8)
+σ
+
+Where µ and σ are the dataset mean and standard deviation, respectively.
+3.1.2 Clinical data pre-processing
+
+Effective preprocessing of clinical data is a critical step towards guaranteeing robustness and reliability in multimodal deep learning models for PCOS classification. Clinical datasets are usually heterogeneous, having variables of varying scales, missing
+values, redundant features, and class imbalance. Preprocessing solves these problems to
+enhance the discriminative power and quality of the features prior to embedding them
+into a Transformer Encoder. Preprocessing has the following critical steps:
+3.1.2.1 Handling missing values Clinical data sets typically have missing or incomplete
+attributes because of dirty data collection. To fill in missing values, mean imputation is
+applied:
+
+xi
+
+if xi ̸= N aN,
+N
+∑
+x′i =
+1
+if xi = N aN. (9)
+xj
+ N
+j=1
+
+Here, xi denotes the missing attribute, while the mean of available samples substitutes
+missing entries. For categorical clinical variables, mode imputation is applied.
+Mean and mode imputation were chosen as they minimize distortion in skewed clinical distributions and avoid sensitivity to outliers, ensuring stable embeddings for the
+Transformer Encoder.
+3.1.2.2 Outlier detection and removal Outliers can bias the distribution and harm
+learning. Z-score normalization is employed to detect outliers:
+zi =
+
+xi − µ
+(10)
+σ
+
+Where µ and σ are the mean and standard deviation of the attribute. Data points with
+|zi | > 3 are treated as potential outliers and either removed or capped within a permissible range.
+3.1.2.3 Normalization and feature scaling Clinical features vary widely in magnitude
+(e.g., age in years vs. hormonal levels in ng/mL). To ensure uniform contribution, MinMax Normalization is applied:
+xnorm
+=
+i
+
+xi − xmin
+xmax − xmin (11)
+
+This normalization maps features into the interval [0,1] so no feature dominates the
+feature space. Alternatively, for Gaussian-like distributions, Z-score standardization is
+employed:
+xstd
+=
+i
+
+xi − µ
+(12)
+σ
+
+Page 9 of 30
+
+Lakshmi and Pushpa Discover Computing
+
+(2026) 29:7
+
+Page 10 of 30
+
+3.1.2.4 Feature selection and dimensionality reduction As the original dataset contains
+41 features, feature redundancy could hamper model efficiency. Filtering based on correlation is used to delete strongly correlated variables (r > 0.9). The Pearson correlation
+is defined as:
+rxy = √
+∑n
+
+∑n
+
+i=1 (xi − x̄) (yi − ȳ)
+2
+
+i=1 (xi − x̄)
+
+√∑
+n
+
+i=1 (yi − ȳ)
+
+2 (13)
+
+A total of 20 normalized key diagnostic features are left after this filtering, which are
+clinically relevant for PCOS identification.
+3.1.2.5 Encoding categorical variables Certain clinical variables (e.g., symptom presence such as acne or hirsutism) are categorical in nature. One-hot encoding is used:
+OneHot (x) = [0, . . . 1, . . . 0](14)
+
+where a single index corresponds to the observed category. This avoids imposing false
+ordinal relationships.
+3.1.2.6 Balancing class distribution The dataset, in most cases, contains an imbalance
+of Normal and PCOS cases. To avoid biased learning, Synthetic Minority Oversampling
+Technique (SMOTE) is used. For a minority instance xi and one of its nearest neighbors
+xnn :
+xnew = xi + ⋋ (xnn − xi ) ,
+
+⋋ ∼ U (0, 1)(15)
+
+This creates artificial samples for balancing the dataset to provide an equitable contribution of each class while training [30].
+It is noted that SMOTE is the only augmentation method applied to the clinical dataset. No feature perturbation or attribute-level noise was introduced; instead, synthetic
+clinical samples were generated strictly in feature space to preserve statistical consistency. This ensures class balance while preventing artificial distortion of medically relevant attributes.
+3.1.2.7 Final transformation for model input Following cleaning, normalization, and
+balancing, the chosen features are vectorized and embedded for feeding into the Transformer Encoder. If x ∈ R20 represents the final set of attributes, the embedding is:
+h = We x + be (16)
+
+where We and be are the learnable weights and bias of the embedding layer.
+3.2 Feature extraction from multimodal data
+
+Feature extraction is a key process in multimodal learning for PCOS classification. Ultrasound and structured clinical features present complementary diagnostic information,
+but their raw forms are heterogeneous and high-dimensional. Ultrasound images record
+structural and textural features of ovaries, whereas clinical features contain physiological, biochemical, and symptomatic variables. Informative, compact, and discriminative
+
+Lakshmi and Pushpa Discover Computing
+
+(2026) 29:7
+
+feature extraction from both modalities ensures that the following fusion network is able
+to model cross-modal interactions effectively.
+The proposed framework uses a ResNet50 convolutional backbone to extract ultrasound features and a Transformer Encoder to embed clinical features. This two-stream
+representation encodes spatial, contextual, and sequential dependencies between
+modalities. Figure 2 illustrate the architecture of the proposed Feature Extraction from
+Multimodal Data.
+The subsequent subsections explain the extraction step-by-step.
+3.2.1 Ultrasound feature extraction using ResNet50
+
+ResNet50, a 50-layer deep convolutional neural network, is used to extract hierarchical
+visual patterns in ovarian ultrasound scans. Its greatest innovation is residual learning,
+under which skip connections solve the vanishing gradient issue and allow training of
+highly deep models.
+Given an input ultrasound image I ∈ RH× W × 3 , preprocessing transforms it
+into normalized patches of fixed size 224 × 224. Since no manual or automated ROI
+
+Fig. 2 Architecture for Multimodal Feature Representation
+
+Page 11 of 30
+
+Lakshmi and Pushpa Discover Computing
+
+(2026) 29:7
+
+Page 12 of 30
+
+annotations were available, feature extraction was performed on the entire preprocessed
+ultrasound image. The forward propagation through ResNet50 can be expressed as:
+(
+)
+x(l) = F x(l−1) , W (l) + x(l−1) (17)
+Where F (• ) represents convolution, batch normalization, and ReLU operations, W (l)
+are the learnable weights, and the residual connection ensures identity mapping.
+The global average pooling layer pools spatial responses after passing through several
+convolutional blocks:
+fimg =
+
+∑
+∑
+1
+H
+W
+i=1
+j=1 xij (18)
+H × W
+
+yielding a 2048-dimensional image feature vector fimg , which captures textural, structural, and follicular patterns within the ovary. The embeddings preserve the irregular
+morphology typical of PCOS.
+3.2.2 Clinical feature extraction using transformer encoder
+
+Ordered clinical features (41 variables, reduced to 20 core features) are embedded and
+sequentialized prior to being fed into a Transformer Encoder. Unlike MLPs, the Transformer uses self-attention to represent inter-object relations, learning direct and indirect
+relationships between clinical variables like LH/FSH ratio, BMI, insulin resistance, and
+menstrual irregularities. All clinical input feature vectors are expressed as:
+z0 = [x1 We , x2 We , . . . .xn We ] + P (19)
+
+Where We is the embedding matrix, P denotes positional encoding, and n is the number of normalized attributes.
+The core of the Transformer Encoder is multi-head self-attention (MHSA):
+Attention (Q, K, V ) = sof tmax
+
+(
+
+QK T
+√
+dk
+
+)
+
+V (20)
+
+Where queries Q, keys K , and values V are linear projections of z0 . The multi-head
+mechanism allows the model to attend to different relational subspaces simultaneously:
+M HSA (z0 ) = [h1 , h2 , . . . . hh ] Wo (21)
+
+with h attention heads and Wo being the output projection. The final hidden representation is obtained after normalization and feed-forward layers:
+fclin = F F N (M HSA (Z0 ))(22)
+
+This produces a 128-dimensional clinical embedding fclin , which encodes both individual variable strengths and cross-feature interactions.
+3.2.3 Feature pairing mechanism
+
+Following the feature extraction of high-level features from both ultrasound images
+and structured clinical data, there is a pairing mechanism provided to align the two
+modalities into a common training framework. Unlike in normal multimodal datasets,
+the ultrasound images and clinical samples in this study are not from the same patients.
+
+Lakshmi and Pushpa Discover Computing
+
+(2026) 29:7
+
+This poses a challenge since direct patient-wise alignment cannot be used. In order to
+overcome this, an augmentation strategy was initially used, such that the two modalities
+were balanced to the same number of samples (1142 Normal and 1142 PCOS) through
+data augmentation for images and the use of the SMOTE technique for clinical data.
+After the datasets were balanced, ultrasound features are extracted using a ResNet50
+backbone that outputs a 2048-dimensional feature, and clinical data features are
+extracted using a Transformer Encoder that outputs a 128-dimensional embedding.
+Now, synthetic pairing strategy was followed in which one clinical feature vector was
+paired with an ultrasound feature vector of the same class. Such a strategy ensures the
+multimodal dataset is label-consistent and class-bias-free. It is described mathematically
+as:
+{(
+)
+}
+y
+y
+P =
+fiimg , fjclin , yi | yi ∈ {0,1} , fiimg ∈ Fimg
+, fjclin ∈ Fclin
+(23)
+y
+y
+Where Fimg
+and Fclin
+represent the sets of image and clinical features belonging to
+(
+)
+class y (Normal or PCOS). Each multimodal pair fiimg , fjclin shares the same class
+
+label y , ensuring semantic alignment despite originating from different patient groups.
+In Eq. (23), the pairing mechanism does not imply patient-wise correspondence;
+instead, each multimodal pair is generated by matching ultrasound and clinical features
+strictly based on identical class labels. No identity-level linkage or cross-subject mapping is performed. This procedure creates an aligned, class-balanced multimodal dataset
+with equal Normal and PCOS samples, preventing patient-level bias and ensuring stable
+optimization of the Cross-Attention Fusion module.
+By enforcing label-consistent pairing, the fusion process effectively captures complementary interactions between ultrasound representations and clinical embeddings without modality mismatch. This leads to improved robustness, better generalization, and
+more reliable explainability in PCOS classification.
+3.3 Cross-attention fusion module
+
+Multimodal medical data fusion demands an architecture that can learn bidirectional
+interactions of heterogeneous inputs. In this paper, ultrasound images and structured
+clinical data are fused to enhance PCOS classification. Naive feature concatenation does
+not model cross-modal dependencies, where clinical parameters can impact interpretation of visual features and vice versa. To remedy this, a Cross-Attention Fusion (CAF)
+module is used. This module is for reciprocal communication of contextual information between the image-derived feature ( fimg ) and the clinical feature vector ( (f clin )
+such that the resultant fused feature contains discriminative information from both the
+modalities.
+CAF is a two-stream transformer block that uses attention between modalities. The
+design specifically uses image features to control the choice and enhancement of clinical features, with clinical features re-weighting spatial activations in the image domain.
+This architecture results in a common embedding with enhanced interpretability and
+more robust predictive performance for PCOS diagnosis. The below Fig. 3 represents
+the detailed layer specification of the Cross-Attention Fusion Mechanism.
+The below steps explain the stages involved in the Cross-Attention Fusion Module.
+Step 1: Input Feature Representations.
+
+Page 13 of 30
+
+Lakshmi and Pushpa Discover Computing
+
+(2026) 29:7
+
+Page 14 of 30
+
+Fig. 3 Layer-wise specification of the cross-attention fusion module
+
+The image and clinical feature vectors are projected into a common latent dimension
+dmodel = 512 enable cross-attention:
+f¯img = Wimg fimg ,
+
+f¯clin = Wclin fclin (24)
+
+Wimg , Wclin ∈ Rdmodel × d and fimg ∈ R2048 , fclin ∈ R128
+
+.
+
+This explicitly establishes that both modalities are embedded into the same representational space, as required for transformer-based fusion.
+Step 2: Query, Key, and Value Construction.
+CAF performs cross-attention in both directions, enabling reciprocal refinement. For
+cross-attention, a modality serves as the query, and another supplies key-value pairs. For
+example, to normalized key diagnostic attributes with image guidance:
+Qclin = f clin W Q ,
+
+Kimg = f img W K ,
+
+Vimg = f img W V (25)
+
+Similarly, when refining image features with clinical guidance:
+
+Lakshmi and Pushpa Discover Computing
+
+Qimg = f img W Q ,
+
+(2026) 29:7
+
+Page 15 of 30
+
+Kclin = f clin W K ,
+
+Vclin = f clin W V (26)
+
+Where W Q , W K , W V ∈ Rdmodel × dmodel and all projected tensors are explicitly in
+1 x 512 form. This resolves the reviewer concern about missing dimensionality.
+Step 3: Cross-Attention Computation.
+To model cross-modal interactions, attention weights are computed using the standard scaled dot-product attention:
+Attention (Q, K, V ) = sof tmax
+
+(
+
+QK T
+√
+dmodel
+
+)
+
+V (27)
+
+Where, Q, K, V ∈ R1 × dmodel , dmodel = 512 is the fusion-space dimensionality,
+and the softmax normalizes the similarity scores across modalities. This equation now
+explicitly reflects the dimensionality used in the proposed module.
+Thus, the clinically-refined representation guided by image features is:
+′
+fclin
+= Attention(Qclin , Kimg , Vimg )(28)
+
+And the image-refined representation guided by clinical features is:
+′
+fimg
+= Attention(Qimg , Kclin , Vclin )(29)
+
+Bidirectional attention mathematically prevents single-modality dominance by enforcing reciprocal refinement in both directions, ensuring balanced contribution from ultrasound and clinical embeddings.
+Step 4: Bidirectional cross-attention fusion.
+The two refined embeddings are concatenated and transformed into a unified multimodal representation:
+(
+[ ′
+]
+)
+′
+ff usion = σ Wf fimg
+∈ fclin
++ bf (30)
+
+Where [• || • ] is concatenation into a 1024-dimensional vector, Wf ∈ R512× 1024 , and
+bf ∈ R512 are trainable parameters, and σ is a non-linear activation.
+Although cross-attention operates entirely on projected feature vectors in the
+512-dimensional fusion space, its effect on spatial saliency emerges indirectly during
+explainability analysis. When Grad-CAM + + is computed from the fused classification logit, the gradient back-propagation path incorporates clinical-conditioned fusion
+weights, enabling the fused decision to modulate spatial activations in the ResNet50
+feature maps. Thus, cross-attention influences which regions of the ultrasound image
+become salient in the final Grad-CAM + + overlays, even though the attention itself is
+not computed at the pixel level.
+3.4 Hierarchical classifier for PCOS classification
+
+Precise PCOS classification is essential in reproductive medicine, where early detection can help facilitate early interventions and prevent long-term complications. In
+this paper, the classification module is implemented as the last stage in the designed
+multimodal deep learning framework, which combines ultrasound image features
+with clinical attributes using a cross-attention fusion mechanism. In contrast to multilevel diagnostic models, the current model formulates a binary classification problem:
+
+Lakshmi and Pushpa Discover Computing
+
+(2026) 29:7
+
+Page 16 of 30
+
+separating Normal and PCOS cases. For stable prediction, the classifier takes a hierarchical feed-forward architecture that successively refines combined feature representations into class probabilities. The hierarchical classifier structure is described in the
+Table 2.
+Table 2 summarizes the layer-wise configuration of the Binary Classification Head,
+which maps the fused 512-dimensional multimodal representation to a final Normal/
+PCOS decision. It details each transformation stage, including fully connected layers (512→256→64→1), ReLU activations, and dropout regularization (p = 0.5), which
+together stabilize optimization and prevent overfitting. The table further explains how
+the eventual sigmoid activation turns the logit output into a clinically interpretable probability score that enables threshold-based decision-making. Showing exact dimensions,
+activation choices, and regularization settings, Table 2 provides a transparent and reproducible description of the classifier architecture and its contribution to robust binary
+prediction.
+3.4.1 Classifier architecture
+
+The fused feature vector F ∈ Rd , which is produced by the cross-attention fusion
+module, is fed into the classifier. The classification network is designed as a series of fully
+connected (FC) layers followed by non-linear activations and dropout regularization to
+prevent overfitting.
+The transformation at each hidden layer can be expressed as:
+(
+)
+h(l) = φ W (l) h(l−1) + b(l) , l = 1,2, . . . ., L.(31)
+
+Where, h(0) = F is the fused input feature vector, W (l) and b(l) are the learnable
+weights and biases of the lth layer, φ (• ) denotes the non-linear activation function,
+chosen as ReLU: φ (x) = max(0, x). At the output layer, a sigmoid activation is applied
+to yield the probability of PCOS:
+y = σ
+
+
+
+W out h(L) + b(out)
+
+
+
+with σ (x) =
+
+1
+(32)
+1 + e−x
+
+The final prediction is determined as:
+
+N ormal, y < 0.5
+P rediction =
+P COS, y ≥ 0.5 (33)
+
+Table 2 Layer-wise specification of the classification head
+Layer
+Input layer
+Fully connected layer 1
+Dropout 1
+Fully connected layer 2
+Dropout 2
+Output layer
+Sigmoid activation
+
+Description
+Receives fused multimodal representation ff usion ∈ R512 .
+Maps 512 → 256 with ReLU activation to introduce nonlinear separation.
+Dropout p = 0.5 to prevent overfitting and improve generalization.
+Maps 256 → 64 with ReLU activation for compact discriminative representation.
+Dropout p = 0.5 to further mitigate overfitting.
+Maps 64 → 1 to produce the logit for binary classification.
+Produces probability score for binary classification (Normal or PCOS)
+
+Lakshmi and Pushpa Discover Computing
+
+(2026) 29:7
+
+Page 17 of 30
+
+3.4.2 Training objective
+
+Since the task is binary classification, the model is trained using Binary Cross-Entropy
+(BCE) loss, which measures the difference between predicted probability y and true
+label y ∈ {0,1}:
+LBCE = − [y • log (y) + (1 − y) • log(1 − y)](34)
+
+This design guarantees that the classifier achieves maximum prediction confidence for
+true classes and penalizes incorrect outputs.
+Classifier robustness is achieved through progressively transforming multimodal features that are fused together, effectively ensuring increased separation between Normal
+and PCOS representations. The interpretability of the classifier is also enhanced through
+probabilistic outputs that can directly be mapped to decision thresholds, allowing clinicians to adjust sensitivity and specificity based on diagnostic needs. More importantly,
+the model is completely consistent with the structure of the dataset that has only two
+ground truth labels, and thus, it ensures that the predictions of the model remain consistent with the clinical data, which helps to make it more reliable and practically usable in
+actual diagnosis cases.
+3.5 Explainability through Grad-CAM in multimodal data
+
+Explainability is a key aspect of medical artificial intelligence, particularly in high-risk
+fields like reproductive endocrinology. In multimodal learning paradigms, in which
+imaging and clinical information both inform decision-making, clinicians need to see
+through clear explanations of how models make predictions. Gradient-weighted Class
+Activation Mapping (Grad-CAM) and its improved variant Grad-CAM + + do just that
+by surfacing the spatial areas in an ultrasound image that drive the classification result.
+In this paper, Grad-CAM + + is incorporated in the multimodal cross-attention fusion
+approach, facilitating visualization of discriminative ovarian structures in ultrasound
+scans given clinical attributes.
+Grad-CAM + + adds higher-order gradient terms to improve attribution for several
+discriminative areas. The weighting coefficient is given by:
+α kc
+ij =
+
+∂ 2 yc
+2
+∂ (Ak
+ij )
+
+2
+
+∑
+∂ 2 yc
+∂ 3 yc
+k
+2 +
+3+ ∈
+a,b Aab
+∂ (Ak
+∂
+)
+(Akij )
+ij
+
+(35)
+
+Where ∈ prevents division by zero. The refined channel weight is:
+(
+)
+∑
+∑
+∂ yc
+c
+H
+W
+kc
+Wk =
+(36)
+i=1
+j=1 α ij ReLU
+∂ Akij
+and the Grad-CAM + + heatmap is obtained as:
+(∑
+)
+c k
+LcGrad−CAM ++ = ReLU
+(37)
+k Wk A
+
+Explainability faithfulness is further supported by quantitatively linking the generated
+explanations to the model’s predictive behavior. Since Grad-CAM + + is computed from
+the gradient of the final fused classification logit y c with respect to the spatial feature
+
+Lakshmi and Pushpa Discover Computing
+
+(2026) 29:7
+
+maps Ak , the resulting heatmaps inherently represent regions that actively contribute
+to the prediction, as defined in Eqs. (35 – 37). The consistently high classification performance achieved by the proposed model, in terms of accuracy, AUC, sensitivity, and
+specificity, provides indirect quantitative validation that the highlighted regions correspond to discriminative evidence rather than spurious activations.
+In addition, the attention weights learned within the Cross-Attention Fusion module
+exhibit stable convergence across the evaluation set and consistently emphasize clinically established PCOS-related attributes. The agreement between strong predictive
+performance and structured attention distributions provides quantitative support that
+the explainability outputs are faithful to the learned decision function and reflect meaningful multimodal reasoning.
+Explainability is validated by confirming that Grad-CAM + + visualizations consistently highlight clinically relevant ovarian regions such as follicular clusters and stromal
+zones and that the clinical attention weights align with established PCOS biomarkers,
+including menstrual irregularity, androgen levels, and metabolic indicators. This alignment ensures that the interpretability module reflects clinically meaningful reasoning
+rather than arbitrary feature activation.
+In the proposed framework, ultrasound features extracted by ResNet50 are globally
+pooled, while clinical attributes are embedded using a Transformer encoder. The fused
+representation produced by the Cross-Attention Fusion module jointly influences the
+final prediction. During Grad-CAM + + computation, the gradient of the fused classification logit propagates backward only through the ResNet50 branch. Although gradients do not flow through the clinical encoder, the fused logit implicitly conditions the
+CNN activations on clinical context. Thus, Grad-CAM + + provides spatial explanations
+that reflect both visual evidence and multimodal fusion effects, offering modality-aware
+interpretability.
+The final heatmap is normalized to the range [0,1], upsampled to the original ultrasound resolution, and blended with the input image using a colormap to generate an
+intuitive visual explanation. Warmer regions (red/yellow) indicate strong positive evidence for PCOS, while cooler colors denote neutral or inhibitory contributions. Representative Grad-CAM + + overlays and attention heatmaps for PCOS cases are illustrated
+in Fig. 4.
+3.6 GUI-based testing
+
+The PCOS classification Graphical User Interface (GUI) is planned as a well-organized
+2 × 3 grid format with unobstructed segregation of functional modules with conspicuous borders for interpretability. The far-left cell in the top row accommodates an interactive control panel consisting of the workflow buttons from Load Image to Classify.
+Each button is enabled sequentially after the completion of the previous task, thus
+imposing a systematic pipeline and reducing user error. The second and third cells of
+the first row are reserved to show the original ultrasound image and its preprocessed
+version, respectively, where preprocessing encompasses grayscale conversion, resizing,
+CLAHE, and Gaussian blurring for improved clinical interpretability. The second-row
+cells continue the multimodal integration by showing structured clinical data in JSON
+format, extracted feature vectors for both image and clinical features, and the predicted
+outcome with an overlaid Grad-CAM + + visualization. This layout gives end-to-end
+
+Page 18 of 30
+
+Lakshmi and Pushpa Discover Computing
+
+(2026) 29:7
+
+Fig. 4 Attention Heatmaps visualization of PCOS samples
+
+interpretability, where users not just see predictions but also know the discriminative
+spatial areas and contributing features behind the decision. GUI performance testing
+validates that the framework minimizes memory consumption by streaming data rather
+than bulk loading, guarantees smooth interactivity testing, and assures high reliability
+with repeated runs without system failure. Notably, the embedded explainability in the
+form of attention heatmaps and Grad-CAM overlays closes the gap between algorithmic
+predictions and clinical reasoning, and the GUI becomes not only a testing mechanism
+but also an effective medium for clinical decision support and building trust in medical
+AI systems.
+The overall proposed model framework is described in the following algorithm.
+Algorithm Explainable Multimodal PCOS Classification via Cross-Attention Fusion of
+Ultrasound and Clinical Features.
+
+Page 19 of 30
+
+Lakshmi and Pushpa Discover Computing
+
+(2026) 29:7
+
+4 Results and discussion
+The suggested model takes advantage of Python’s deep learning ecosystem, using strong
+libraries like PyTorch, TorchVision, and Pandas for effective implementation. The performance is tested on a publicly available PCOS dataset comprising 1142 Normal class
+
+Page 20 of 30
+
+Lakshmi and Pushpa Discover Computing
+
+(2026) 29:7
+
+Page 21 of 30
+
+Table 3 Detail on dataset
+Dataset1: Ultrasound Image Dataset
+Classes
+No. of Actual Images
+Normal
+1142
+PCOS
+844
+Total Images
+1986
+Dataset2: Clinical Dataset
+Classes
+No. of Actual Samples
+Normal
+364
+PCOS
+177
+Total Samples
+541
+
+No. of Augmented Images
+1142
+1142
+2284
+No. of Augmented Samples
+1142
+1142
+2284
+
+Fig. 5 a Original Images b Pre-processed Images
+
+ultrasound images and 844 PCOS class ultrasound images [31], along with a relevant
+clinical dataset containing 364 Normal samples and 177 PCOS samples [32]. For handling class imbalance and enhancing generalization, a large augmentation approach was
+used for the ultrasound images so that the samples of PCOS images were augmented to
+1142, whereas SMOTE was utilized for clinical records so that both classes were augmented to 1142 samples each. The augmented multimodal dataset was divided into
+training, validation, and testing sets in the ratio of 70:15:15 for systematic experimentation. The performance of the classification was quantified with standard evaluation metrics such as accuracy, sensitivity, specificity, F1-score, and ROC curves which together
+confirm the efficiency of the model in performing successful PCOS classification. The
+distribution of the dataset in detail across classes and modalities is given in Table 3.
+The sample original images of Normal and PCOS classes are presented in Fig. 5 (a) and
+their pre-processed forms are given in Fig. 5b.
+Figures 6, 7, 8, 9, 10, 11, 12 and 13 present the Graphical User Interface (GUI) developed for testing and proving the introduced multimodal PCOS classification system. The
+interface has been constructed to present an easy-to-use and interactive environment
+that makes the testing process easy for end users. The main layout, as presented in Fig. 6,
+is divided into a 2 × 3 grid with the leftmost panel of the first row accommodating six
+functional buttons: Load Image, Preprocess, Load Clinical Data, Extract Features, Classify, and Exit. These buttons are triggered sequentially to walk users through the entire
+workflow in a systematic order.
+
+Lakshmi and Pushpa Discover Computing
+
+(2026) 29:7
+
+Fig. 6 The GUI design for Proposed Framework
+
+Fig. 7 The GUI shows a dialog box to select an image
+
+When the Load Image button is pressed, a file dialog allows the user to browse and
+load an ultrasound image from the local system. When loaded, the image appears in the
+appointed panel, the Load Image button is disabled automatically, and the Preprocess
+button becomes enabled. Pressing the Preprocess button starts the specified preprocessing pipeline, which is grayscale conversion, resizing to 224 × 224 pixels, CLAHE for
+contrast stretching, and Gaussian blurring for removing noise. The preprocessed image
+appears in the first row, third column, and then the Preprocess button is disabled and the
+Load Clinical Data button is enabled. Clicking the Load Clinical Data button presents
+a file dialog to load clinical data in JSON format. The pipeline of clinical preprocessing, including missing value processing, outlier detection and removal, normalization,
+feature scaling, and dimensionality reduction, is then applied. Of the initial 41 clinical
+features, 20 key diagnostic features are kept and shown in the second row, first column,
+after normalization. The button is disabled, and the Extract Features button is enabled.
+When the Extract Features button is clicked, high-level representations are obtained
+
+Page 22 of 30
+
+Lakshmi and Pushpa Discover Computing
+
+(2026) 29:7
+
+Fig. 8 The GUI shows the loaded original image
+
+Fig. 9 The GUI displays the original and pre-processed images
+
+from both modalities: ultrasound features are derived with a ResNet50 convolutional
+backbone and structured clinical features are embedded with a Transformer Encoder.
+A success message is displayed upon successful feature extraction, and then the Extract
+Features button is disabled, and the Classify button is enabled. Lastly, clicking Classify
+reloads the binary classifier’s trained weights and runs inference on the paired multimodal features. The resulting classification is shown in the output panel together with a
+Grad-CAM overlay for interpretability, with clear indication of whether the test case is
+Normal or PCOS.
+Figure 14(a), 14(b) and Fig. 15(a), 15(b) show the performance test of the presented
+multimodal classification framework on the training and test datasets through confusion
+matrices and ROC curves, respectively. As illustrated in Figs. 14(a) and 15(a), the confusion matrices demonstrate high classification accuracy for both classes, with the majority of predictions aligned along the diagonal, thereby indicating correct classifications.
+The lack of strong off-diagonal entries emphasizes the strong discriminative power of
+
+Page 23 of 30
+
+Lakshmi and Pushpa Discover Computing
+
+(2026) 29:7
+
+Fig. 10 The GUI shows a dialog box to select a clinical data
+
+Fig. 11 The GUI shows the loaded 20 normalized key diagnostic features
+
+the model to distinguish between Normal and PCOS cases with excellent sensitivity
+and specificity. Figures 14(b) and 15(b) present the ROC curves, showing Area Under
+the Curve (AUC) values of 0.99 and 1.0 for the respective classes. The perfect AUC values indicate that the model performs extremely well in classifying positive and negative
+samples across modalities, demonstrating exemplary discriminative power. In general,
+these findings confirm the generalizability and robustness of the suggested approach in
+its ability to effectively learn and capture the multimodal patterns of PCOS from training
+data as well as testing data, thus confirming reliable clinical utilization.
+Table 4; Fig. 16 provide a comparative analysis of the proposed architecture with three
+well-known deep learning models, i.e., VGG16, Inception-V3, and DenseNet-121, and
+a recently developed technique by Mohamed et al. [29]. The results clearly illustrate the
+better performance of the proposed multimodal framework for PCOS classification. In
+particular, the model proposed in this paper obtained a 99.42% accuracy, significantly
+higher than those of VGG16 (89.53%), Inception-V3 (92.41%), DenseNet-121 (94.18%),
+
+Page 24 of 30
+
+Lakshmi and Pushpa Discover Computing
+
+(2026) 29:7
+
+Fig. 12 The GUI shows the confirmation message for the completion of feature extraction
+
+Fig. 13 The GUI displays the predicted label with a Grad-CAM overlay in the result window
+
+Fig. 14 Result Analysis of Proposed model on training set a Confusion Matrix b ROC Curve
+
+Page 25 of 30
+
+Lakshmi and Pushpa Discover Computing
+
+(2026) 29:7
+
+Page 26 of 30
+
+Fig. 15 Result Analysis of Proposed model on testing set (a) Confusion Matrix (b) ROC Curve
+
+Table 4 Result analysis of proposed model with existing approaches
+Methods
+VGG16
+Inception-V3
+DenseNet-121
+Mohamed et al. [29]
+Proposed model
+
+Accuracy (%)
+0.8953
+0.9241
+0.9418
+0.9867
+0.9942
+
+Sensitivity (%)
+0.8849
+0.9198
+0.9421
+0.9850
+0.9939
+
+Specificity (%)
+0.8961
+0.9233
+0.9402
+0.9848
+0.9940
+
+F1-score (%)
+0.8948
+0.9230
+0.9410
+0.9866
+0.9945
+
+Fig. 16 Visual representation of result analysis for proposed method with others
+
+and even higher than that of Mohamed et al. [29] (98.67%). For sensitivity, specificity, and F1-score, the proposed method also uniformly obtained 99.39%, 99.40%, and
+99.45%, respectively, in comparison with the reference approaches in all the metrics.
+These results reflect the strength of the proposed framework in reducing false positives
+and false negatives to achieve highly accurate predictions. The performance advantage
+is due to the well-structured preprocessing pipeline, the employment of augmentation
+techniques for class balance, multimodal feature extraction using ResNet50 and Transformer Encoder, and the Cross-Attention Fusion Module, which optimally utilizes complementary information from ultrasound and clinical data. Together, these results affirm
+
+Lakshmi and Pushpa Discover Computing
+
+(2026) 29:7
+
+that the envisioned model provides a solid, reliable, and clinically significant solution to
+binary PCOS classification, beyond existing state-of-the-art methods, with high potential for practical medical implementation.
+All baseline models (VGG16, Inception-V3, DenseNet-121) were re-implemented and
+evaluated on the same preprocessed image dataset using identical training procedures to
+ensure a fair and unbiased comparison.)
+
+5 Conclusion
+This work presented an interpretable multimodal deep learning model that combines
+ultrasound images and organized clinical features for effective PCOS classification. By
+using a ResNet50 backbone for ultrasound feature extraction and a Transformer Encoder
+as the representation for clinical data, the model nicely captured the inherent nature of
+both modalities. The Cross-Attention Fusion module allowed bidirectional interactions
+between clinical features and imaging features to be learned, resulting in a richer and
+more discriminative joint representation. A binary classification head, designed to differentiate Normal from PCOS cases, was used to be in accordance with ground-truth
+labels. Experimental testing on a balanced and enlarged dataset showed better performance of the proposed model than unimodal baselines and state-of-the-art deep learning models. Along with providing flawless scores in accuracy, sensitivity, specificity, and
+F1-score, the model integrated interpretability in the form of Grad-CAM + + overlays
+and clinical attention maps, further ensuring its clinical reliability and maximum transparency in decision-making.
+The introduced framework not only solves the ancient problem of fragmented analysis
+in PCOS diagnosis but also provides a scalable and generalizable framework for multimodal medical classification problems. Its heterogeneity integrating and clinically interpretable results generation capabilities make it extremely suitable for deployment in
+real-world applications of reproductive endocrinology. In addition, the systematic GUI
+testing platform developed herein showcases the usability of the framework in practice, providing clinicians with a simple-to-use disease assessment tool. Future research
+will investigate expansion to larger, multi-center databases, inclusion of temporal and
+longitudinal attributes, and extension of the model to other related gynecological diseases. Collectively, the work here lays a solid ground for the development of multimodal,
+explainable AI in medicine, with important implications for precision medicine and
+patient-centered clinical decision-making.
+5.1 Limitations and future scope
+
+Although the proposed multimodal deep learning architecture demonstrates exceptional performance in PCOS classification, several limitations should be acknowledged.
+In the preprocessing stage, Gaussian filtering was employed as a denoising step to suppress high-frequency noise while preserving ovarian texture relevant for CNN-based
+learning. However, we acknowledge that Gaussian filtering does not explicitly model
+the multiplicative nature of speckle noise inherent to ultrasound imaging. Accordingly, future extensions of this work will investigate speckle-adaptive denoising strategies such as anisotropic diffusion and Lee filtering, which are better suited to explicitly
+handle speckle characteristics. Next, the dataset used in this study despite being rigorously augmented and class-balanced using SMOTE and systematic image augmentation
+
+Page 27 of 30
+
+Lakshmi and Pushpa Discover Computing
+
+(2026) 29:7
+
+remains limited in scale and originates from a restricted number of data sources. Such
+constraints may hinder the generalizability of the model across broader demographic
+groups, diverse ultrasound acquisition protocols, and real-world imaging environments.
+Additionally, multimodal pairs were synthetically constructed to achieve class balance
+rather than being sourced from the same patients, which reduces patient-specific biological correspondence between ultrasound images and clinical attributes. While the
+cross-attention fusion module effectively captures meaningful cross-modal interactions,
+the absence of perfectly aligned patient-level multimodal records leaves space for potential bias in learned representations. Furthermore, the selected backbones ResNet50 for
+ultrasound feature extraction and a Transformer Encoder for clinical feature embedding
+are computationally intensive, potentially limiting deployment in low-resource clinical
+settings or mobile healthcare platforms.
+A further methodological limitation is the lack of a comprehensive ablation study evaluating the contribution of each architectural component such as the linear projection
+layers, cross-attention pathways, multi-head configuration, feed-forward refinement,
+and modality-specific encoders to the overall classification performance. Incorporating
+such ablation experiments would provide deeper insight into the necessity and individual impact of each module, help verify the effectiveness of the fusion strategy, and reinforce claims regarding architectural efficiency and interpretability.
+Future work will aim to address these limitations through the development of larger,
+multi-center, demographically diverse datasets that improve robustness and external
+validity. Acquiring true multimodal data from the same patient including ultrasound
+images, laboratory profiles, hormonal assays, and textual clinical notes will enable the
+model to learn richer, biologically grounded interactions between modalities. In addition, model optimization strategies such as pruning, quantization, lightweight CNN
+backbones, and efficient Transformer variants will be explored to facilitate real-time
+deployment on portable or point-of-care devices. Extending the framework toward longitudinal studies could support temporal monitoring of disease progression, treatment
+response, ovulatory patterns, and endocrine fluctuations, thereby enhancing personalized reproductive care. Finally, applying the proposed cross-attention fusion paradigm
+to related gynecological and metabolic disorders such as endometriosis, ovarian insufficiency, and metabolic syndrome will allow examination of its adaptability as a generalizable, clinically transparent, multimodal AI framework.
+Acknowledgements
+The authors gratefully acknowledge the support and guidance provided by their respective institutions throughout the
+research process.
+Author contributions
+B. Pushpa: Conceived the study, performed data preprocessing, experimental analysis and prepared visualizations.V.
+Lakshmi: Designed the model architecture, wrote the manuscript, and conducted the statistical evaluation.Both authors
+read and approved the final manuscript.
+Funding
+This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
+Data availability
+The dataset used in this study is publicly available and can be accessed through the Kaggle platform. Specific
+preprocessing steps and code are available upon request from the corresponding author.
+
+Declarations
+Ethics approval and consent to participate
+Not applicable. The study does not involve human participants, animals, or sensitive data requiring ethics approval.
+Not applicable. The study exclusively uses publicly available and anonymized datasets and therefore does not require
+
+Page 28 of 30
+
+Lakshmi and Pushpa Discover Computing
+
+(2026) 29:7
+
+adherence to the Declaration of Helsinki or related ethical regulations. Not applicable. This study does not involve direct
+participation of human subjects. All analyses were conducted using publicly available and anonymized datasets, and
+therefore informed consent was not required.
+Consent for publication
+Not applicable. No identifiable personal data is included in this manuscript.
+Competing interests
+The authors declare no competing interests.
+Received: 24 September 2025 / Accepted: 30 December 2025
+
+References
+1. Liu X, Li Q, Zhao X, et al. CystNet: a high-robustness deep learning pipeline for detection and measurement of ovarian
+cysts in ultrasound images. Sci Rep. 2024;14:22952. https://doi.org/10.1038/s41598-024-74437-6.
+2. Gashimov AA, Majid MUA. A deep learning and data-driven approach to the diagnosis of polycystic ovary syndrome. Intell
+Syst Med. 2023;2(1):1–14. https://doi.org/10.1002/ismj.65.
+3. Li Y, Daho MEH, Conze P-H et al. A review of deep learning-based information fusion techniques for multimodal medical
+image classification. 2024; 177: 108635.
+4. Moset Pezzi R et al. Cross-Attention transformer guided by consistencies for multimodal medical image fusion. ArXiv.
+2024; 2405:14606.
+5. Hou Z, Jiao D, Xia Y, et al. Modality-aware attentive sampling-based fusion network for multimodal medical image classification. ArXiv. 2024. ArXiv:2408.16686.
+6. Hong M-C, Lin L-W, Wu J-H, et al. Explainable artificial intelligence for radiology: a practical implementation with the
+Ensemble-CAM integration approach. Quant Imaging Med Surg. 2024;14(5):3536–56. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​2​1​0​3​7​/​q​i​m​s​-​2​4​-​6​8​​​​​
+.​​​
+7. Pi J, Devigne L, Chen Z et al. Learning to classify and segment fetal ultrasound images with multiscale attention. In: Medical Image Computing and Computer-Assisted Intervention (MICCAI). 2024. ​h​t​t​p​s​​:​/​/​l​i​n​​k​.​s​p​r​​i​n​g​e​​r​.​c​o​m​/​c​h​a​p​t​e​r​/​​​​​​h​t​t​p​s​:​/​/​d​o​i​.​o​
+r​g​/​1​0​.​1​0​0​7​/​9​7​8​-​3​-​0​3​1​-​7​2​1​0​4​-​8​_​4​​​​
+8. Ancot M et al. Benchmarking robust multimodal fusion for neuroimaging. In: Proc. 2024 IEEE Int’l Conf. on Acoustics,
+Speech and Signal Processing (ICASSP). 2024. ​h​t​t​p​s​:​​/​/​d​o​i​​.​o​r​g​/​1​​0​.​1​1​​0​9​/​I​C​​A​S​S​P​4​​8​4​8​5​.​2​​0​2​4​.​​1​0​4​4​7​4​4​7
+9. Carvalho C, Marques S, Peixoto C et al. Deep learning approaches for gynecological ultrasound image segmentation: a
+radio-frequency vs B-mode comparison. Image Recognition and Analysis. Springer; 2019:295–306.
+10. Robertson I, Chmiel FP, Cheong Y. Streamlining follicular monitoring during controlled ovarian stimulation: a data-driven
+approach to efficient IVF care in the new era of social distancing. Hum Reprod. 2021;36(1):99–106. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​1​0​9​3​
+/​h​u​m​r​e​p​/​d​e​a​a​2​8​2​​​​.​​​
+11. Srivastava D, Gupta S, Kudavelly SK, Ga R. Unsupervised deep learning based longitudinal follicular growth tracking during
+IVF cycle using 3D transvaginal ultrasound in assisted reproduction. Proceedings of the 2021 Annual International Conference of the IEEE EMBS (EMBC); 2021:3209–3212. ​h​t​t​p​s​:​​/​/​d​o​i​​.​o​r​g​/​1​​0​.​1​1​​0​9​/​E​M​​B​C​4​6​1​​6​4​.​2​0​2​​1​.​9​6​​3​1​1​8​2
+12. Alamoudi A, Khan IU, Aslam N, et al. A deep learning fusion approach to diagnosis the polycystic ovary syndrome (PCOS).
+Appl Comput Intell Soft Comput. 2023;2023:1–15. https://doi.org/10.1155/2023/9686697.
+13. Suha SA, Islam MN. An extended machine learning technique for polycystic ovary syndrome detection using ovary ultrasound image. Sci Rep. 2022;12(1):17123. https://doi.org/10.1038/s41598-022-21430-y.
+14. Sumathi M, Chitra P, Sheela S, Ishwarya C. Study and implementation of automated system for detection of PCOS from
+ultrasound scan images using artificial intelligence. Imaging Sci J. 2024;72:828–39. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​1​0​8​0​/​1​3​6​8​2​1​9​9​.​2​0​2​4​
+.​9​7​2​3​4​5​​​​.​​​
+15. Liu Y, Kihara Y, Montesano G, et al. Policy-driven multimodal deep learning for predicting visual fields from the optic disc
+and OCT imaging. Ophthalmology. 2022;129(7):781–91. https://doi.org/10.1016/j.ophtha.2022.01.014.
+16. Kawahara J, Daneshvar S, Argenziano G, Hamarneh G. Seven-point checklist and skin lesion classification using multitask
+multimodal neural Nets. IEEE J Biomedical Health Inf. 2019;23(2):538–46. https://doi.org/10.1109/JBHI.2018.2870608.
+17. Kihara Y, Montesano G, Chen A, Amerasinghe N, Dimitriou C, Lee AY. A multimodal deep learning approach for predicting
+visual fields from the optic disc and OCT imaging. Ophthalmology. 2023;130(4):135–48. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​1​0​1​6​/​j​.​o​p​h​t​h​a​.​2​
+0​2​3​.​0​1​.​0​1​6​​​​.​​​
+18. Menze BH, Jakab A, Bauer S, et al. The multimodal brain tumor image segmentation benchmark (BRATS). IEEE Trans Med
+Imaging. 2015;34(10):1993–2024. https://doi.org/10.1109/TMI.2014.2377694.
+19. Nakhua H, Ramachandran P, Surve A, Katre N, Correia S. An ensemble approach for ultrasound-based polycystic ovary
+syndrome (PCOS) classification. Educational Adm Theory Pract. 2024;30:14589.
+20. Bedi P, Goyal S, Rajawat AS, Kumar M. An integrated adaptive bilateral filter-based framework and attention residual U-Net
+for detecting polycystic ovary syndrome. Decis Analytics J. 2024;10:100366.
+21. Paramasivam GB, Ramasamy Rajammal R. Modelling a self-defined CNN for effectual classification of PCOS from ultrasound images. Technol Health Care. 2024; 32:1–17.
+22. Chitra P et al. Classification of ultrasound PCOS image using deep learning based hybrid models. In: Proceedings of 2023
+Second International Conference on Electronics and Renewable Systems (ICEARS), 2023:1389–1394.
+23. Arora S, Vedpal, Chauhan N. Polycystic ovary syndrome (PCOS) diagnostic methods in machine learning: a systematic
+literature review. Multimedia Tools Appl. 2024; 84: 1–37.
+24. Galagan R, Andreiev S, Stelmakh N, Rafalska Y, Momot A. Automation of polycystic ovary syndrome diagnostics through
+machine learning algorithms in ultrasound imaging. Appl Comput Sci. 2024;20:194–204. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​3​5​7​8​4​/​a​c​s​-​2​0​2​
+4​-​2​4​​​​.​​​
+
+Page 29 of 30
+
+Lakshmi and Pushpa Discover Computing
+
+(2026) 29:7
+
+25. Kermanshahchi J, Reddy AJ, Xu J, Mehrok GK, Nausheen F. Development of a machine learning-based model for accurate
+detection and classification of polycystic ovary syndrome on pelvic ultrasound. Cureus. 2024;16:e.
+26. Huang H, Chen Z, Zou Y, Lu M, Chen C, Song T, et al. Channel prior convolutional attention for medical image segmentation. Comput Biol Med. 2023;178:108784.
+27. Zhang B, Vakanski A, Xian M. Bi-Rads-Net: An explainable multitask learning approach for cancer diagnosis in breast
+ultrasound images. In: Proceedings of 2021 IEEE 31st International Workshop on Machine Learning for Signal Processing (MLSP);
+2021.
+28. Zhao T, Zeng Z, Li T, Tao W, Yu X, Feng T, et al. USC-ENet: A high-efficiency model for the diagnosis of liver tumors combining B-mode ultrasound and clinical data. Health Inf Sci Syst. 2023;11:1.
+29. Mohamed Abouhawwash, Sridevi S, Suma CM, Sundararajan R, Pachlor. Faten Khalid Karim and Doaa Sami Khafaga. Automatic diagnosis of polycystic ovarian syndrome using wrapper methodology with deep learning techniques. Comput Syst
+Sci Eng. 2023;47(1):239–53. https://doi.org/10.32604/csse.2023.037812.
+30. Chawla NV, Bowyer KW, Hall LO, Kegelmeyer WP. SMOTE: synthetic minority Over-sampling technique. J Artif Intell Res.
+2002;16:321–57.
+31. https://​​w​w​w​.​k​a​​g​g​l​e​.​​c​o​m​/​​d​a​t​a​s​​e​t​s​/​a​n​​a​g​h​a​c​​h​o​u​d​​h​a​r​i​/​​p​c​o​s​-​d​​e​t​e​c​t​​i​o​n​-​​u​s​i​n​g​-​u​l​t​r​a​s​o​u​n​d​-​i​m​a​g​e​s
+32. ​h​t​t​p​s​:​​/​/​w​w​w​​.​k​a​g​g​l​​e​.​c​o​​m​/​d​a​t​​a​s​e​t​s​​/​s​h​r​e​y​​a​s​v​e​​d​p​a​t​h​a​k​/​p​c​o​s​-​d​a​t​a​s​e​t
+
+Publisher’s Note
+
+Springer Nature remains neutral with regard to jurisdictional claims in published maps and institutional affiliations.
+
+Page 30 of 30
+

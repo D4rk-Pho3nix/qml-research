@@ -1,0 +1,7 @@
+{
+  "summary": "CystNet, a hybrid of InceptionNet V3 and a Convolutional Autoencoder, classifies PCOS from Kaggle ultrasound images labelled INFECTED or NOT INFECTED. With 5-fold cross-validation, the dense-layer classifier reached 96.54% accuracy, 94.21% precision and 97.44% recall.",
+  "key_method": "Augmentation (rotation, flipping, zooming, shifting), then Watershed, multilevel thresholding and morphological segmentation. CystNet extracts features. Classification uses a dense layer and traditional ML classifiers under 5-fold cross-validation.",
+  "introduction": "Not stated in pack. The abstract motivates the work: manual ultrasound interpretation and clinical assessment are time-consuming and error-prone, so an automated system for detecting and classifying PCOS is needed to speed diagnosis and ease clinician burden.",
+  "conclusion": "PCOS affects approximately 15% of reproductive-aged women. The CystNet hybrid extracts features effectively, and combining a dense layer with traditional classifiers strengthens classification. Future work could explore hyperparameters and feature selection such as optimization algorithms.",
+  "shortcomings": "Authors say future work should explore hyperparameters and feature selection. The pack notes significant overlap between sets, so the test set was discarded and only the training set used, which raises leakage and generalisation doubts. Single Kaggle dataset; external validation and clinical data not stated."
+}

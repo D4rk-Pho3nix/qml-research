@@ -1,0 +1,7 @@
+{
+  "summary": "Survey of deep learning for medical image analysis. Covers imaging modalities, computer-aided diagnosis, neural network families (MLP, RNN, autoencoders, GANs) and CNN components, model designs, applications and current challenges.",
+  "key_method": "Literature survey with stated selection criteria (section 4). Reviews network types and CNN building blocks: convolution, dilated convolution, pooling, activation functions, batch normalization, dropout, and depth and width of CNN models.",
+  "introduction": "Medical imaging (X-ray, CT, PET, ultrasound, MRI) is vital across diagnosis and treatment, but growing multi-modality image volumes make it hard for clinicians to stay efficient. The survey discusses CNN implementation, benefits and drawbacks for medical image identification.",
+  "conclusion": "not stated",
+  "shortcomings": "Authors note no mechanism identifies a network's ideal characteristics for a given dataset, and that monitoring may become less effective when a model is extended to other tasks. Conclusion missing from pack; no quantitative comparison of reviewed models is visible."
+}

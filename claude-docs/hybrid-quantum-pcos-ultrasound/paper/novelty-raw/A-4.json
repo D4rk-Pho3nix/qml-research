@@ -1,0 +1,42 @@
+[
+ {
+  "title": "A novel image classification framework based on variational quantum algorithms | Quantum Information Processing | Springer Nature Link",
+  "url": "https://link.springer.com/article/10.1007/s11128-024-04566-9",
+  "snippet": "# 2 Method\n## 2.4 Image classification framework based on variational quantum algorithms\nFor example, in the ResNet-18 model, the size of the feature maps after the last convolutional layer is \\\\(512 \\\\times 7 \\\\times 7 = 25088\\\\). Therefore, amplitude encoding is selected in the AE-VQC to effective"
+ },
+ {
+  "title": "A hybrid classical-quantum approach for medical image classification | Scientific Reports",
+  "url": "https://www.nature.com/articles/s41598-026-70175-4",
+  "snippet": "# Proposed work\n## Hybrid classical-quantum model\nThe classification is performed by the fully connected classifier. In this paper, we have utilized two pre-trained models namely ResNet18 and InceptionV3. Aside from replicating hybrid ResNet18 discussed in Mari et al.15, additionally, InceptionV3 wa"
+ },
+ {
+  "title": "SAFE Quantum Machine Learning with Variational Quantum Classifiers | alphaXiv",
+  "url": "https://www.alphaxiv.org/abs/2605.16067",
+  "snippet": "AbstractPaper\n\nSubmitted 15 May 2026\n\n# SAFE Quantum Machine Learning with Variational Quantum Classifiers\n\nYing Chen\nPaolo Giudici\nVasily Kolesnikov\n\nPR\n\nPaolo Recchia\n\n## Abstract\n\nWe propose a variational quantum classifier operating on high dimensional deep representations via amplitude encoding"
+ },
+ {
+  "title": "Breast Cancer Detection with Quanvolutional Neural Networks - PMC",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11353681",
+  "snippet": "# Breast Cancer Detection with Quanvolutional Neural Networks\n## 2. Classical and Quantum Neural Network\n### 2.3. Variational Quantum Circuit (VQC)\n, quanvolutional neural networks (QNNs) in Henderson et al.  and quantum convolutional neural network (QCNN) in Cong et al.  to process classical inform"
+ },
+ {
+  "title": "Quantum classical convolutional neural network using ResNet-18 and feature optimization for multiclass skin lesion classification | Discover Artificial Intelligence | Springer Nature Link",
+  "url": "https://link.springer.com/article/10.1007/s44163-026-01384-z",
+  "snippet": "# 3 Proposed methodology\n## 3.7 Hybrid HQNN model construction\nThe hybrid architecture is implemented using the qnn.TorchLayer interface that links the PennyLane quantum node to the PyTorch training graph. The 6-dimensional optimized feature vector \\\\({F}\\_{PSO}\\\\in {R}^{6}\\\\) obtained from the PSO–"
+ },
+ {
+  "title": "Hybrid quantum-classical generative adversarial networks with transfer learning | Quantum Machine Intelligence | Springer Nature Link",
+  "url": "https://link.springer.com/article/10.1007/s42484-026-00389-2",
+  "snippet": "# 1 Introduction\nA key component of our approach is transfer learning, where a pre-trained ResNet-18 backbone is adapted for the discriminator to improve feature extraction. This strategy helps stabilize adversarial training, particularly under limited dataset conditions, while also allowing us to a"
+ },
+ {
+  "title": "HQCNN: A Hybrid Quantum-Classical Neural Network for Medical Image Classification",
+  "url": "https://arxiv.org/html/2509.14277v1",
+  "snippet": "# HQCNN: A Hybrid Quantum-Classical Neural Network for Medical Image Classification\n## 3 Methodology\n### 3.2 Variational Quantum Circuit Design\n(18)\n\nTo translate this high-dimensional quantum state into a classical feature space suitable for downstream classification, we perform expectation value m"
+ },
+ {
+  "title": "Responsible Quantum Machine Learning for Medical Imaging: A Fairness Audit Across Sensitive Subgroups",
+  "url": "https://arxiv.org/html/2610.37819v1",
+  "snippet": "# Responsible Quantum Machine Learning for Medical Imaging: A Fairness Audit Across Sensitive Subgroups\nUsing ResNet-18 embeddings as a common feature space, we train classical models (SVM and MLP) and quantum models (QSVM and QCNN), and evaluate them under a baseline setting and three fairness-miti"
+ }
+]

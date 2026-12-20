@@ -1,0 +1,7 @@
+{
+  "summary": "Benchmarks fully parameterized quantum convolutional neural networks (QCNN) for binary classification of classical data, varying ansatz, data encoding, pre-processing, cost function and optimizer. Authors report that a QCNN with a fixed ansatz gives excellent results on the benchmark datasets.",
+  "key_method": "One shared two-qubit ansatz for all convolutional filters and another for all pooling operations, taken from TTN and Sim et al. circuits modified to two-qubit form. Hybrid encoding runs in parallel: depth O(2^m), qubits O(mN/2^m), trading circuit width against depth.",
+  "introduction": "CNNs capture spatial correlation and work well for pattern recognition, while data volumes keep growing. Quantum machine learning is proposed to handle this and may offer speedups. Motivated by both, the paper studies QCNN, noting that fully parameterized QCNN for classical-data classification is missing.",
+  "conclusion": "Presents an extensive QCNN benchmark for classical-data classification. The model is tunable across ansatz, encoding, pre-processing, cost function and optimizer, and is expected to suit NISQ devices. Authors call fully parameterized QCNN promising for near-term quantum machine learning.",
+  "shortcomings": "Admitted: real-hardware experiments and noisy simulations remain undone; performance as QCNN models grow is untested; other datasets (high-energy physics, medical diagnosis) untested. Seen: binary classification only; one fixed ansatz per layer type; no numeric results in the pack."
+}

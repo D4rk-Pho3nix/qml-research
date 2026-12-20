@@ -1,0 +1,7 @@
+{
+  "summary": "Applies a variational quantum classifier (VQC) to binary classification on a synthetic dataset, the UCI sonar dataset and a proprietary diabetes dataset. Basic VQC reached 75%, 71.4% and 68.73%; amplitude-encoding VQC reached 98.40%, 67.3% and 74.50% respectively.",
+  "key_method": "Pre-processing for NISQ limits: feature selection plus quantum state preparation. VQC is run with basis encoding and with amplitude encoding on random synthetic data (values 0 to 1), sonar and diabetes data, then compared with prior studies.",
+  "introduction": "Quantum ML may outperform classical computers on some tasks, but NISQ hardware limits it, so algorithm complexity must be reduced for reliable results. VQC is widely used for classification on NISQ devices. The paper targets better state preparation to raise prediction rates.",
+  "conclusion": "Amplitude-encoding VQC improved prediction on the synthetic and diabetes datasets but had little influence on sonar. Authors claim their QML model beat the compared state-of-the-art studies. Future work: other encodings such as repeated amplitude encoding.",
+  "shortcomings": "Admitted: NISQ constraints; QML may not beat classical methods; amplitude encoding is not the only optimisation; state preparation is one aspect. Visible: sonar accuracy fell with amplitude encoding (67.3% vs 71.4%); diabetes data is proprietary; no variance, classical baselines or hardware runs stated in pack."
+}

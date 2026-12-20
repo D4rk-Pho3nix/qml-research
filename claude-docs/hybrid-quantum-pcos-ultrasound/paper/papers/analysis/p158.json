@@ -1,0 +1,7 @@
+{
+  "summary": "DC-UNet, a U-Net with two contracting paths, segments follicles in ovarian ultrasound images. Trained on about forty two thousand annotated 2D images from USOVA3D Training Set 1, it reports 97.82% accuracy, 97.54% precision, 94.34% recall, 95.91% F1, Dice 0.76 and Jaccard 0.59.",
+  "key_method": "Images are centre-cropped to 256 × 256 and normalized by dividing by 255.0. The U-Net is restructured with two contracting paths for follicle segmentation, and compared with other U-Net-based state-of-the-art models on the same dataset.",
+  "introduction": "Ultrasonography is the preferred, low-cost, noninvasive tool for female reproductive organs, but manual ovarian image analysis is exhausting and error-prone. Assisted reproduction needs accurate follicle assessment, so reliable automatic segmentation is a prerequisite.",
+  "conclusion": "DC-UNet segments follicles more accurately than existing deep learning models and could serve obstetric, gynecology and assisted reproduction research, and other low-contrast modalities. Segmented regions could later help diagnose ovarian cancer, infertility and PCOS.",
+  "shortcomings": "Authors give no explicit limits, only that further advancements could be made. Visible: Dice 0.76 and Jaccard 0.59 are modest next to 97.82% accuracy; one dataset of 16 ovarian 3D volumes; split by patient not stated; no PCOS classification; centre cropping may discard context."
+}

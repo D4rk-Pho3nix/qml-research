@@ -1,0 +1,7 @@
+{
+  "summary": "Presents a hybrid quantum convolutional neural network (HQCNN) for five-stage diabetic retinopathy grading from Kaggle/EyePACS fundus images. Reported results: accuracy 98.89%, sensitivity 99.37%, specificity 99.57%, precision 98.89%.",
+  "key_method": "Pipeline of preprocessing, feature extraction, then hybrid classification. Quantum convolutional and pooling layers use parameterised quantum circuits for unitary transforms. Augmentation, weighted cross-entropy and stratified splits handle imbalance across 35,126 images (22,469 train, 7,049 validation, 5,608 test).",
+  "introduction": "not stated. Abstract: DR screening from fundus images is manual, time-consuming and subjective; automated analysis is needed, and blurred optic disc edges make segmentation hard. HQCNN is proposed to detect DR features across severity stages.",
+  "conclusion": "A fusion quantum convolutional paradigm with quantum convolutional and pooling layers improved multi-class DR categorisation in simulation on Kaggle data. Authors say HQCNN trains faster and more efficiently than other quantum-based algorithms. Future work: clinical integration in ophthalmology departments.",
+  "shortcomings": "Authors cite maintaining a high-dimensional inner-product field as a limitation and defer clinical integration. Visible: single Kaggle dataset, simulation only, strong class imbalance (25,810 normal vs 708 PDR), no external validation stated; near-99% metrics need scrutiny."
+}

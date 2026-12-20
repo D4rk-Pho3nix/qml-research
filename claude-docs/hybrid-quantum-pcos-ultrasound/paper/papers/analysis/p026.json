@@ -1,0 +1,7 @@
+{
+  "summary": "Compares classical CNNs with a new quantum convolutional circuit architecture for image classification, trained on MNIST and COVIDx-CXR3 chest X-rays. Authors claim the QCNN beats the classical CNN in accuracy and processing time, most clearly on COVIDx-CXR3. Exact figures not shown in pack.",
+  "key_method": "Two quantum circuit designs built from rotation gates and controlled gates such as CNOT, with specified gate order and qubit targeting, used with feature extraction techniques and compared with a classical CNN on MNIST and covidx-cxr3. Further circuit detail not stated.",
+  "introduction": "COVID-19 motivates fast X-ray classification. Classical computing and ML are limited in speed, data volume and higher-order problems, and CNNs train slowly as data or model size grows. Quantum computing is presented as a new paradigm that may help, motivating a QCNN.",
+  "conclusion": "not stated. Conclusion section not found in pack; the abstract reports the proposed QCNN outperforming the classical CNN in recognition accuracy and processing time, especially on covidx-cxr3.",
+  "shortcomings": "Conclusion not stated, so admitted limits are unclear. Authors note quantum hardware challenges (stable qubits, scalable processors). Visible: only MNIST and one chest X-ray set; no numbers, noise handling or hardware-versus-simulator detail in pack; speed comparison basis not stated."
+}

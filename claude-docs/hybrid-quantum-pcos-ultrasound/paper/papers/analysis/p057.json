@@ -1,0 +1,7 @@
+{
+  "summary": "Introduces No-QCNN, a hybrid quantum-classical model with an end-to-end quantum convolution-pooling pipeline and a COBYLA-optimised VQC, for low-resolution colour images. It reached 82.05% validation accuracy on a six-class task with 50 images versus 40.00% for a classical CNN.",
+  "key_method": "Images become a 3D block-matrix encoding pixel colour (R, G, B) and position, mapped into a hierarchical ZZFeatureMap. Modular convolution-pooling circuits and a fully connected circuit follow. Run in IBM Qiskit on a local simulator; synthetic 4x4 line-pattern images for binary tasks.",
+  "introduction": "Not stated: introduction text is missing in the pack. The abstract says classical CNNs face limits in efficiency, scalability and low-data generalisation, and that QCNNs may help on near-term devices.",
+  "conclusion": "No-QCNN beat a classical CNN on small multiclass data (82.05% vs 40.00%; the CNN overfit). On the simpler binary task the CNN was better: 100% against 89.7%. Training-accuracy figures reported were 66.20% for No-QCNN and 82.86% for the CNN.",
+  "shortcomings": "Admitted: authors note potential for generating more complex image datasets for training and testing. Visible: simulator only, no hardware; tiny synthetic datasets (50 to 100 images); the binary task favoured the CNN; real-image data and noise effects not stated in pack."
+}

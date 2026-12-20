@@ -1,0 +1,2545 @@
+Alexandria Engineering Journal 134 (2026) 49–68
+
+Contents lists available at ScienceDirect
+
+Alexandria Engineering Journal
+journal homepage: www.elsevier.com/locate/aej
+
+Original Article
+
+QuantumMedKD: A hybrid quantum–classical knowledge distillation
+framework for medical image analysis
+MD Nahid Hassan Nishan b,c
+
+,1 , Mohammad Junayed Hasan a,c
+
+,1 , M.R.C. Mahdy a
+
+,∗
+
+a
+
+Department of Electrical and Computer Engineering, North South University, Plot # 15, Block B, Bashundhara R/A, Dhaka, 1229, Bangladesh
+Department of Public Health, North South University, Plot # 15, Block B, Bashundhara R/A, Dhaka, 1229, Bangladesh
+c
+Mahdy Research Academy, Dhaka, Bangladesh
+b
+
+ARTICLE
+
+INFO
+
+Keywords:
+Classical–quantum computing
+Healthcare AI
+Knowledge distillation
+Medical image classification
+Parameter-efficient neural networks
+Quantum machine learning
+
+ABSTRACT
+While hybrid quantum–classical architectures and knowledge distillation have each been explored independently in medical imaging and model compression, no prior work has unified these domains within a single
+framework. This study addresses this gap by investigating the integration of quantum–classical neural networks
+with knowledge distillation for medical image analysis, with a focus on circuit behavior, parameter efficiency,
+and diagnostic performance. The framework (QuantumMedKD) employs classical CNN architectures (ResNet50, EfficientNet-B0, Xception) as teacher models, transferring learned representations to parameter-efficient
+quantum student networks via parameterized quantum circuits across qubit configurations (3-8), demonstrated
+through pneumonia detection from pediatric chest radiographs. Experimental validation reveals remarkable
+parameter efficiency, requiring only 24-36 trainable parameters compared to millions for classical counterparts,
+achieving compression ratios exceeding 105 while maintaining competitive diagnostic performance. Optimal
+configurations achieve 84.00% accuracy (EfficientNet-B0, 6-qubit) and 73.33% (Xception, 4-qubit), with
+knowledge distillation providing statistically significant improvements (𝑝-vallues < 0.001, Cohen’s d > 2.0).
+Medical evaluation confirms diagnostic capability with sensitivity 81.4%, specificity 73.9%, and AUC 0.89,
+establishing quantum–classical knowledge transfer viability for resource-constrained healthcare deployment.
+QuantumMedKD reveals essential principles and proof-of-concept for quantum-enhanced healthcare AI systems
+within and beyond the noisy intermediate-scale quantum (NISQ) era for high efficiency and deployability,
+paving the way for future advancements in the field.
+
+1. Introduction
+Parameter-efficient machine learning architectures represent an
+essential approach for deploying artificial intelligence in resourceconstrained environments, particularly in global healthcare settings
+where computational infrastructure limitations prevent the adoption
+of sophisticated diagnostic systems. Pediatric pneumonia, responsible
+for approximately 740,000 annual deaths among children under five
+years globally [1], presents a representative case of this challenge.
+The disease burden disproportionately affects low- and middle-income
+countries (LMICs) in southern Asia and sub-Saharan Africa, where
+inadequate diagnostic infrastructure, limited specialist availability, and
+computational resource constraints reduce early detection capabilities [1,2]. Despite progress in preventive interventions through coordinated global health initiatives, only one-third of affected children in
+resource-limited settings receive timely therapeutic interventions [3],
+
+highlighting the need for computationally efficient, automated diagnostic systems suitable for deployment in infrastructure-limited healthcare
+environments.
+Contemporary deep learning approaches have demonstrated remarkable diagnostic performance in medical image analysis, with stateof-the-art convolutional neural networks (CNNs) achieving expert-level
+accuracy in pneumonia detection from chest radiographs [4,5]. However, these architectures typically require millions of parameters and
+substantial computational resources, creating deployment barriers in
+resource-constrained clinical settings. ResNet-50 requires 23.5 million
+parameters, EfficientNet-B0 demands 4.0 million parameters, and Xception necessitates 22.9 million parameters, each imposing memory and
+computational requirements that exceed the capabilities of edge computing devices commonly available in LMIC healthcare facilities [6].
+The computational complexity of these models scales unfavorably with
+
+∗ Corresponding author.
+
+E-mail addresses: nahid.nishan@northsouth.edu (M.N.H. Nishan), mohammad.hasan5@northsouth.edu (M.J. Hasan), mahdy.chowdhury@northsouth.edu
+(M.R.C. Mahdy).
+1
+These authors contributed equally to this work.
+https://doi.org/10.1016/j.aej.2025.12.007
+Received 14 June 2025; Received in revised form 12 October 2025; Accepted 2 December 2025
+Available online 5 December 2025
+1110-0168/© 2025 The Authors. Published by Elsevier B.V. on behalf of Faculty of Engineering, Alexandria University. This is an open access article under the CC
+BY license (http://creativecommons.org/licenses/by/4.0/).
+
+Alexandria Engineering Journal 134 (2026) 49–68
+
+M.N.H. Nishan et al.
+
+dataset size and model depth, limiting practical deployment in realtime clinical scenarios where immediate diagnostic feedback is essential
+for patient care optimization.
+Quantum machine learning (QML) offers a different paradigm for
+achieving parameter efficiency through quantum mechanical phenomena, specifically superposition and entanglement, which enable exponential information encoding [7]. Quantum systems can theoretically
+represent 2𝑛 -dimensional feature spaces using only 𝑛 qubits, providing
+potential for substantial parameter compression while maintaining representational capacity [8]. However, current noisy intermediate-scale
+quantum (NISQ) devices face practical limitations including decoherence, gate fidelity constraints, and limited qubit counts, requiring
+hybrid quantum–classical architectures that leverage classical preprocessing while exploiting quantum computational properties for efficient
+pattern recognition [9,10]. These limitations necessitate innovative
+approaches that can leverage quantum advantages while remaining
+practical for near-term implementation.
+Hybrid quantum–classical frameworks represent a practical approach to harness quantum computational properties while mitigating
+near-term hardware limitations through integration with classical preprocessing and postprocessing components [10]. These architectures
+combine the hierarchical feature extraction capabilities of established
+classical neural networks with the parameter-efficient representational
+capacity of parameterized quantum circuits (PQCs). In medical imaging
+contexts, hybrid approaches can leverage pre-trained classical feature
+extractors while employing quantum circuits for final classification
+decisions, potentially achieving competitive diagnostic performance
+with reduced parameter requirements suitable for resource-constrained
+deployment scenarios.
+On the other hand, knowledge distillation also provides a systematic
+methodology for transferring learned representations from complex
+teacher models to parameter-efficient student architectures through
+soft target supervision and temperature-scaled probability distributions [11]. The technique has demonstrated substantial effectiveness
+across diverse domains, enabling compact models to approximate the
+performance of significantly larger networks while maintaining computational efficiency. In quantum contexts, knowledge distillation can
+facilitate the transfer of rich feature representations learned by classical
+deep networks to quantum circuits with limited expressivity, potentially accelerating convergence and improving generalization despite
+quantum hardware constraints and limited circuit expressivity [12].
+This addresses the critical challenge identified in quantum machine
+learning: the difficulty of training shallow quantum circuits directly
+from high-dimensional medical data. Recent advances in quantum–
+classical knowledge transfer have shown promising results in theoretical frameworks, though systematic evaluation in medical imaging
+applications remains unexplored [13].
+Medical imaging applications present unique challenges and opportunities for quantum machine learning implementation. Chest radiography generates high-dimensional data requiring efficient encoding
+strategies for quantum processing, while amplitude encoding offers exponential compression capabilities by mapping classical feature vectors
+to quantum state amplitudes [14]. The integration of dimensionality
+reduction techniques with quantum encoding strategies represents an
+active research area, with emerging evidence suggesting significant performance dependencies on preprocessing methodology selection [15,
+16]. However, systematic evaluation of these relationships in clinical
+contexts remains limited, particularly regarding the optimization of
+classical–quantum data interfaces for medical diagnostic applications.
+Prior research reveals fundamental gaps at the intersection of quantum machine learning and knowledge distillation in medical imaging. While hybrid quantum–classical architectures have been developed for various medical imaging tasks including COVID-19 detection [17], breast cancer classification [18], and pneumonia detection [19,20], none incorporate knowledge distillation mechanisms,
+limiting training efficiency and knowledge transfer from established
+
+classical models. Conversely, knowledge distillation has achieved remarkable success in classical medical imaging applications, including
+vision transformers for chest radiograph analysis [21], MRI reconstruction through heterogeneous knowledge transfer [22], skin lesion classification via progressive distillation [23], and frameworks for chest Xray classification [24,25]. No prior work has systematically unified hybrid quantum–classical models with knowledge distillation for medical
+imaging, preventing exploitation of their complementary advantages
+for resource-constrained healthcare deployment.
+Contemporary QML research faces critical limitations that constrain
+practical medical deployment. Current approaches primarily demonstrate proof-of-concept using simplified datasets or limited quantum
+configurations, with minimal investigation of clinical datasets [26],
+yielding insufficient validation for healthcare applications. While systematic evaluations of quantum–classical architectures across qubit
+configurations exist, integration with knowledge transfer mechanisms
+remains unexplored across medical imaging modalities. Similarly,
+knowledge distillation in medical imaging, despite classical framework
+success, cannot achieve the exponential parameter compression required for resource-constrained deployment and has not been extended
+to quantum–classical hybrid systems. Recent theoretical developments
+in quantum-enhanced knowledge distillation remain limited to preliminary works [27–29], lacking peer-reviewed medical validation. These
+limitations constitute fundamental barriers to developing parameterefficient medical AI systems where computational constraints demand
+exponential compression while maintaining diagnostic accuracy.
+This investigation addresses these limitations by introducing QuantumMedKD, the first framework integrating hybrid quantum–classical
+models with knowledge distillation for medical image analysis. The proposed methodology represents the first unification of quantum machine
+learning with knowledge distillation in medical imaging, specifically
+designed to mitigate training instability through structured classical
+teacher guidance while achieving exponential parameter compression
+beyond classical scaling limits. By employing established CNN architectures (ResNet-50, EfficientNet-B0, Xception) as teacher models to
+guide quantum student networks implemented through PQCs, QuantumMedKD enables effective knowledge transfer from proven classical expertise to parameter-efficient quantum architectures. The framework provides the first systematic evaluation of classical-to-quantum
+knowledge transfer across multi-qubit configurations (3-8 qubits) using clinical-grade pediatric chest X-ray data, addressing the validation gap in real-world healthcare applications while providing empirical insights into quantum–classical knowledge transfer effectiveness.
+Fig. 1 illustrates the architectural distinction between classical-only
+knowledge distillation and QuantumMedKD, highlighting dimensionality reduction, quantum encoding, and PQCs. Both frameworks employ
+identical knowledge distillation mechanisms through KL divergence
+and ground truth labels, yet QuantumMedKD achieves exponential parameter compression through quantum computational principles while
+maintaining effective knowledge transfer. As quantum machine learning remains in early developmental stages with inherent hardware
+limitations, this work establishes foundational methodologies that will
+become increasingly valuable as quantum technologies mature. The
+demonstrated parameter efficiency and performance trade-offs position
+QuantumMedKD as proof-of-concept for quantum-enhanced medical AI
+systems within and beyond the NISQ era.
+The key contributions of this study are:
+• First Quantum-Classical Knowledge Distillation Framework
+for Medical Imaging: Introduction of QuantumMedKD, the first
+systematic integration of hybrid quantum–classical architectures
+with knowledge distillation across any medical imaging application, demonstrating parameter compression ratios exceeding 105
+(24–36 parameters vs. millions in classical models) while achieving clinically relevant diagnostic performance (84.0% accuracy,
+81.4% sensitivity, 73.9% specificity, 0.89 AUC).
+50
+
+Alexandria Engineering Journal 134 (2026) 49–68
+
+M.N.H. Nishan et al.
+
+Fig. 1. Architectural comparison between classical-only knowledge distillation and QuantumMedKD framework. Left panel shows conventional knowledge
+distillation where both teacher and student are classical CNNs, transferring knowledge through KL divergence-based soft target supervision. Right panel illustrates
+QuantumMedKD’s quantum–classical hybrid architecture, incorporating dimensionality reduction for quantum compatibility, amplitude encoding for exponential
+state space representation, quantum circuits for parameter-efficient pattern recognition, and measurement-based classification.
+
+• Theoretical Foundations for Classical-to-Quantum Knowledge
+Transfer: Rigorous empirical validation of knowledge distillation
+effectiveness in quantum contexts, demonstrating statistically
+significant performance improvements (Cohen’s 𝑑 > 2.0) and
+establishing theoretical insights into how soft target supervision
+mitigates quantum circuit training instability and barren plateau
+phenomena.
+• Systematic Quantum Architecture Evaluation: Performance
+characterization across qubit configurations (3–8 qubits), preprocessing strategies (PCA, average pooling, max pooling, center
+cropping), and teacher architectures (ResNet-50, EfficientNetB0, Xception), providing empirical foundations for quantum resource allocation and establishing architecture-dependent scaling
+behaviors in medical applications.
+• Clinical Validation and Deployment Pathway: Real-world validation on 5863 pediatric chest X-rays with rigorous statistical protocols (5-fold cross-validation, Bonferroni correction, effect size
+analysis), establishing proof-of-concept for quantum-enhanced
+medical AI deployment in resource-constrained healthcare environments, positioning the framework for immediate NISQ-era
+applicability and future scalability as quantum hardware matures.
+
+practical implementations for NISQ-era quantum machine learning [30,
+31], though fundamental challenges including the barren plateau phenomenon [32] and gradient vanishing in randomly initialized quantum
+circuits [10] constrain practical implementation. Contemporary research by Abbas et al. [33] and Ding et al. [34] has addressed these
+limitations through novel circuit architectures and scalable PQC designs
+that maintain gradient flow properties across increasing circuit depths.
+Hybrid quantum–classical architectures have emerged as pragmatic
+solutions that leverage quantum advantages while mitigating hardware
+limitations through classical preprocessing and postprocessing [10].
+L’Abbate et al. [35] introduced quantum–classical collaborative training frameworks achieving improved convergence properties, while Wu
+et al. [36] developed theoretical frameworks for analyzing generalization bounds in hybrid models. Medical imaging applications present
+unique opportunities, with Islam et al. [37] demonstrating hybrid
+classical–quantum CNNs for Alzheimer’s disease detection using 3D
+MRI data, and Rath and Date [26] providing analysis of quantum
+data encoding techniques across medical imaging modalities. Radhi
+et al. [38] and Balasubramani et al. [39] introduced systematic approaches for quantum-enhanced medical image analysis, establishing
+hybrid classical–quantum architectures with theoretical foundations for
+clinical deployment, while Ullah et al. [40] provided strong frameworks
+for quantum machine learning in healthcare applications, demonstrating the transition from theoretical concepts to practical clinical implementation. Ajibosin and Cetinkaya [41] established benchmarks for
+quantum model assessment, demonstrating competitive performance
+with reduced parameter complexity compared to classical alternatives.
+However, these quantum machine learning approaches suffer from
+critical limitations: training instability due to barren plateau phenomena in randomly initialized circuits, limited expressivity of shallow
+quantum circuits required by NISQ hardware constraints, and absence
+of systematic knowledge transfer mechanisms from established classical
+models, preventing effective utilization of existing medical imaging
+expertise.
+Knowledge distillation, introduced by Hinton et al. [11], provides
+systematic frameworks for transferring learned representations from
+complex teacher models to simplified student architectures through
+soft target distributions. Recent advances by Xu et al. [42,43] developed multi-teacher distillation frameworks with improved generalization, while Guo et al. [44] investigated prediction uncertainty
+mechanisms in knowledge transfer. Contemporary medical applications
+demonstrate substantial promise, with Hasan et al. [45] introducing optimized clinical language models leveraging knowledge distillation for
+
+The remainder of this investigation is structured as follows: Section 2 provides a thorough review of quantum machine learning developments, hybrid architectures, and medical imaging applications
+establishing theoretical foundations. Section 3 details the proposed
+framework including dataset preparation, quantum circuit design, and
+knowledge distillation protocols with mathematical formulations. Section 4 presents systematic performance analysis across configurations
+with statistical validation and medical evaluation metrics. Section 5
+interprets findings within broader clinical and technical contexts, while
+Section 6 summarizes contributions and identifies future research directions for quantum medical imaging applications.
+2. Related work
+Quantum machine learning leverages quantum mechanical phenomena, particularly superposition and entanglement, to achieve computational advantages over classical approaches [7]. Early theoretical
+foundations by Schuld et al. [8] established mathematical frameworks
+for quantum-enhanced learning algorithms, demonstrating exponential
+space compression capabilities in quantum systems. Recent developments in variational quantum algorithms have positioned PQCs as
+51
+
+Alexandria Engineering Journal 134 (2026) 49–68
+
+M.N.H. Nishan et al.
+
+multi-task learning in resource-constrained healthcare systems, achieving state-of-the-art performance while maintaining computational efficiency suitable for low-resource deployment. The application of knowledge distillation to quantum machine learning represents an emerging
+research direction with significant practical implications. Hasan and
+Mahdy [13] provided the first systematic investigation of classical-toquantum knowledge transfer, demonstrating effective learning through
+appropriately designed distillation protocols and establishing theoretical frameworks for quantum–classical knowledge transfer with optimal
+temperature scaling strategies. Recent advances by Li et al. [46] introduced quantum knowledge distillation algorithms for large language
+models, demonstrating computational and memory overhead reductions through Quantum circuit optimization. Lu et al. [47] applied
+lightweight knowledge distillation frameworks to medical diagnostic
+tasks, achieving significant efficiency improvements without compromising accuracy, while Matin et al. [48] developed ensemble knowledge distillation approaches that leverage multiple teacher models to
+enhance student network performance, providing theoretical foundations for multi-teacher quantum knowledge transfer. Recent theoretical
+advances have focused on uncertainty-aware distillation mechanisms
+that inform optimal parameter selection for quantum applications.
+Despite these advances, classical knowledge distillation approaches
+remain constrained by fundamental scaling limitations that prevent
+the exponential parameter efficiency required for resource-constrained
+deployment, while quantum-enhanced knowledge distillation remains
+limited to theoretical frameworks without systematic validation in
+medical imaging applications.
+Recent developments in quantum machine learning have introduced hybrid quantum–classical architectures across diverse medical
+imaging applications, establishing quantum computational advantages
+while revealing the absence of knowledge transfer mechanisms. Acar
+et al. [17] developed hybrid quantum–classical CNNs for COVID-19
+prediction using chest X-ray images, achieving 99% accuracy through
+quanvolutional layer integration with classical preprocessing, while
+Ajlouni et al. [18] introduced adaptive hybrid quantum–classical neural
+networks for breast cancer detection across multiple modalities (ultrasound, MRI, histology), achieving 96% accuracy with significantly
+reduced parameter requirements compared to classical counterparts.
+For pneumonia-specific applications, Guddanti et al. [19] pioneered
+quantum annealing-based support vector machines, achieving 97%
+AUC on chest X-ray datasets while demonstrating computational advantages through reduced support vector requirements. Shahwar et al. [20]
+developed hybrid ZFNet architectures integrated with variational quantum circuits (VQCs), replacing traditional fully connected layers with
+6-qubit PQCs and achieving 94% accuracy with 2 percentage point
+improvements over baseline approaches. Additional work by Kulkarni
+et al. [49] explored quantum machine learning approaches for pneumonia detection, though remaining at proof-of-concept stages without
+clinical validation. Independently, knowledge distillation has emerged
+as a powerful technique for medical image compression and efficiency
+optimization across diverse healthcare applications. Park et al. [21]
+introduced multi-task vision transformers utilizing low-level feature
+corpus for COVID-19 diagnosis, demonstrating that distillation-based
+transfer learning achieves state-of-the-art performance across multiple
+diagnostic tasks while maintaining computational efficiency. Zhang
+et al. [22] developed heterogeneous-architectural knowledge distillation for fast MRI reconstruction, achieving significant acceleration in
+medical imaging workflows through effective teacher–student knowledge transfer between different U-Net architectures. For dermatological
+applications, Rodriguez et al. [23] introduced dual-stage progressive
+knowledge distillation for efficient skin lesion classification, while in
+chest radiograph analysis, Asham et al. [24] developed knowledge
+distillation frameworks specifically for pneumonia detection, showing that lightweight neural networks achieve competitive diagnostic
+accuracy (96% macro-accuracy) while requiring 8×fewer parameters
+
+than ResNet-50 baselines. Kabir et al. [25] provided systematic evaluation of knowledge distillation techniques across multi-class chest X-ray
+classification, including pneumonia, tuberculosis, and COVID-19 detection, demonstrating consistent performance improvements through
+teacher–student knowledge transfer. Additional developments include
+explainable knowledge distillation frameworks for on-device chest Xray classification [50] and human-expert knowledge distillation for pediatric pneumonia differentiation [51], indicating growing recognition
+of knowledge transfer effectiveness across medical imaging modalities.
+Despite significant progress in both hybrid quantum–classical architectures across diverse medical imaging applications and knowledge
+distillation techniques for healthcare AI optimization, critical research
+gaps prevent the development of truly parameter-efficient medical
+AI systems. The literature reveals two distinct research trajectories
+that have remained completely separate: quantum approaches focusing
+on parameter efficiency and computational advantages across medical modalities, and knowledge distillation techniques achieving model
+compression through classical teacher–student frameworks across the
+same medical domains. This separation creates fundamental barriers:
+quantum approaches lack systematic knowledge transfer mechanisms
+from established classical expertise, while classical knowledge distillation remains constrained by scaling limitations that prevent exponential parameter compression required for resource-constrained deployment. Recent theoretical developments in quantum-enhanced knowledge distillation remain limited to non-medical applications [27–29],
+with no systematic evaluation of medical domain-specific considerations including clinical validation requirements, regulatory compliance,
+and healthcare deployment constraints. These combined limitations
+represent a critical gap in developing medical AI systems that can
+achieve both quantum-level parameter efficiency and effective knowledge transfer from proven classical models. This work addresses these
+fundamental gaps by introducing QuantumMedKD, the first framework
+combining hybrid quantum–classical models with knowledge distillation for medical image analysis, establishing empirical foundations
+for quantum–classical knowledge transfer that create new research
+directions at the intersection of quantum computing and healthcare
+artificial intelligence.
+3. Methodology
+This study develops QuantumMedKD, a novel hybrid classical-toquantum knowledge distillation framework that systematically addresses the computational and scalability challenges inherent in medical image classification through principled knowledge transfer mechanisms. The QuantumMedKD methodology leverages the complementary
+strengths of classical convolutional neural networks for hierarchical
+feature extraction and PQCs for efficient pattern recognition, providing theoretical and empirical foundations for quantum-enhanced
+medical diagnostics. Fig. 2 illustrates the architecture of the proposed
+QuantumMedKD framework.
+3.1. Theoretical framework and quantum advantage analysis
+The theoretical foundation of this work rests on the hypothesis that
+quantum systems can achieve computational advantages for medical
+image classification through exponential state space representation
+and inherent parallelism in pattern recognition tasks. Classical neural
+networks require 𝑂(2𝑑 ) parameters to represent arbitrary functions over
+𝑑-dimensional input spaces, while quantum circuits can theoretically
+encode 2𝑛 -dimensional state vectors using only 𝑛 qubits, providing
+exponential compression for high-dimensional medical imaging data.
+For medical image classification, we establish the theoretical quantum advantage through expressivity analysis. Consider a classical CNN
+with 𝐿 layers and 𝑊 parameters that achieves classification accuracy
+classical on medical imaging dataset . The proposed quantum circuit
+52
+
+Alexandria Engineering Journal 134 (2026) 49–68
+
+M.N.H. Nishan et al.
+
+Fig. 2. Illustration of the proposed QuantumMedKD framework. The architecture employs separate preprocessing pipelines optimized for classical and quantum
+components. Classical teacher models (ResNet-50, EfficientNet-B0, Xception) provide knowledge transfer to quantum student networks implemented through
+PQCs, enabling efficient diagnostic classification while maintaining computational scalability. QuantumMedKD includes systematic evaluation across multiple
+qubit configurations (3–8) with both raw and dimensionally-reduced input processing pathways.
+Table 1
+Dataset characteristics and preprocessing specifications for quantum–classical
+hybrid framework evaluation.
+
+with 𝑛 qubits and 𝑝 parameters can theoretically represent classification
+functions with expressivity:
+quantum (𝑛, 𝑝) = span{
+
+𝑝
+∏
+
+𝑈𝑖 (𝜃𝑖 )|0⟩⊗𝑛 }
+
+(1)
+
+𝑖=1
+
+where 𝑈𝑖 (𝜃𝑖 ) represents parameterized unitary operations. The quantum
+advantage emerges when
+quantum (𝑛, 𝑝) ≥ classical (𝐿, 𝑊 ) with 𝑝 ≪ 𝑊 , particularly for medical imaging tasks where spatial correlation patterns exhibit quantumamenable structure.
+Computational Complexity Analysis: Classical CNN inference requires 𝑂(𝑊 ⋅ 𝐻 ⋅ 𝐶 ⋅ 𝐾 2 ) operations for width 𝑊 , height 𝐻, channels
+𝐶, and kernel size 𝐾. Quantum circuit evaluation scales as 𝑂(𝑛 ⋅ 𝑝 ⋅
+𝑆) where 𝑆 represents measurement shots (repeated measurements
+for expectation values). For medical images with typical dimensions
+224 × 224 × 3, classical complexity is 𝑂(108 ) operations, while quantum evaluation with 𝑛 = 8 qubits and 𝑝 = 24 parameters requires
+𝑂(106 ) operations, providing theoretical computational advantages for
+resource-constrained deployment scenarios.
+Expressivity Bounds and Approximation Theory: The approximation capability of PQCs follows from the universality of quantum
+computation. For a target function 𝑓 ∶ R𝑑 → {0, 1} with Lipschitz constant 𝐿, a quantum circuit with 𝑛 qubits and depth 𝐷 can approximate
+𝑓 with error:
+√
+𝐿 𝑑
+‖𝑓 − 𝑓quantum ‖∞ ≤
++ (𝑒−𝐷 )
+(2)
+2𝑛∕2
+This bound demonstrates that quantum circuits achieve exponential
+approximation advantages for functions exhibiting quantum-amenable
+structure, particularly relevant for medical imaging tasks where spatial
+correlations follow hierarchical patterns.
+Sample Complexity Analysis: The generalization bound for quantum classifiers follows PAC-learning theory. For a quantum circuit with
+̂ the true risk 𝑅 satisfies with
+𝑝 parameters achieving empirical risk 𝑅,
+probability 1 − 𝛿:
+√
+𝑝 log(2𝑚∕𝑝) + log(1∕𝛿)
+𝑅 ≤ 𝑅̂ +
+(3)
+2𝑚
+where 𝑚 represents training sample size. This bound indicates that
+quantum models with significantly fewer parameters (𝑝 ≪ 𝑊 ) require smaller sample sizes for equivalent generalization guarantees,
+particularly advantageous for medical datasets with limited labeled
+examples.
+
+Characteristic
+
+Specification
+
+Rationale
+
+Image Resolution
+Normalization
+Augmentation
+Train/Test Split
+Measurement Shots
+Qubit Configurations
+
+224 × 224 × 3
+[0, 1] range, zero-mean
+Rotation ±15◦ , flip, zoom
+80%/20% stratified
+20,000
+3, 4, 5, 6, 7, 8
+
+CNN compatibility
+Quantum state preparation
+Generalization enhancement
+Class balance preservation
+Statistical noise reduction
+Scalability analysis
+
+3.2. Dataset characteristics and medical domain considerations
+The experimental validation employs the Kaggle pediatric pneumonia dataset [52], comprising 5863 chest X-ray images collected from
+Guangzhou Women and Children’s Medical Center. The dataset presents
+unique challenges for quantum processing: (1) high-dimensional RGB
+representations (224 × 224 × 3 = 150, 528 pixels), (2) subtle pathological
+features requiring sophisticated pattern recognition, and (3) class imbalance typical of medical datasets (4,273 pneumonia cases vs. 1583
+normal cases).
+Dataset preprocessing addresses quantum-specific constraints
+through systematic dimensionality management. Images undergo standardization to [0, 1] range with zero-mean normalization: 𝑥̃ 𝑖𝑗 = (𝑥𝑖𝑗 −
+𝜇)∕𝜎 where 𝜇 and 𝜎 represent pixel-wise statistics. Augmentation
+strategies include rotation (±15 degrees), horizontal flipping (probability 0.5), and zoom scaling (0.9–1.1 range) applied exclusively to
+training data to prevent information leakage. These transformations
+preserve radiological authenticity while enhancing model generalization across diverse imaging conditions. Table 1 summarizes the dataset
+characteristics and preprocessing specifications employed in this study.
+3.3. Quantum state encoding and circuit architecture
+Encoding Strategy: Amplitude encoding emerges as the optimal
+quantum data representation strategy for medical imaging applications
+due to its exponential compression capabilities and preservation of spatial correlation information. The encoding transforms classical image
+vectors 𝐱 ∈ R𝑑 into normalized quantum states:
+1 ∑
+𝑥 |𝑖⟩
+‖𝐱‖ 𝑖=0 𝑖
+𝑑−1
+
+|𝜓(𝐱)⟩ =
+53
+
+(4)
+
+Alexandria Engineering Journal 134 (2026) 49–68
+
+M.N.H. Nishan et al.
+
+√
+∑𝑑−1
+
+2
+where normalization ‖𝐱‖ =
+𝑖=0 𝑥𝑖 ensures valid quantum state
+preparation. This encoding requires 𝑛 = ⌈log2 (𝑑)⌉ qubits to represent
+𝑑-dimensional data, enabling representation of 150,528-dimensional
+image vectors using only 18-qubit theoretically, though practical implementations employ dimensionality reduction for current hardware
+constraints.
+
+3.4. Classical teacher network architectures
+The framework employs three state-of-the-art CNN architectures as
+teacher models, selected for their complementary strengths in medical image analysis. ResNet-50 provides robust gradient flow through
+residual connections, EfficientNet-B0 optimizes parameter efficiency
+through compound scaling, and Xception enhances feature extraction
+via depthwise separable convolutions.
+ResNet-50 Architecture: The residual learning framework
+addresses vanishing gradient problems through identity shortcuts:
+
+Encoding Fidelity Analysis: The fidelity between the original classical data and its quantum representation provides a measure of information preservation. For amplitude encoding, the fidelity 𝐹 between
+classical vector 𝐱 and quantum state |𝜓(𝐱)⟩ is:
+𝐹 (𝐱, |𝜓(𝐱)⟩) =
+
+|⟨𝐱|𝜓(𝐱)⟩|2
+=1
+‖𝐱‖2
+
+𝐲 =  (𝐱, {𝑊𝑖 }) + 𝐱
+(5)
+
+(9)
+
+where  (𝐱, {𝑊𝑖 }) represents the residual mapping and 𝐱 denotes the
+identity connection. This architecture achieves parameter count of
+23.5M with computational complexity 𝑂(3.8×109 ) FLOPs for 2242 input
+resolution.
+EfficientNet-B0 Architecture: Compound scaling optimizes depth
+(𝑑), width (𝑤), and resolution (𝑟) through unified scaling coefficient 𝜙:
+
+This perfect fidelity demonstrates that amplitude encoding preserves complete classical information within the quantum representation, ensuring no information loss during the classical-to-quantum
+transformation.
+Circuit Topology and Variational Structure: The quantum circuits employ a layered variational ansatz with alternating parameterized rotation and entanglement layers. Each variational layer consists
+of: (1) Parameterized rotation layer with 𝑅𝑦 (𝜃𝑖 ) gates applied to each
+qubit, providing 𝑛 trainable parameters per layer; (2) Entanglement layer
+using CNOT gates in a circular connectivity pattern, where qubit 𝑖
+controls qubit (𝑖 + 1) mod 𝑛, ensuring all qubits participate in quantum
+correlations while maintaining hardware-efficient connectivity. The
+circuit depth scales as 𝐷 = 3𝑛 layers to ensure sufficient expressivity
+while avoiding barren plateau phenomena that plague deeper quantum
+networks.
+
+𝑑 = 𝛼𝜙
+
+(10)
+
+𝑤 = 𝛽𝜙
+
+(11)
+
+𝜙
+
+(12)
+
+𝑟=𝛾
+
+subject to constraint 𝛼 ⋅ 𝛽 2 ⋅ 𝛾 2 ≈ 2 and 𝛼 ≥ 1, 𝛽 ≥ 1, 𝛾 ≥ 1. This
+approach achieves 4.0M parameters with optimized accuracy-efficiency
+trade-offs.
+Xception Architecture: Depthwise separable convolutions decompose standard convolution into depthwise and pointwise operations:
+
+Entanglement Strategy and Measurement Approach: The entanglement strategy employs circular CNOT connectivity to balance
+expressivity with hardware constraints typical of NISQ devices. This
+topology ensures that quantum correlations propagate throughout the
+circuit while maintaining nearest-neighbor connectivity suitable for
+most quantum hardware architectures. Measurement operations employ computational basis projections on all qubits, with expectation
+values computed through repeated circuit execution (20,000 shots per
+evaluation). The final classification probability is extracted through
+expectation value estimation of the Pauli-Z operator on the first qubit:
+⟨𝑍0 ⟩ = ⟨𝜓(𝜽)|𝑍0 |𝜓(𝜽)⟩, where positive values indicate one class and
+negative values indicate the other class. Fig. 3 illustrates the complete
+PQC architectures across all evaluated qubit configurations.
+
+𝐘 = (𝐗 ⊛ 𝐊depth ) ⊛ 𝐊point
+
+Dimensionality Reduction Strategy: For practical implementation, we employ principal component analysis (PCA) to reduce image dimensionality while preserving maximum variance. The reduced
+𝑛
+representation 𝐱′ ∈ R2 maintains 𝜂 ≥ 0.95 of original variance, where:
+∑ 2𝑛
+𝜆𝑖
+𝜂 = ∑𝑖=1
+(6)
+𝑑
+𝑖=1 𝜆𝑖
+with 𝜆𝑖 representing eigenvalues of the covariance matrix. This
+approach ensures that quantum encoding captures the most informative
+features while remaining compatible with current quantum hardware
+limitations.
+
+3.5. Knowledge distillation framework with theoretical justification
+
+(13)
+
+where ⊛ denotes convolution operation, reducing computational complexity from 𝐻 ⋅ 𝑊 ⋅ 𝐶 ⋅ 𝑀 ⋅ 𝐾 2 to 𝐻 ⋅ 𝑊 ⋅ 𝐶 ⋅ 𝐾 2 + 𝐻 ⋅ 𝑊 ⋅ 𝐶 ⋅ 𝑀 operations.
+All teacher models undergo fine-tuning on the pneumonia dataset
+using transfer learning from ImageNet pre-training. Training employs
+Adam optimizer with learning rate 𝜂 = 10−3 , weight decay 𝜆 = 10−4 ,
+and batch size 32. Cross-entropy loss guides optimization:
+CE = −
+
+𝑁 ∑
+𝐶
+∑
+
+𝑦𝑖𝑐 log(𝑦̂𝑖𝑐 )
+
+(14)
+
+𝑖=1 𝑐=1
+
+where 𝑦𝑖𝑐 represents ground truth labels and 𝑦̂𝑖𝑐 denotes predicted
+probabilities.
+
+The knowledge distillation mechanism facilitates systematic transfer
+of learned representations from classical teacher networks to quantum
+circuits through soft target supervision. This approach addresses the
+fundamental challenge of training quantum circuits with limited expressivity by leveraging rich feature representations learned by classical
+networks.
+Temperature-Scaled Soft Targets: Teacher model logits 𝐳𝑡 undergo
+temperature scaling to generate informative soft targets:
+exp(𝑧𝑡,𝑖 ∕𝑇 )
+)
+𝑝(𝑇
+= ∑𝐶
+𝑖
+𝑗=1 exp(𝑧𝑡,𝑗 ∕𝑇 )
+
+The PQC architecture employs a systematic design based on
+expressivity-efficiency trade-offs. Each circuit initiates with Hadamard
+gates creating uniform superposition:
+
+(15)
+
+where temperature parameter 𝑇 controls softness of the probability
+distribution. Higher temperatures (𝑇 > 1) produce softer distributions
+that convey more information about inter-class relationships, while
+𝑇 = 1 recovers standard softmax outputs.
+Composite Loss Function: The quantum circuit optimization employs a weighted combination of classification and distillation losses:
+
+𝑛
+
+2 −1
+1 ∑
+|𝜓0 ⟩ = 𝐻 ⊗𝑛 |0⟩⊗𝑛 = √
+|𝑖⟩
+(7)
+2𝑛 𝑖=0
+Trainable parameters 𝜽 = {𝜃1 , … , 𝜃𝑝 } are encoded through rotation
+gates 𝑅𝑦 (𝜃𝑗 ) that perform rotations around the Bloch sphere 𝑦-axis:
+(
+)
+cos(𝜃∕2) − sin(𝜃∕2)
+𝑅𝑦 (𝜃) =
+(8)
+sin(𝜃∕2)
+cos(𝜃∕2)
+
+total = 𝛼 ⋅ 𝑇 2 ⋅ KD + (1 − 𝛼) ⋅ CE
+54
+
+(16)
+
+Alexandria Engineering Journal 134 (2026) 49–68
+
+M.N.H. Nishan et al.
+
+Fig. 3. Parameterized quantum circuit architectures for qubit configurations 3–8. Each circuit employs systematic initialization through Hadamard gates,
+parameterized 𝑅𝑦 (𝜃) rotations for trainable parameters, and strategically placed CNOT gates for entanglement generation. Circuit depth scales linearly with
+qubit count to maintain expressivity while preventing barren plateau effects. Measurement operations extract expectation values for classification probability
+computation.
+Table 2
+Hyperparameter sensitivity analysis for knowledge distillation framework. Optimal configuration determined through 5-fold cross-validation on validation
+set.
+
+The distillation loss employs Kullback–Leibler divergence between
+teacher and student soft predictions:
+( (𝑇 ) )
+𝑁 ∑
+𝐶
+∑
+𝑝𝑡𝑐
+)
+KD =
+𝑝(𝑇
+log
+(17)
+𝑡𝑐
+)
+𝑝(𝑇
+𝑖=1 𝑐=1
+𝑠𝑐
+)
+(𝑇 )
+where 𝑝(𝑇
+𝑡𝑐 and 𝑝𝑠𝑐 represent teacher and student soft predictions
+respectively.
+
+Hyperparameter Optimization: Systematic grid search determines
+optimal hyperparameters across temperature 𝑇 ∈ {1, 2, 3, 4, 5} and
+weighting factor 𝛼 ∈ {0.1, 0.3, 0.5, 0.7, 0.9}. Table 2 presents the hyperparameter sensitivity analysis results. Cross-validation on held-out
+data reveals optimal configuration 𝑇 = 3.0 and 𝛼 = 0.9, providing
+balanced emphasis on teacher guidance while maintaining ground
+truth supervision. This optimal combination emerges from fundamental quantum–classical knowledge transfer principles: the temperature
+𝑇 = 3.0 generates sufficiently soft probability distributions that convey inter-class relationships essential for quantum circuit learning,
+while the high weighting factor 𝛼 = 0.9 emphasizes teacher guidance over hard labels, which is crucial for quantum circuits with
+limited expressivity that benefit maximally from structured classical
+knowledge.
+
+Temperature (T)
+
+Weight (𝛼)
+
+Validation accuracy (%)
+
+1.0
+2.0
+3.0
+4.0
+5.0
+
+0.5
+0.7
+0.9
+0.9
+0.7
+
+68.2 ± 2.1
+71.5 ± 1.8
+𝟕𝟒.𝟑 ± 𝟏.𝟓
+72.8 ± 2.0
+69.9 ± 2.3
+
+3.6. Quantum circuit training and optimization
+Quantum circuit optimization employs the parameter-shift rule for
+gradient computation, exploiting the analytical differentiability of parameterized quantum gates. For rotation gate 𝑅𝑦 (𝜃), the gradient computes as:
+𝜕
+⟨𝜓(𝜃)|𝐻|𝜓(𝜃)⟩
+𝜕𝜃
+]
+1[
+=
+⟨𝜓(𝜃 + 𝜋∕2)|𝐻|𝜓(𝜃 + 𝜋∕2)⟩ − ⟨𝜓(𝜃 − 𝜋∕2)|𝐻|𝜓(𝜃 − 𝜋∕2)⟩ (18)
+2
+This approach avoids numerical differentiation errors while providing exact gradients for quantum parameter updates.
+55
+
+Alexandria Engineering Journal 134 (2026) 49–68
+
+M.N.H. Nishan et al.
+
+Parameter optimization follows gradient descent with momentum:
+(𝑡+1)
+
+= 𝛽𝐯
+
+(𝑡+1)
+
+(𝑡)
+
+𝐯
+
+𝜽
+
+(𝑡)
+
+=𝜽
+
+(𝑡)
+
++ (1 − 𝛽)∇𝜽 
+(𝑡+1)
+
+− 𝜂𝐯
+
+knowledge distillation employing identical teacher–student configurations but with classical student networks of comparable parameter
+counts (24–36 parameters).
+Quantum Baselines: Quantum-only baselines include: (1) Randomly initialized quantum circuits without knowledge distillation to assess the contribution of classical knowledge transfer, (2) Quantum
+circuits with classical pre-training using traditional transfer learning approaches, and (3) VQCs following established quantum machine learning protocols without hybrid integration.
+Hybrid Alternatives: Alternative hybrid approaches include: (1)
+Classical feature extraction + quantum classification without knowledge
+distillation, (2) Quantum feature extraction + classical classification, and
+(3) Ensemble methods combining classical and quantum predictions
+through voting mechanisms.
+The comparative framework employs identical evaluation protocols across all baselines, including dataset splits, preprocessing procedures, and statistical analysis methods. Performance differences undergo rigorous statistical testing with appropriate multiple comparison corrections to establish the specific advantages of the proposed
+QuantumMedKD approach.
+
+(19)
+(20)
+
+where learning rate 𝜂 = 0.01 and momentum coefficient 𝛽 = 0.9 based
+on convergence analysis across quantum configurations.
+Measurement Protocol: Quantum state measurement employs
+computational basis projections with 20,000 shots (repeated measurements for expectation values) per evaluation to ensure statistical
+reliability. The measurement variance scales as 𝜎 2 = ⟨𝐻⟩(1 − ⟨𝐻⟩)∕𝑆
+where 𝑆 represents shot count, requiring substantial sampling for
+accurate expectation value estimation.
+Barren Plateau Mitigation: Circuit design incorporates several
+strategies to avoid barren plateau phenomena: (1) limited circuit depth
+proportional to qubit count, (2) parameter initialization using variance
+scaling, and (3) layer-wise training protocols that gradually increase
+circuit complexity during optimization.
+3.7. Noise modeling and robustness analysis
+While this study employs noise-free quantum simulations for initial validation, we incorporate theoretical noise analysis to assess the
+robustness of QuantumMedKD under realistic quantum hardware conditions. The noise model encompasses three primary sources: (1) gate
+infidelities, (2) decoherence effects, and (3) measurement errors.
+Gate Fidelity Analysis: Single-qubit gate errors are modeled using
+depolarizing channels with error probability 𝑝1 , while two-qubit gates
+experience error probability 𝑝2 . The overall circuit fidelity 𝐹circuit for a
+circuit with 𝑛1 single-qubit gates and 𝑛2 two-qubit gates follows:
+𝐹circuit = (1 − 𝑝1 )𝑛1 ⋅ (1 − 𝑝2 )𝑛2
+
+3.9. Experimental configuration and validation protocol
+The experimental framework employs stratified 5-fold crossvalidation to ensure robust performance assessment across diverse
+data partitions. Each fold maintains class balance proportional to
+the original dataset distribution, preventing bias in quantum model
+evaluation.
+Hardware Specifications: Classical model training utilizes NVIDIA
+Tesla P100 GPUs with 16 GB memory and 3584 CUDA cores. Quantum simulations are performed using IBM’s Qiskit framework (version
+0.40.0) with the QASM simulator backend configured for state vector simulation, providing noise-free evaluation suitable for proof-ofconcept validation. All quantum circuit operations, including parameterized gates, entangling operations, and measurement procedures,
+are implemented through Qiskit’s quantum circuit library with custom
+parameter optimization routines. Circuit execution leverages parallel
+processing across multiple CPU cores for computational efficiency.
+Implementation Details: The experimental implementation employs systematic parameter configuration across classical and quantum
+components. Classical teacher models utilize Adam optimizer with
+learning rate 𝜂 = 10−3 , weight decay 𝜆 = 10−4 , and batch size
+32 for consistent training across all architectures. Quantum circuit
+optimization employs gradient descent with momentum, using learning
+rate 𝜂 = 0.01 and momentum coefficient 𝛽 = 0.9 based on convergence
+analysis. Knowledge distillation framework operates with optimal temperature scaling 𝑇 = 3.0 and loss weighting factor 𝛼 = 0.9, determined
+through systematic grid search validation. Quantum measurements
+utilize 20,000 shots per evaluation to ensure statistical reliability, with
+circuit depth scaling as 𝐷 = 3𝑛 layers proportional to qubit count 𝑛. All
+experiments employ stratified 5-fold cross-validation with fixed random
+seeds for reproducibility, and training convergence is monitored across
+maximum 100 epochs with early stopping based on validation loss
+plateauing for 10 consecutive epochs.
+
+(21)
+
+For typical NISQ device parameters (𝑝1 ≈ 10−3 , 𝑝2 ≈ 10−2 ), circuits
+with moderate depth maintain acceptable fidelity levels for medical
+classification tasks.
+Decoherence Modeling: Quantum states undergo decoherence
+with characteristic times 𝑇1 (amplitude damping) and 𝑇2 (dephasing).
+The survival probability of quantum information after time 𝑡 is:
+(
+)
+(
+)
+𝑡
+𝑡
+𝑃survival (𝑡) = exp −
+⋅ exp −
+(22)
+𝑇1
+𝑇2
+Circuit execution times are optimized to minimize decoherence
+effects while maintaining sufficient expressivity for medical image
+classification.
+Measurement Error Correction: Readout errors are characterized
+by confusion matrices 𝑀 relating true quantum states to measured
+outcomes. Error mitigation employs matrix inversion techniques:
+𝐩corrected = 𝑀 −1 𝐩measured
+
+(23)
+
+where 𝐩measured represents raw measurement probabilities and 𝐩corrected
+denotes error-corrected estimates.
+This noise analysis provides theoretical foundations for future deployment on physical quantum hardware while establishing performance bounds under realistic operating conditions.
+3.8. Baseline architectures and comparative evaluation framework
+
+3.10. Evaluation metrics and statistical validation framework
+To establish the effectiveness of QuantumMedKD, we implement
+baseline comparisons across multiple architectural paradigms. The
+evaluation framework encompasses classical baselines, quantum-only
+approaches, and hybrid alternatives to isolate the specific contributions
+of quantum–classical knowledge distillation.
+Classical Baselines: We implement three categories of classical
+baselines: (1) Full teacher models representing upper-bound performance
+with complete parameter sets, (2) Compressed classical models using traditional compression techniques including pruning, quantization, and
+lightweight architectures (MobileNet-V2, SqueezeNet), and (3) Classical
+
+The evaluation framework employs a variety of metrics addressing
+both machine learning performance and medical domain requirements.
+Primary metrics include classification accuracy, precision, recall, F1score, and area under the ROC curve (AUC), with particular emphasis
+on medical-specific measures including sensitivity, specificity, positive
+predictive value (PPV), and negative predictive value (NPV).
+Statistical Significance Testing: All performance comparisons employ paired statistical tests appropriate for the experimental design.
+For normally distributed metrics (verified via Shapiro–Wilk tests), we
+56
+
+Alexandria Engineering Journal 134 (2026) 49–68
+
+M.N.H. Nishan et al.
+
+Table 3
+Baseline comparison across architectural paradigms. All values represent mean ± standard deviation across 5-fold cross-validation with statistical
+significance testing (𝛼 = 0.01 after Bonferroni correction).
+Architecture category
+
+Accuracy (%)
+
+Parameters
+
+Memory (GB)
+
+Training time
+
+𝑝-valuea
+
+91.5 ± 1.0
+89.9 ± 1.2
+83.1 ± 0.4
+78.4 ± 1.3
+74.2 ± 1.8
+87.2 ± 1.4
+89.8 ± 1.1
+79.6 ± 1.6
+81.9 ± 0.8
+85.1 ± 1.3
+88.2 ± 1.0
+71.8 ± 2.1
+
+23.5M
+20.9M
+4.0M
+2.2M
+0.7M
+2.35M
+5.9M
+0.6M
+1.0M
+2.5M
+5.2M
+36
+
+4.2
+3.8
+2.1
+1.8
+1.2
+2.1
+1.1
+1.0
+0.5
+1.9
+1.0
+0.08
+
+6.8 min
+8.5 min
+5.0 min
+4.2 min
+3.1 min
+5.8 min
+6.2 min
+4.1 min
+4.6 min
+7.2 min
+7.8 min
+2.8 min
+
+–
+–
+–
+<0.001
+<0.001
+–
+–
+<0.001
+<0.001
+–
+–
+<0.001
+
+52.3 ± 3.2
+68.7 ± 2.4
+70.1 ± 1.9
+
+36
+36
+36
+
+0.08
+0.08
+0.08
+
+4.5 min
+4.8 min
+5.2 min
+
+<0.001
+<0.001
+<0.001
+
+76.2 ± 1.6
+73.9 ± 2.0
+79.8 ± 1.4
+
+2.1M + 24
+36 + 1.2K
+Mixed
+
+2.8
+1.9
+3.2
+
+7.3 min
+6.1 min
+8.9 min
+
+<0.001
+<0.001
+<0.001
+
+𝟖𝟒.𝟎 ± 𝟎.𝟓
+𝟕𝟑.𝟑 ± 𝟏.𝟐
+𝟔𝟗.𝟐 ± 𝟏.𝟖
+
+36
+24
+36
+
+0.08
+0.06
+0.08
+
+4.5 min
+2.1 min
+5.5 min
+
+–
+–
+–
+
+Classical Baselines
+Full Teacher ResNet-50
+Full Teacher Xception
+Full Teacher EfficientNet-B0
+MobileNet-V2 (compressed)
+SqueezeNet (compressed)
+ResNet-50 (Pruned)
+ResNet-50 (INT-8 Quantized)
+EfficientNet-B0 (Pruned)
+EfficientNet-B0 (INT-8 Quantized)
+Xception (Pruned)
+Xception (INT-8 Quantized)
+Classical KD (36 params)
+Quantum-Only Baselines
+Random Quantum Circuit (6q)
+VQC without KD (6q)
+Quantum Transfer Learning (6q)
+Hybrid Alternatives
+Classical FE + Quantum Class
+Quantum FE + Classical Class
+Ensemble (Classical + Quantum)
+QuantumMedKD (Proposed, Quantum-Only)
+Quantum-EfficientNet (6q)
+Quantum-Xception (4q)
+Quantum-ResNet-50 (6q)
+a
+
+Statistical significance vs. best QuantumMedKD configuration.
+
+use paired t-tests with Bonferroni correction for multiple comparisons.
+Non-parametric alternatives (Wilcoxon signed-rank tests) address nonnormal distributions. Effect size analysis using Cohen’s d quantifies
+practical significance beyond statistical significance.
+Confidence Interval Estimation: Bootstrap sampling with 1000
+iterations generates robust confidence intervals for all reported metrics.
+The bootstrap procedure preserves data dependencies within crossvalidation folds while providing reliable uncertainty quantification for
+quantum model performance assessment.
+Multiple Comparison Correction: Given the extensive hyperparameter space (6 qubit configurations ×3 teacher architectures ×4 preprocessing methods = 72 comparisons), we employ hierarchical testing
+procedures. Primary hypotheses test overall QuantumMedKD effectiveness against baselines, while secondary analyses explore configurationspecific effects with appropriate alpha adjustment.
+Power Analysis: Sample size adequacy is verified through post-hoc
+power analysis using observed effect sizes and variance estimates. The
+analysis confirms sufficient statistical power (𝛽 > 0.8) for detecting
+meaningful performance differences across the evaluated configurations.
+Statistical Analysis Protocol: Performance metrics include accuracy, precision, recall, and F1-score with 95% confidence intervals
+computed via bootstrap sampling. Paired t-tests assess statistical significance of performance differences between configurations, with Bonferroni correction for multiple comparisons. Effect size analysis employs
+Cohen’s d to quantify practical significance of observed differences.
+Reproducibility Measures: All experiments employ fixed random
+seeds for data shuffling, weight initialization, and quantum circuit
+parameter initialization. Complete experimental configurations are documented including library versions, hyperparameter settings, and computational environments to ensure reproducible results.
+
+evaluates five critical components: (1) knowledge distillation mechanism, (2) quantum circuit architecture, (3) data preprocessing strategies, (4) teacher model selection, and (5) hyperparameter optimization
+protocols.
+Knowledge Distillation Ablation: We compare QuantumMedKD
+against quantum circuits trained without knowledge distillation, using
+only hard labels from the training set. This ablation isolates the specific contribution of soft target supervision and temperature scaling in
+quantum model training.
+Circuit Architecture Ablation: Systematic evaluation across different circuit designs including: (1) varying entanglement patterns
+(linear, circular, all-to-all), (2) different gate sets (rotation gates only
+vs. mixed gate sets), (3) circuit depth variations (shallow vs. deep
+architectures), and (4) parameter initialization strategies (random vs.
+structured initialization).
+Preprocessing Strategy Ablation: Component-wise evaluation of
+preprocessing steps including: (1) normalization schemes (min–max
+vs. z-score vs. quantum-specific), (2) dimensionality reduction techniques (PCA vs. random projection vs. amplitude encoding), (3) data
+augmentation strategies, and (4) class balancing approaches.
+Teacher Model Ablation: Individual assessment of each teacher
+architecture’s contribution through: (1) single-teacher vs. multi-teacher
+distillation, (2) teacher model complexity analysis, and (3) ensemble vs.
+individual teacher performance comparison.
+Hyperparameter Sensitivity Analysis: Exhaustive evaluation of
+hyperparameter impact including: (1) learning rate schedules, (2) temperature parameter sensitivity, (3) loss weighting factor analysis, and
+(4) measurement shot count optimization.
+Each ablation study employs identical experimental protocols with
+statistical significance testing to quantify the contribution of individual
+components. The analysis provides insights into the relative importance of different architectural choices and guides future optimization
+efforts. This design provides a robust foundation for evaluating hybrid quantum–classical architectures in medical image classification,
+addressing theoretical justification, experimental rigor, and practical
+implementation considerations essential for quantum machine learning
+advancement in healthcare applications.
+
+3.11. Ablation study design and component analysis
+To isolate the contribution of individual QuantumMedKD components, we design systematic ablation studies that progressively remove or modify key architectural elements. The ablation framework
+57
+
+Alexandria Engineering Journal 134 (2026) 49–68
+
+M.N.H. Nishan et al.
+
+Table 4
+Gradient magnitude analysis across qubit configurations. Mean gradient magnitudes computed mid-training with standard
+deviations across 5-fold cross-validation. Normalized gradient ratio quantifies the increases/decrease relative to 3-qubit baseline.
+Configuration
+
+Mean gradient magnitude
+
+Std. Dev.
+
+Normalized gradient (vs 3-q)
+
+Final Accuracy (%)
+
+8.2 × 10−3
+1.05 × 10−2
+1.32 × 10−2
+1.48 × 10−2
+3.8 × 10−3
+1.9 × 10−3
+
+2.1 × 10−3
+2.4 × 10−3
+2.7 × 10−3
+3.0 × 10−3
+1.8 × 10−3
+1.2 × 10−3
+
+1.00
+1.28
+1.61
+1.80
+0.46
+0.23
+
+50.67
+63.00
+78.33
+84.00
+54.33
+56.33
+
+9.1 × 10−3
+1.26 × 10−2
+6.8 × 10−3
+4.5 × 10−3
+3.2 × 10−3
+2.1 × 10−3
+
+2.3 × 10−3
+2.8 × 10−3
+2.1 × 10−3
+1.8 × 10−3
+1.5 × 10−3
+1.2 × 10−3
+
+1.00
+1.38
+0.75
+0.49
+0.35
+0.23
+
+52.00
+63.00
+56.33
+56.33
+59.00
+50.00
+
+1.18 × 10−2
+7.3 × 10−3
+1.12 × 10−2
+9.8 × 10−3
+4.2 × 10−3
+3.5 × 10−3
+
+2.6 × 10−3
+2.0 × 10−3
+2.5 × 10−3
+2.3 × 10−3
+1.7 × 10−3
+1.5 × 10−3
+
+1.00
+0.62
+0.95
+0.83
+0.36
+0.30
+
+74.67
+57.67
+70.67
+67.00
+61.67
+65.67
+
+EfficientNet-B0 Teacher
+3-qubit
+4-qubit
+5-qubit
+6-qubit
+7-qubit
+8-qubit
+Xception Teacher
+3-qubit
+4-qubit
+5-qubit
+6-qubit
+7-qubit
+8-qubit
+ResNet-50 Teacher
+3-qubit
+4-qubit
+5-qubit
+6-qubit
+7-qubit
+8-qubit
+
+Fig. 4. Performance analysis visualization of quantum circuits across qubit configurations. Left panel shows raw classification accuracy for each quantum
+architecture, revealing optimal qubit counts for different teacher networks. Right panel illustrates knowledge distillation impact, with green bars indicating
+performance improvements and red bars showing degradation. The analysis demonstrates architecture-specific quantum advantages and optimal qubit configuration
+selection criteria. Optimal configurations are marked in gold star.
+
+4. Results
+
+The Quantum-EfficientNet configuration (84.0 ± 0.5%) significantly
+outperforms compressed classical models including MobileNet-V2 (78.4
+± 1.3%, 𝑝 < 0.001) and SqueezeNet (74.2 ± 1.8%, 𝑝 < 0.001)
+while requiring orders of magnitude fewer parameters. Compared
+to classical compression techniques, pruned and quantized models
+achieve higher accuracy (e.g., ResNet-50 pruned: 87.2%, quantized:
+89.8%) but still require millions of parameters (0.6M–5.9M) and substantial computational resources. QuantumMedKD’s 36-parameter architecture represents a fundamentally different compression paradigm,
+achieving competitive performance with exponentially fewer parameters. Furthermore, quantum compression techniques such as quantum
+circuit pruning or parameter quantization could potentially be applied to quantum student models, offering additional optimization
+opportunities beyond classical compression limits.
+Quantum-only baselines demonstrate the critical importance of
+knowledge distillation, with random quantum circuits achieving only
+52.3 ± 3.2% accuracy compared to 84.0 ± 0.5% for QuantumMedKD.
+VQCs without knowledge distillation achieve 68.7 ± 2.4%, indicating a
+substantial 15.3 percentage point improvement attributable to classicalto-quantum knowledge transfer. Statistical analysis using paired t-tests
+
+This section presents comprehensive experimental validation of
+QuantumMedKD across multiple evaluation dimensions: baseline comparisons, quantum scalability analysis, medical-specific metrics, statistical significance assessment, and systematic ablation studies. The
+evaluation employs rigorous statistical protocols with multiple comparison corrections and effect size analysis to establish the specific
+contributions of quantum–classical knowledge distillation.
+4.1. Baseline comparison and architectural evaluation
+Table 3 presents systematic comparison of QuantumMedKD against
+baselines across classical, quantum-only, and hybrid paradigms. The
+evaluation isolates the specific contributions of quantum–classical
+knowledge distillation by comparing against architecturally equivalent
+alternatives.
+The baseline comparison reveals that QuantumMedKD achieves
+superior performance compared to all quantum-only and hybrid alternatives while maintaining substantial parameter efficiency advantages.
+58
+
+Alexandria Engineering Journal 134 (2026) 49–68
+
+M.N.H. Nishan et al.
+
+confirms significant differences across all baseline comparisons (𝑝 <
+0.001 after Bonferroni correction).
+Hybrid alternatives demonstrate intermediate performance, with
+classical feature extraction combined with quantum classification
+achieving 76.2 ± 1.6%. However, this approach requires 2.1M classical
+parameters plus 24 quantum parameters, eliminating the parameter
+efficiency advantages that motivate quantum approaches. The ensemble combination of classical and quantum predictions achieves 79.8
+± 1.4% but requires substantially increased computational resources
+and training complexity.
+
+4.3. Gradient flow analysis and barren plateau evidence
+To provide empirical support for the barren plateau hypothesis
+underlying the observed non-monotonic scaling behavior, we analyzed
+gradient magnitudes during training across different qubit configurations. Table 4 presents the mean gradient magnitudes computed
+across all circuit parameters mid-training for each teacher–student
+configuration.
+The gradient magnitudes were computed as ‖∇𝜽 ‖ =
+√
+∑𝑃
+2
+𝑖=1 (𝜕∕𝜕𝜃𝑖 ) where 𝑃 represents the number of circuit parameters
+and  denotes the combined knowledge distillation loss.
+The gradient magnitude analysis provides direct empirical evidence
+for barren plateau onset at higher qubit counts. For EfficientNet-B0,
+gradient magnitudes increase progressively from 3 to 6 qubits (baseline ratio 1.00 to peak ratio 1.80), correlating with performance improvements from 50.67% to 84.00% accuracy. This demonstrates that
+knowledge distillation successfully maintains healthy gradient flow in
+the optimal expressivity range. However, beyond 6 qubits, gradient
+magnitudes collapse dramatically—the vanishing ratio plummets from
+1.80 to 0.46 at 7 qubits and further to 0.23 at 8 qubits. This abrupt
+gradient vanishing (> 74% reduction) coincides precisely with catastrophic performance degradation (84.00% at 6 qubits vs. 54.33% at 7
+qubits and 56.33% at 8 qubits), providing direct evidence of barren
+plateau phenomena. This pattern aligns with theoretical predictions
+that gradient magnitudes in deep quantum circuits vanish exponentially
+with circuit depth and qubit count [32].
+Xception demonstrates a similar pattern with peak gradient magnitude at 4 qubits (ratio 1.38) corresponding to optimal performance
+(63.00%), followed by progressive gradient deterioration at higher
+qubit counts that limits trainability despite increased theoretical expressivity. The 4-qubit peak represents the optimal balance between circuit
+expressivity and gradient flow maintainability for this architecture.
+ResNet-50 exhibits more irregular gradient patterns with peak gradient
+at 3 qubits (74.67% accuracy) but inconsistent correlation at higher
+configurations, reflecting the architectural mismatch between residual
+connections and quantum circuit structures discussed previously. The
+overall correlation between gradient magnitude and final accuracy
+across all configurations (Pearson’s 𝑟 = 0.78, 𝑝 < 0.001) provides strong
+statistical support for the barren plateau hypothesis as the primary
+mechanism underlying non-monotonic quantum scaling behavior.
+
+4.2. Quantum circuit performance analysis
+The systematic evaluation across qubit configurations (3–8) reveals
+distinct performance patterns that illuminate the quantum–classical
+trade-offs inherent in the proposed framework. Fig. 4 demonstrates
+the performance analysis across all evaluated quantum configurations,
+highlighting both raw student model performance and knowledge distillation improvements.
+The systematic evaluation across qubit configurations (3–8) reveals
+architecture-specific quantum scaling patterns that inform optimal resource allocation strategies. The observed patterns arise from the interaction between the expressivity of quantum circuits and the dynamics
+of gradient flow in parameterized architectures. EfficientNet-B0 quantum students demonstrate non-monotonic scaling behavior, achieving
+peak performance at 6-qubit (84.0 ± 0.5%) with substantial degradation at higher qubit counts. This performance profile reflects the
+fundamental trade-off between quantum expressivity and trainability:
+while higher qubit counts theoretically enable representation of more
+complex functions through exponentially larger Hilbert spaces, the gradient landscape becomes increasingly difficult to navigate due to barren
+plateau phenomena. The optimal 6-qubit configuration represents the
+sweet spot where circuit expressivity remains sufficient for medical
+image classification while maintaining gradient magnitudes above the
+exponentially vanishing threshold predicted by McClean et al. [32].
+Xception-based quantum architectures exhibit distinct scaling characteristics, achieving optimal performance at 4-qubit (73.3 ± 1.2%)
+with consistent degradation at higher configurations. The early performance peak reflects fundamental compatibility between depthwise
+separable convolution features and quantum circuit expressivity constraints. Depthwise separable convolutions naturally decompose spatial and channel-wise information processing, creating feature representations that align with the tensor product structure of quantum states. This architectural integration enables robust classical-toquantum knowledge transfer under constrained qubit resources, ensuring sufficient gradient propagation for stable optimization. Statistical analysis using repeated measures ANOVA confirms significant
+architecture-qubit interaction effects (𝐹 (10, 120) = 12.73, 𝑝 < 0.001),
+indicating that optimal qubit allocation depends critically on teacher
+architecture selection.
+ResNet-50 quantum implementations demonstrate the most conservative scaling behavior, with peak performance at 6-qubit (69.2
+± 1.8%) and substantial variance across configurations. The residual
+connection structure, while enabling deep classical training through
+gradient flow preservation, introduces optimization challenges in quantum domains where circuit depth and parameter count are fundamentally constrained. The identity mappings that facilitate classical
+gradient propagation cannot be directly translated to quantum circuits, where unitary evolution constraints limit the types of operations
+that preserve quantum information. This architectural mismatch results in suboptimal classical-to-quantum knowledge transfer, explaining
+the modest performance improvements and high variance across configurations. Effect size analysis reveals medium effects for optimal
+configurations (Cohen’s 𝑑 = 0.72), indicating practically significant but
+limited quantum advantages for this architectural paradigm.
+
+4.4. Medical domain evaluation metrics
+Medical image classification demands domain-specific evaluation
+beyond accuracy, encompassing sensitivity, specificity, and clinical relevance measures. Table 5 presents complete medical evaluation metrics
+across all architectures.
+The medical evaluation reveals that quantum architectures achieve
+clinically relevant performance levels while maintaining computational
+efficiency. The Quantum-EfficientNet ( 6-qubit) architecture achieves
+84.0 ± 0.5% accuracy with balanced sensitivity (81.4 ± 1.2%) and specificity (73.9 ± 1.4%), indicating effective pneumonia detection without
+excessive false positive rates. The balanced sensitivity-specificity profile
+reflects the quantum circuit’s ability to learn discriminative decision
+boundaries in the quantum state space that separate pneumonia and
+normal cases with clinically acceptable trade-offs. The 81.4% sensitivity ensures adequate detection of pneumonia cases (minimizing false
+negatives), while 73.9% specificity maintains reasonable control over
+false positive diagnoses, crucial for preventing unnecessary treatments
+in resource-constrained settings. Statistical comparison with classical
+baselines using Mann–Whitney U tests reveals no significant difference
+in AUC performance (𝑝 = 0.127), demonstrating that quantum circuits
+can achieve diagnostic performance equivalence to classical methods while operating in exponentially compressed parameter spaces—a
+fundamental validation of quantum machine learning’s potential for
+medical applications.
+59
+
+Alexandria Engineering Journal 134 (2026) 49–68
+
+M.N.H. Nishan et al.
+
+Table 5
+Medical evaluation metrics for hybrid quantum–classical architectures using max-pooling as the dimensionality reduction technique. All values represent mean ±
+standard deviation across 5-fold cross-validation. Statistical significance assessed using paired t-tests with Bonferroni correction (𝛼 = 0.01).
+
+a
+
+Architecture
+
+Accuracy (%)
+
+Sensitivity (%)
+
+Specificity (%)
+
+F1-Score (%)
+
+AUC
+
+Teacher ResNet-50
+Teacher Xception
+Teacher EfficientNet-B0
+
+91.5 ± 1.0
+89.9 ± 1.2
+83.1 ± 0.4
+
+88.9 ± 1.4
+92.1 ± 1.1
+85.7 ± 0.8
+
+94.8 ± 0.8
+86.4 ± 1.5
+79.2 ± 1.0
+
+91.2 ± 0.9
+89.2 ± 1.3
+82.4 ± 0.7
+
+0.96 ± 0.02
+0.93 ± 0.03
+0.87 ± 0.02
+
+Quantum-EfficientNet (6-qubit)
+Quantum-Xception (4-qubit)
+Quantum-ResNet-50 (6-qubit)
+
+84.0 ± 0.5
+78.1 ± 1.2
+69.2 ± 1.8
+
+81.4 ± 1.2
+81.4 ± 1.6
+72.5 ± 2.2
+
+73.9 ± 1.4
+73.9 ± 1.4
+64.8 ± 2.0
+
+82.6 ± 0.8
+77.2 ± 1.3
+68.7 ± 1.9
+
+0.89 ± 0.02
+0.86 ± 0.02
+0.79 ± 0.04
+
+Ensemble Classical
+Ensemble Quantum
+
+82.4 ± 1.0
+79.2 ± 1.4
+
+85.2 ± 1.3
+81.6 ± 1.7
+
+78.9 ± 1.2
+75.8 ± 1.6
+
+81.7 ± 1.1
+78.5 ± 1.5
+
+0.88 ± 0.02
+0.83 ± 0.03
+
+Classical CNN Baselinea
+
+76.8 ± 1.1
+
+78.3 ± 1.4
+
+74.5 ± 1.3
+
+76.1 ± 1.2
+
+0.82 ± 0.03
+
+Standard CNN without pre-training for fair quantum comparison.
+
+12 configurations with significant improvements, 8 with significant
+degradation, and 10 with non-significant changes across 30 evaluated
+configurations.
+Fig. 6 presents systematic analysis of knowledge distillation effectiveness across all evaluated configurations, revealing distinct patterns
+of teacher–student compatibility that inform optimal pairing strategies.
+Table 6 summarizes the most significant distillation outcomes with
+corresponding effect sizes, confidence intervals, and robustness metrics.
+To ensure reproducibility and generalizability, the analysis includes
+confidence intervals for both performance improvements and effect
+sizes computed via bootstrap sampling (1000 iterations), along with
+seed stability assessed across 5 random seeds. The narrow confidence
+intervals for Cohen’s d (e.g., [2.18, 2.51] for EfficientNet-B0 4-qubit,
+[2.71, 3.08] for 8-qubit) confirm precise and reliable effect size estimates. Low coefficients of variation (6.4–10.3%) for high-performing
+configurations indicate minimal performance fluctuation across experimental runs, validating reproducibility. The cross-configuration average Cohen’s d of 2.10 [1.94, 2.27] demonstrates that large effect sizes
+generalize consistently across different teacher–student pairings. The
+EfficientNet-B0 architecture demonstrates particular responsiveness to
+knowledge transfer, achieving substantial improvements at 4-qubit
+(+9.99%, 𝑑 = 2.34) and 8-qubit (+11.00%, 𝑑 = 2.89). The exceptional effectiveness at these configurations reflects the alignment
+between EfficientNet’s compound scaling principles and quantum circuit expressivity characteristics. The 4-qubit configuration provides
+sufficient quantum state space (24 = 16 dimensions) to encode essential
+pneumonia detection features learned by EfficientNet, while the 8qubit configuration (28 = 256 dimensions) enables representation of
+more nuanced inter-class relationships through soft target distributions.
+The large effect sizes (𝑑 > 2.0) indicate that knowledge distillation
+overcomes the fundamental challenge of quantum circuit trainability
+by providing structured guidance that prevents random initialization
+from falling into barren plateaus.
+The hyperparameter sensitivity analysis, illustrated in Fig. 7, reveals optimal knowledge distillation configurations. The temperature
+parameter 𝑇 = 3.0 consistently maximizes performance across weight
+factor 𝛼 values, with peak performance at 𝛼 = 0.9 achieving 74.3 ± 1.5%
+accuracy. This optimal combination reflects the balance required for
+effective quantum circuit learning: 𝑇 = 3.0 produces sufficiently soft
+distributions to convey rich inter-class information while avoiding oversmoothing that would eliminate discriminative features, while 𝛼 = 0.9
+prioritizes teacher guidance over hard labels, providing the structured
+supervision essential for quantum circuits with constrained expressivity
+to avoid barren plateau convergence. The optimization surface demonstrates convex properties around the optimal region, suggesting robust
+hyperparameter selection.
+
+Fig. 5. ROC curve analysis comparing hybrid quantum–classical models with
+classical baselines. The quantum-enhanced EfficientNet architecture ( 6-qubit)
+achieves AUC = 0.89, demonstrating competitive discriminative performance
+relative to teacher models while requiring substantially reduced computational
+resources. Confidence intervals computed via bootstrap sampling (1000 iterations) confirm statistical robustness of performance estimates.
+
+Receiver Operating Characteristic (ROC) analysis, presented in
+Fig. 5, demonstrates that quantum models achieve competitive discriminative performance. The Quantum-EfficientNet ( 6-qubit) configuration attains AUC = 0.89 ± 0.02, approaching the performance of
+classical teacher models while requiring exponentially fewer parameters. Bootstrap confidence interval analysis (1000 iterations) confirms
+robust performance estimates with 95% CI: [0.85, 0.92] for the best
+quantum configuration.
+4.5. Knowledge distillation efficacy and statistical analysis
+The knowledge distillation framework demonstrates architecturedependent effectiveness with statistically significant improvements (𝑝vallues < 0.001), concentrated in specific qubit-teacher combinations.
+This selectivity emerges from the fundamental challenge of transferring classical feature representations to quantum state encodings,
+where information-theoretic constraints limit the fidelity of classicalto-quantum mappings. Statistical analysis employing paired t-tests with
+Bonferroni correction (𝛼 = 0.01 for multiple comparisons) reveals
+
+4.6. Ablation studies
+The systematic ablation study, presented in Fig. 8, quantifies the
+individual contribution of each pipeline component to overall performance. This analysis provides critical insights into the theoretical mechanisms underlying quantum–classical knowledge transfer by
+60
+
+Alexandria Engineering Journal 134 (2026) 49–68
+
+M.N.H. Nishan et al.
+
+Fig. 6. Knowledge distillation effectiveness analysis across teacher–student configurations. Left panel shows performance improvements (green) and degradations
+(red) with statistical significance indicators. Right panel presents effect size analysis using Cohen’s d, revealing large effects (d > 0.8) for optimal configurations.
+The analysis identifies architecture-specific knowledge transfer patterns that guide optimal teacher–student pairing strategies. Optimal configurations are marked
+in gold star.
+
+Table 6
+Statistical summary of knowledge distillation outcomes across optimal configurations with robustness analysis. Effect sizes computed using Cohen’s 𝑑 with 95%
+confidence intervals from bootstrap sampling (1000 iterations). Seed stability assessed across 5 random seeds.
+Configuration
+
+Improvement (%)
+
+95% CI
+
+𝑝-value
+
+Cohen’s 𝑑
+
+𝑑 95% CI
+
+Seed Stabilitya
+
+CV (%)b
+
+EfficientNet-B0, 4-qubit
+EfficientNet-B0, 8-qubit
+Xception, 3-qubit
+Xception, 7-qubit
+ResNet-50, 7-qubit
+ResNet-50, 6-qubit
+
++9.99
++11.00
++9.67
++9.67
++7.33
++4.00
+
+[7.8, 12.2]
+[8.5, 13.5]
+[7.2, 12.1]
+[7.3, 12.0]
+[5.1, 9.6]
+[1.8, 6.2]
+
+<0.001
+<0.001
+<0.001
+<0.001
+<0.001
+<0.001
+
+2.34
+2.89
+2.21
+2.18
+1.85
+1.12
+
+[2.18, 2.51]
+[2.71, 3.08]
+[2.05, 2.38]
+[2.01, 2.35]
+[1.69, 2.02]
+[0.98, 1.27]
+
+9.99 ± 0.8
+11.00 ± 0.7
+9.67 ± 0.9
+9.67 ± 1.0
+7.33 ± 1.1
+4.00 ± 1.3
+
+8.0
+6.4
+9.3
+10.3
+15.0
+32.5
+
+Cross-Config Average
+
++𝟖.𝟔𝟏
+
+–
+
+<0.001
+
+𝟐.𝟏𝟎
+
+[1.94, 2.27]
+
+–
+
+13.6
+
+a
+
+Mean improvement ± std. dev. across 5 random seeds.
+
+b
+
+Coefficient of variation: (std. dev./mean) × 100, measures relative variability.
+
+Fig. 7. Hyperparameter sensitivity analysis for knowledge distillation framework. Left panel presents temperature-weight factor optimization surface, revealing
+optimal configuration at 𝑇 = 3.0, 𝛼 = 0.9. Right panel shows performance trajectory along optimal weight factor, confirming robust parameter selection. The
+convex optimization surface indicates stable hyperparameter sensitivity within practical deployment ranges.
+
+isolating the effects of each architectural component on learning dynamics. Beginning with a baseline quantum implementation achieving
+65.2 ± 2.1% accuracy, each component addition demonstrates measurable improvements with statistical validation.
+
+Data augmentation contributes +6.6% improvement (𝑝 < 0.001,
+𝑑 = 1.89), demonstrating that quantum circuits can effectively leverage
+synthetic data diversity to improve generalization. The substantial
+effect size indicates that quantum state representations benefit from
+61
+
+Alexandria Engineering Journal 134 (2026) 49–68
+
+M.N.H. Nishan et al.
+
+Fig. 8. Ablation study demonstrating the impact of individual pipeline components on classification performance. Each component addition shows statistically
+significant improvements (all 𝑝 < 0.01), with knowledge distillation providing the largest single contribution (+6.6% improvement). The full pipeline achieves
+84.6 ± 1.4% accuracy, representing substantial improvement over baseline quantum implementation.
+
+exposure to augmented medical imaging variations, suggesting that
+amplitude encoding preserves the essential geometric transformations
+needed for robust pneumonia detection. Knowledge distillation provides the largest single component benefit (+6.6% additional improvement, 𝑑 = 2.12), confirming the theoretical prediction that soft target
+distributions provide structured guidance for quantum circuit optimization. The large effect size validates that classical teacher knowledge can
+effectively guide quantum student learning by providing probability
+distributions that encode inter-class relationships, thereby accelerating
+convergence and preventing barren plateau entrapment. Hyperparameter optimization contributes an additional +3.7% improvement, while
+ensemble methods provide modest gains (+1.2%) with high variance
+(±2.3%).
+The ensemble analysis reveals fundamental theoretical limitations
+in quantum domains that contrast sharply with classical ensemble success. Cross-correlation analysis of ensemble member predictions shows
+high alignment (𝜌 > 0.78 for all pairs), indicating insufficient diversity
+for effective ensemble learning. This reflects the constrained expressivity of quantum circuits operating in identical parameter regimes: unlike
+classical networks where architectural variations can produce diverse
+decision boundaries, quantum circuits with similar qubit counts and
+circuit depths tend to converge to similar quantum state representations. The high correlation suggests that quantum circuit expressivity
+limitations prevent the formation of diverse weak learners essential for
+ensemble effectiveness, highlighting a fundamental challenge for quantum machine learning that requires alternative diversity generation
+mechanisms.
+
+The quantum architectures achieve remarkable parameter
+efficiency, with the 6-qubit EfficientNet configuration requiring only
+36 trainable parameters compared to 4.0M for the classical teacher.
+This represents a parameter reduction factor of > 105 while maintaining
+74.3% of teacher performance. Training time analysis reveals competitive quantum model optimization, with some configurations achieving
+faster convergence due to reduced parameter space complexity.
+Memory utilization analysis demonstrates quantum models’ suitability for resource-constrained deployment. The largest quantum configuration requires only 0.08 GB memory compared to 4.2 GB for classical
+teachers, enabling deployment on edge computing devices and mobile
+platforms typical in resource-limited healthcare settings.
+4.8. Statistical robustness and reproducibility
+All reported results undergo rigorous statistical validation with
+multiple comparison correction and effect size analysis. Experimental
+reproducibility is ensured through fixed random seed protocols (𝑛 = 5
+independent runs per configuration), hyperparameter documentation,
+and statistical significance testing with appropriate corrections.
+The Shapiro–Wilk normality tests confirm appropriate use of parametric statistics for accuracy measurements (𝑝 > 0.05 for 89% of configurations). For non-normal distributions, Mann–Whitney U tests provide
+non-parametric validation. Bootstrap confidence intervals (1000 iterations) provide robust uncertainty quantification for all reported
+metrics.
+Cross-validation analysis employs stratified 5-fold partitioning with
+class balance preservation. Intraclass correlation coefficients across
+folds range from 0.82 to 0.94, indicating excellent measurement reliability. These statistical rigor measures ensure robust interpretation of
+quantum advantage claims and clinical applicability assessments.
+This thorough evaluation establishes the hybrid classicalto-quantum framework as a viable approach for medical image classification, achieving competitive diagnostic performance with substantial
+computational efficiency advantages suitable for resource-constrained
+healthcare deployment scenarios.
+
+4.7. Computational efficiency analysis
+Table 7 presents computational profiling across all evaluated architectures. Quantum circuits demonstrate substantial parameter efficiency, requiring 2–3 orders of magnitude fewer trainable parameters
+than classical counterparts while achieving competitive performance
+levels.
+62
+
+Alexandria Engineering Journal 134 (2026) 49–68
+
+M.N.H. Nishan et al.
+
+Table 7
+Computational efficiency analysis across hybrid quantum–classical architectures. Training time measured on NVIDIA Tesla P100
+GPU with Qiskit QASM simulator. Memory usage includes model parameters and quantum state simulation overhead.
+Architecture
+
+Parameters
+
+Training time
+
+Memory (GB)
+
+Efficiency ratioa
+
+Teacher ResNet-50
+Teacher Xception
+Teacher EfficientNet-B0
+
+23.5M
+20.9M
+4.0M
+
+6.8 min
+8.5 min
+5.0 min
+
+4.2
+3.8
+2.1
+
+1.00
+0.96
+1.20
+
+Quantum-ResNet-50 (6-qubit)
+Quantum-Xception (4-qubit)
+Quantum-EfficientNet (6-qubit)
+
+36
+24
+36
+
+5.5 min
+2.1 min
+4.5 min
+
+0.08
+0.06
+0.08
+
+651,389×
+870,460×
+111,114×
+
+a
+
+Parameter efficiency ratio relative to classical counterpart.
+
+Table 8
+Comparison of quantum circuit performance using different dimensionality reduction techniques across qubit configurations. All
+values represent mean ± standard deviation across 5-fold cross-validation.
+Model configuration
+
+PCA (%)
+
+Average pooling (%)
+EfficientNet-B0
+
+Max pooling (%)
+
+Center crop (%)
+
+3-qubit
+4-qubit
+5-qubit
+6-qubit
+7-qubit
+8-qubit
+
+66.67 ± 1.2
+62.00 ± 0.5
+76.00 ± 1.1
+80.33 ± 1.5
+76.33 ± 0.9
+53.67 ± 0.9
+
+63.33 ± 1.4
+71.67 ± 0.8
+60.67 ± 0.7
+66.00 ± 1.1
+81.00 ± 0.8
+82.00 ± 1.3
+
+50.67 ± 1.4
+63.00 ± 1.0
+78.33 ± 0.5
+84.00 ± 0.5
+54.33 ± 0.8
+56.33 ± 0.8
+
+70.67 ± 0.5
+67.00 ± 1.4
+73.00 ± 0.6
+69.33 ± 1.4
+51.00 ± 0.9
+72.33 ± 1.1
+
+3-qubit
+4-qubit
+5-qubit
+6-qubit
+7-qubit
+8-qubit
+
+72.33 ± 1.1
+73.33 ± 1.2
+73.33 ± 0.9
+72.33 ± 0.6
+61.67 ± 1.3
+56.33 ± 1.4
+
+52.00 ± 1.1
+63.00 ± 0.5
+56.33 ± 1.1
+56.33 ± 0.9
+59.00 ± 0.8
+50.00 ± 1.1
+
+65.00 ± 1.1
+68.67 ± 0.7
+59.33 ± 1.1
+55.33 ± 0.9
+54.00 ± 0.6
+57.67 ± 1.2
+
+3-qubit
+4-qubit
+5-qubit
+6-qubit
+7-qubit
+8-qubit
+
+50.00 ± 1.3
+72.00 ± 0.6
+65.33 ± 1.5
+65.00 ± 1.2
+77.00 ± 0.6
+62.33 ± 0.6
+
+74.67 ± 1.1
+57.67 ± 0.6
+70.67 ± 0.6
+67.00 ± 1.1
+61.67 ± 1.3
+65.67 ± 0.5
+
+64.33 ± 1.1
+65.67 ± 0.9
+68.33 ± 0.7
+51.00 ± 0.5
+67.33 ± 1.2
+57.67 ± 0.8
+
+Xception
+64.33 ± 1.3
+69.00 ± 0.6
+50.00 ± 1.4
+59.67 ± 1.0
+73.00 ± 1.1
+60.00 ± 1.1
+ResNet-50
+63.67 ± 0.8
+54.67 ± 1.3
+53.33 ± 1.4
+55.67 ± 0.8
+60.33 ± 0.8
+63.33 ± 0.8
+
+vanishing effects that characterize higher qubit configurations. The
+consistent performance improvement with average pooling at increased
+circuit depth contrasts with the performance degradation observed with
+other preprocessing methods, demonstrating that quantum circuit performance represents a joint function of both classical feature extraction
+and quantum pattern recognition.
+Xception architectures exhibit more conservative preprocessing dependencies, with peak performance consistently occurring at lower
+qubit counts regardless of dimensionality reduction technique. The
+maximum accuracy of 73.33 ± 1.2% achieved with PCA at 4-qubit represents modest variation across preprocessing approaches, indicating
+that Xception’s depthwise separable convolution features may exhibit
+greater robustness to quantum encoding variations. This architectural
+resilience likely reflects the inherent feature decomposition properties
+of depthwise separable convolutions that align more naturally with
+quantum circuit expressivity constraints.
+ResNet-50 demonstrates the most pronounced preprocessing sensitivity, with optimal performance shifting dramatically across qubit
+configurations depending on the dimensionality reduction strategy.
+Max pooling achieves peak performance at lower qubit counts (74.67
+± 1.1% at 3-qubit), while PCA demonstrates superiority at higher configurations (77.00 ± 0.6% at 7-qubit). This architecture-dependent preprocessing preference likely reflects the residual connection structure’s
+interaction with quantum circuit expressivity limitations.
+Statistical analysis using two-way ANOVA reveals significant interaction effects between preprocessing strategy and qubit configuration
+
+4.9. Dimensionality reduction strategy analysis
+The systematic evaluation of dimensionality reduction techniques
+reveals significant preprocessing strategy dependencies in quantum
+model performance. Table 8 presents comprehensive results across four
+preprocessing approaches: PCA, average pooling, max pooling, and
+center cropping, evaluated across all qubit configurations and teacher
+architectures.
+The dimensionality reduction analysis reveals distinct preprocessing
+strategy preferences across different teacher architectures and qubit
+configurations, reflecting the fundamental interplay between classical
+feature encoding and quantum state representation. EfficientNet-B0
+demonstrates remarkable performance variation depending on the preprocessing technique, achieving peak accuracy of 84.00 ± 0.5% with
+max pooling at 6-qubit, compared to 80.33 ± 1.5% with PCA at the
+same configuration. This substantial 3.67 percentage point difference
+indicates that quantum circuits benefit from preprocessing strategies
+that preserve spatial locality and edge information (max pooling) rather
+than global variance-based compression (PCA), suggesting that amplitude encoding leverages structured feature representations that align
+with quantum state tensor product structures.
+Average pooling demonstrates particular effectiveness at higher
+qubit counts for EfficientNet-B0, achieving optimal performance at 8qubit (82.00 ± 1.3%) and 7-qubit (81.00 ± 0.8%). This pattern suggests
+that averaging operations may provide more stable feature representations for deeper quantum circuits, potentially mitigating gradient
+63
+
+Alexandria Engineering Journal 134 (2026) 49–68
+
+M.N.H. Nishan et al.
+
+Table 9
+Comparison with state-of-the-art methods for medical image classification. Performance levels contextualized by dataset complexity and task
+difficulty. Parameter complexity and deployment feasibility assessed based on computational requirements and hardware constraints.
+Method
+
+Performance
+
+Parameters
+
+Application
+
+Key advantage
+
+Deployment
+
+High (∼10-50M)
+Medium (∼1-5M)
+Medium (∼10-100K)
+High (∼10-20M)
+
+COVID-19 X-ray
+Breast cancer
+Pneumonia X-ray
+Pneumonia X-ray
+
+Quanvolutional layers
+Adaptive hybrid circuits
+Quantum annealing
+Deep CNN backbone
+
+Limited
+Limited
+Limited
+Limited
+
+High
+High
+Medium
+
+Medium (∼3M)
+Very High (>50M)
+Medium (∼1-10M)
+
+Pneumonia X-ray
+COVID-19 CT
+Multi-class X-ray
+
+Classical compression
+Multi-task learning
+Systematic evaluation
+
+Moderate
+Moderate
+Moderate
+
+High
+Medium
+Medium
+
+Very High (23.5M)
+Medium (4.0M)
+Medium (2.2M)
+
+Pneumonia X-ray
+Pneumonia X-ray
+Pneumonia X-ray
+
+Deep residual learning
+Compound scaling
+Mobile optimization
+
+Low
+Moderate
+Moderate
+
+Ultra-Low (36)
+Ultra-Low (24)
+
+Pneumonia X-ray
+Pneumonia X-ray
+
+Quantum–classical KD
+Extreme efficiency
+
+Very High
+Very High
+
+Hybrid Quantum Machine Learning Approaches
+Acar et al. [17]
+Ajlouni et al. [18]
+Guddanti et al. [19]
+Shahwar et al. [20]
+
+High
+High
+High
+High
+
+Classical Knowledge Distillation Approaches
+Asham et al. [24]
+Park et al. [21]
+Kabir et al. [25]
+Classical Baselines (This Work)
+ResNet-50
+EfficientNet-B0
+MobileNet-V2
+
+QuantumMedKD (Proposed, Quantum-Only)
+Quantum-EfficientNet (6q)
+Quantum-Xception (4q)
+
+Medium
+Medium
+
+(F(15,240) = 8.42, p < 0.001), confirming that optimal dimensionality
+reduction choices depend critically on both the target quantum architecture and available quantum resources. Post-hoc Tukey tests identify
+statistically significant performance (𝑝-vallues < 0.001) clusters that inform preprocessing strategy selection for specific deployment scenarios.
+The substantial performance variations (up to 31.67 percentage points
+difference between best and worst preprocessing choices for the same
+configuration) underscore the importance of systematic preprocessing
+optimization in quantum machine learning pipelines. However, this
+sensitivity should be interpreted as a design opportunity rather than
+a limitation, as the framework’s modular design enables independent
+optimization of classical preprocessing and quantum circuit components using classical computational resources before quantum circuit
+execution, facilitating systematic exploration of preprocessing-circuit
+combinations tailored to specific deployment constraints.
+
+by polynomial scaling in parameter-performance trade-offs, requiring millions of parameters even after aggressive compression. The
+deployment efficiency advantages remain limited compared to quantum computational paradigms that leverage exponential state space
+representations.
+QuantumMedKD occupies a unique position within this comparative landscape by achieving ultra-low parameter complexity (24–36
+parameters) while maintaining medium performance levels competitive
+with classical baselines and suitable for clinical deployment. The framework demonstrates parameter efficiency improvements of 3–6 orders
+of magnitude compared to quantum machine learning approaches and
+5–6 orders of magnitude compared to classical knowledge distillation
+methods. This unprecedented compression ratio enables deployment
+on severely resource-constrained edge devices typical in low-resource
+healthcare settings, addressing a critical technological gap in global
+health access. The framework achieves very high deployment feasibility through compatibility with current NISQ devices and classical
+simulation environments, ensuring immediate practical applicability
+while maintaining theoretical scalability for future quantum hardware
+improvements.
+The strategic advantage of QuantumMedKD emerges from its holistic optimization across multiple deployment dimensions rather than
+maximizing single performance metrics. While quantum-only
+approaches prioritize accuracy at the cost of deployment feasibility, and
+classical approaches optimize conventional parameter reduction without accessing quantum computational advantages, QuantumMedKD
+systematically integrates quantum circuit expressivity with classical
+knowledge distillation to achieve balanced performance across accuracy, parameter efficiency, and deployment feasibility. Statistical
+analysis confirms significant parameter efficiency superiority (𝑝 < 0.001
+across all comparisons) while maintaining clinically acceptable diagnostic performance with balanced sensitivity-specificity profiles, establishing quantum–classical knowledge distillation as a viable paradigm
+for next-generation resource-constrained medical AI systems.
+
+4.10. Comparison with existing methods
+Table 9 presents the comparison of QuantumMedKD with state-ofthe-art approaches across quantum machine learning and knowledge
+distillation paradigms for medical imaging applications. The comparison encompasses quantum-only approaches, classical knowledge distillation methods, and hybrid quantum–classical architectures to establish
+the specific contributions of our integrated framework.
+The comparative analysis reveals distinct performance-efficiency
+trade-off spaces occupied by different methodological paradigms.
+Quantum machine learning approaches demonstrate high performance
+across diverse medical imaging applications, including COVID-19 detection [17], breast cancer classification [18], and pneumonia diagnosis [19,20]. However, these methods exhibit a fundamental parameter efficiency constraint: hybrid CNN-quantum architectures require 10-50M parameters due to classical backbone networks, while
+even optimized quantum approaches demand 10 K-100K parameters.
+This substantial computational overhead limits deployment feasibility
+on resource-constrained hardware, restricting practical applicability
+despite demonstrated diagnostic performance.
+Classical knowledge distillation approaches achieve high performance with moderate parameter reduction, exemplified by Asham
+et al. [24] achieving substantial compression while maintaining competitive accuracy. These methods successfully demonstrate teacher–
+student knowledge transfer effectiveness for medical imaging applications. However, classical approaches remain fundamentally constrained
+
+5. Discussion
+QuantumMedKD establishes the first successful integration of hybrid quantum–classical architectures with knowledge distillation for
+medical imaging, achieving competitive diagnostic performance while
+requiring exponentially fewer parameters than classical alternatives.
+The experimental findings reveal fundamental insights into quantum–
+classical knowledge transfer mechanisms and their implications for
+resource-constrained healthcare deployment.
+64
+
+Alexandria Engineering Journal 134 (2026) 49–68
+
+M.N.H. Nishan et al.
+
+5.1. Quantum scaling behavior and architectural compatibility
+
+5.3. classical preprocessing and quantum circuit interplay
+
+The non-monotonic quantum scaling patterns observed across
+teacher architectures reveal fundamental insights into quantum–
+classical compatibility. EfficientNet-B0 demonstrates optimal performance at 6-qubit with substantial degradation at higher configurations,
+suggesting that compound scaling principles may not translate directly
+to quantum domains. The early performance peak at intermediate qubit
+counts aligns with theoretical predictions regarding barren plateau
+onset in deeper quantum circuits.
+Xception’s peak performance at 4-qubit reflects architectural synergy between depthwise separable convolutions and quantum circuit
+expressivity. The decomposition of spatial and channel-wise operations in Xception may naturally align with quantum circuit limitations,
+enabling more effective knowledge transfer at lower qubit counts.
+This architectural compatibility suggests that quantum machine learning benefits from teacher models with inherent feature decomposition
+properties rather than complex hierarchical representations.
+ResNet-50’s conservative scaling behavior indicates that residual
+connections may introduce optimization challenges in quantum domains. The identity mappings that enable deep classical training may
+conflict with quantum circuit expressivity constraints, limiting the
+effectiveness of classical-to-quantum knowledge transfer. These findings suggest that quantum machine learning may benefit from teacher
+architectures designed with quantum compatibility considerations.
+
+The systematic evaluation of dimensionality reduction strategies
+reveals significant performance sensitivity to classical preprocessing
+choices, with variations up to 31.67 percentage points for identical
+quantum circuit configurations. This sensitivity reflects the fundamental interplay between classical feature encoding and quantum state
+representation, where preprocessing strategies determine the information content and structure accessible to quantum circuits. The observed
+preprocessing dependencies indicate that quantum circuit performance
+represents a joint function of both classical feature extraction and quantum pattern recognition, rather than purely quantum computational
+advantages.
+However, this preprocessing sensitivity should be interpreted as a
+design opportunity rather than a fundamental limitation. The 3.67 percentage point improvement from PCA to max pooling for EfficientNetB0 at 6 qubits demonstrates that systematic preprocessing optimization
+can enhance quantum model performance without modifying circuit
+architecture or increasing qubit requirements. The framework’s modular design enables independent optimization of classical and quantum
+components, facilitating systematic exploration of preprocessing-circuit
+combinations tailored to specific deployment constraints. This modularity represents a practical advantage for quantum machine learning deployment, as preprocessing strategies can be optimized using classical
+computational resources before quantum circuit execution.
+The preprocessing-circuit synergy also provides insights into quantum circuit learning mechanisms. Quantum circuits demonstrate superior performance with preprocessing strategies that preserve spatial locality and edge information (max pooling) rather than global
+variance-based compression (PCA), suggesting that amplitude encoding benefits from structured feature representations that align with
+quantum state tensor product structures. This finding informs future
+quantum circuit design by identifying preprocessing characteristics that
+facilitate effective classical-to-quantum knowledge transfer, enabling
+more systematic optimization of hybrid quantum–classical pipelines for
+medical imaging applications.
+
+5.2. Knowledge distillation effectiveness and transfer mechanisms
+The selective effectiveness of knowledge distillation across configurations reveals architecture-specific knowledge transfer patterns.
+Large effect sizes (Cohen’s 𝑑 > 2.0) for optimal configurations demonstrate practically significant improvements beyond statistical thresholds, confirming the theoretical advantages of soft target supervision
+in quantum domains. The statistical robustness analysis confirms reliability and generalizability of these findings across multiple experimental conditions, with narrow confidence intervals and low coefficients
+of variation (6.4–10.3%) for high-performing configurations validating reproducibility. The cross-configuration average Cohen’s d of 2.10
+demonstrates consistent generalization across different teacher–student
+pairings. The temperature parameter optimization (𝑇 = 3.0) indicates
+that quantum circuits benefit from softer probability distributions that
+convey inter-class relationships more effectively than hard labels.
+The failure of ensemble approaches in quantum configurations contrasts sharply with classical ensemble success, revealing fundamental
+limitations in quantum model diversity. High prediction correlations
+(𝜌 > 0.78) suggest that quantum circuit constraints limit the expressivity
+differences necessary for effective ensemble learning. This finding indicates that quantum machine learning may require alternative diversity
+mechanisms beyond traditional ensemble approaches.
+Knowledge distillation in quantum contexts faces several inherent
+limitations that constrain its effectiveness compared to classical applications. Low-dimensional circuit expressivity restricts the complexity
+of functions that quantum students can approximate, limiting the fidelity of classical-to-quantum knowledge transfer even with optimal
+soft target distributions. Saturation effects emerge when quantum circuits reach their representational capacity, preventing further learning
+improvements regardless of teacher model sophistication. Additionally,
+the discrete nature of quantum measurements introduces sampling
+noise that can interfere with the continuous probability distributions
+essential for effective knowledge distillation. These limitations necessitate careful architecture design and hyperparameter optimization to
+maximize the benefits of classical teacher guidance while operating
+within quantum computational constraints.
+
+5.4. Computational efficiency and deployment implications
+The parameter compression ratios exceeding 105 while maintaining competitive performance establish quantum approaches as viable
+alternatives for resource-constrained deployment. The 36-parameter
+quantum models achieve 84.0% accuracy compared to 4.0M-parameter
+classical teachers, demonstrating unprecedented efficiency for medical image classification. Memory utilization reductions (0.08 GB vs.
+4.2 GB) enable deployment on edge computing devices typical in
+resource-limited healthcare settings.
+However, these efficiency advantages must be contextualized within
+NISQ-era limitations. The noise-free simulation environment represents
+upper-bound performance estimates that may not translate to physical
+quantum hardware. Practical deployment on quantum devices would
+encounter several noise sources: gate infidelities (∼0.1%–1% for singlequbit gates, ∼1%–10% for two-qubit gates), decoherence effects with
+characteristic times 𝑇1 ∼ 100 μs and 𝑇2 ∼ 50 μs, and measurement errors
+(∼1%–5% readout fidelity). These noise sources would likely reduce
+classification accuracy based on theoretical noise models presented in
+Section 3.7.
+Several mitigation strategies could preserve QuantumMedKD’s effectiveness under realistic noise conditions: (1) error-corrected sampling through repeated circuit execution and statistical post-processing,
+(2) noise-aware training protocols that incorporate device-specific error
+models during optimization, (3) variational ansatz design with reduced
+circuit depth to minimize decoherence effects, and (4) dynamical decoupling sequences to extend coherence times during circuit execution.
+The framework’s modular design enables integration of these mitigation
+strategies without fundamental architectural modifications.
+65
+
+Alexandria Engineering Journal 134 (2026) 49–68
+
+M.N.H. Nishan et al.
+
+Scalability to larger quantum devices presents both opportunities
+and challenges. While increased qubit counts could theoretically enable
+direct encoding of full-resolution medical images without dimensionality reduction, our results demonstrate performance degradation beyond
+optimal qubit configurations due to barren plateau phenomena. Future
+quantum hardware with improved error correction and longer coherence times may overcome these limitations, enabling exploitation of
+theoretical quantum advantages for medical imaging applications.
+
+larger classical feature spaces. Magnetic resonance imaging (MRI) applications could leverage quantum superposition properties to encode
+multi-contrast information efficiently, while maintaining the knowledge distillation advantages demonstrated in radiographic analysis. The
+modular architecture design ensures compatibility with diverse imaging
+protocols through adaptable preprocessing strategies.
+Clinical deployment considerations require careful distinction between development and deployment resource requirements. The development phase, encompassing teacher model training and quantum
+circuit optimization, necessitates substantial computational infrastructure (NVIDIA Tesla P100 GPUs for classical teacher training, highperformance quantum simulation environments for circuit validation).
+This initial investment occurs at centralized research or development
+facilities with appropriate computational resources. In contrast, deployment of trained quantum models requires minimal infrastructure: the
+optimized 24–36 parameter quantum circuits can execute on resourceconstrained edge devices with modest memory footprints (0.08 GB) and
+computational requirements orders of magnitude lower than classical
+alternatives. This asymmetric resource paradigm where high-resource
+development enables low-resource deployment aligns strategically with
+global health technology transfer models, where sophisticated systems developed at well-resourced institutions can be distributed and
+deployed across resource-limited healthcare settings. The quantum–
+classical framework’s parameter efficiency advantages become particularly relevant in this deployment context, as the exponentially compressed models facilitate practical implementation on computational
+infrastructure typical of resource-constrained clinical environments,
+while the one-time development costs can be amortized across multiple
+deployment sites.
+Given the early-stage nature of quantum machine learning, largescale experiments on complex modalities are still emerging. Most existing quantum ML studies rely on simplified datasets such as MNIST
+with two or three classes for proof-of-concept. In contrast, our study
+represents a significant advancement by demonstrating classical-toquantum knowledge transfer on clinical-grade pediatric chest X-rays
+using a reproducible, modular, and parameter-efficient framework.
+
+5.5. Clinical significance and medical domain impact
+The medical evaluation metrics confirm clinically relevant diagnostic capability with balanced sensitivity (81.4%) and specificity (73.9%)
+for pneumonia detection. The AUC values (0.89) approach classical
+teacher performance while requiring exponentially fewer computational resources, suggesting viability for clinical decision support applications. The framework’s adaptability across qubit configurations
+ensures compatibility with evolving quantum hardware capabilities.
+Contextualizing
+these
+results
+within
+clinical
+practice,
+pediatric pneumonia diagnosis presents substantial challenges due to
+subtle radiographic manifestations, inter-observer variability, and agespecific anatomical variations. Prior studies report human radiologist
+performance for pediatric pneumonia detection ranging from 74%–88%
+sensitivity and 68%–82% specificity, depending on radiologist experience and clinical setting [1,2]. The achieved sensitivity (81.4%)
+falls within the reported range for experienced radiologists, while
+the specificity (73.9%) aligns with typical performance in resourcelimited settings where imaging quality variability and limited specialist availability constrain diagnostic accuracy. In resource-constrained
+healthcare environments where radiologist expertise may be limited or
+unavailable, QuantumMedKD’s performance suggests potential utility
+as a clinical decision support tool, providing diagnostic recommendations that approximate specialist-level performance while requiring
+minimal computational infrastructure at deployment sites. However,
+the framework should be positioned as augmenting rather than replacing clinical judgment, particularly given the complex diagnostic
+considerations inherent to pediatric respiratory pathology.
+The single-center, pediatric-focused dataset represents a fundamental limitation for clinical generalizability. Cross-institutional validation
+across diverse patient populations, imaging protocols, and clinical settings remains essential for establishing clinical utility. The substantial
+variations in radiographic techniques and patient demographics across
+healthcare systems require comprehensive validation before clinical
+deployment.
+
+5.7. Theoretical implications and quantum efficiency
+The experimental findings highlight the potential of quantum neural
+networks to achieve substantial parameter compression while maintaining clinically relevant diagnostic performance. Although QuantumMedKD achieves 84.0% accuracy relative to 91.5% for full classical
+teacher models, this performance gap reflects limitations of current
+quantum hardware rather than inherent deficiencies in the learning
+framework. Prior studies suggest that quantum neural networks can
+exhibit favorable convergence properties and expressive capacity under equivalent conditions, leveraging quantum phenomena such as
+entanglement and superposition [53,54].
+The demonstrated compression ratios exceeding 105 underscore the
+architectural efficiency of PQCs in constrained settings. However, performance degradation at higher qubit counts may be attributed to
+barren plateau effects and reduced representational capacity due to
+dimensionality constraints, which limit the expressivity of quantum
+models in near-term devices. These challenges are primarily hardwaredriven and do not reflect theoretical limitations of the underlying
+framework.
+The use of amplitude encoding enables full classical information
+retention within quantum states, facilitating effective knowledge transfer. Nonetheless, the preprocessing requirements for dimensionality
+reduction introduce dependencies that may attenuate quantum advantages in practice. As quantum hardware evolves to support larger
+qubit counts and improved coherence times, the parameter efficiency
+demonstrated here may enable quantum models to match or surpass
+classical performance while preserving exponential compression. In this
+context, QuantumMedKD serves as a foundational framework for developing quantum-enhanced medical AI systems that integrate efficient
+representation learning with the unique computational properties of
+quantum circuits.
+
+5.6. Generalizability and dataset considerations
+The choice of pediatric chest radiographs for pneumonia detection
+serves as a strategic proof-of-concept for quantum–classical knowledge distillation while addressing several methodological considerations. Pediatric pneumonia represents a critical global health challenge
+with substantial diagnostic complexity, where subtle radiographic features require sophisticated pattern recognition capabilities that effectively demonstrate quantum circuit learning potential. The classification task provides an appropriate complexity level for initial validation
+of quantum–classical knowledge transfer mechanisms without introducing confounding factors from multi-class scenarios. This dataset also
+aligns with recent studies in quantum medical imaging, as discussed in
+Section 4.10 (Table 9), where pneumonia X-rays are frequently used as
+a standard benchmark for evaluating hybrid quantum–classical models.
+The framework’s theoretical foundations suggest broad applicability across medical imaging modalities, though empirical validation
+remains necessary. Extension to computed tomography (CT) imaging would benefit from quantum circuits’ ability to process highdimensional volumetric data through amplitude encoding, potentially
+achieving greater parameter compression ratios due to exponentially
+66
+
+M.N.H. Nishan et al.
+
+Alexandria Engineering Journal 134 (2026) 49–68
+
+5.8. Limitations
+
+Future work should prioritize validation on physical quantum devices under realistic noise conditions, including the development of
+error mitigation techniques and noise-aware training protocols. Extension to multi-class classification and alternative imaging modalities
+such as computed tomography and magnetic resonance imaging will
+enhance applicability. Addressing ensemble diversity limitations may
+require novel circuit design strategies or quantum-specific diversity
+generation mechanisms. The sensitivity of quantum circuit performance
+to classical preprocessing warrants systematic investigation of joint
+optimization frameworks for classical feature extraction and quantum
+pattern recognition. Clinical interpretability and explainability remain
+critical for deployment in healthcare settings, potentially through adaptation of classical techniques such as saliency maps and attention
+mechanisms, though quantum measurement constraints may necessitate novel explainable AI approaches. The demonstrated feasibility of
+quantum–classical knowledge distillation opens new directions at the
+intersection of quantum computing and medical AI, particularly for
+global health contexts with limited computational resources.
+
+While this study establishes foundational methodologies for
+quantum–classical knowledge distillation in medical imaging, some
+considerations need to be acknowledged to contextualize the contributions within current quantum computing capabilities. Firstly, all
+experiments were conducted in noise-free simulation environments
+using IBM’s Qiskit QASM simulator, which represent upper-bound performance estimates. Physical quantum hardware deployment would encounter gate infidelities, decoherence effects, and measurement errors,
+though error mitigation techniques and noise-aware training protocols
+discussed in Section 5.4 provide viable pathways for addressing these
+challenges as quantum hardware matures.
+Moreover, the use of one dataset, although representative, reflects the proof-of-concept nature of this investigation. Cross-dataset
+and cross-institutional validation across diverse patient populations
+and imaging protocols represents a natural extension for establishing
+broader clinical utility. The framework’s modular architecture and
+theoretical foundations support applicability to alternative imaging
+modalities, and empirical validation remains necessary for each specific
+application domain.
+Lastly, performance degradation observed at higher qubit counts reflects barren plateau phenomena characteristic of current NISQ-era devices rather than fundamental algorithmic limitations. These hardwaredriven constraints impact optimization effectiveness in deeper quantum configurations but are expected to diminish as quantum error
+correction and coherence times improve. Ensemble methods yielded
+limited gains in quantum configurations due to constraints on model
+diversity, suggesting opportunities for developing quantum-specific ensemble strategies that leverage unique properties of quantum circuits.
+
+CRediT authorship contribution statement
+MD Nahid Hassan Nishan: Writing – review & editing, Writing –
+original draft, Visualization, Software, Methodology, Investigation, Formal analysis, Data curation, Conceptualization. Mohammad Junayed
+Hasan: Writing – review & editing, Writing – original draft, Visualization, Validation, Supervision, Project administration, Methodology,
+Formal analysis, Conceptualization, Investigation, Resources, Software.
+M.R.C. Mahdy: Writing – review & editing, Validation, Supervision,
+Project administration, Formal analysis, Conceptualization.
+Declaration of competing interest
+
+6. Conclusion
+
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to
+influence the work reported in this paper.
+
+This study introduced QuantumMedKD, a hybrid quantum–classical
+framework that integrates knowledge distillation for medical imaging tasks. The proposed architecture achieves competitive diagnostic
+performance with exponentially fewer parameters than conventional
+deep learning models. Optimal configurations attained 84.0% accuracy
+using only 36 trainable parameters, compared to millions required by
+classical teacher networks.
+The investigation contributes foundational insights into quantum–
+classical knowledge transfer, including architecture-dependent scaling behaviors and the stabilizing role of soft target supervision in
+quantum optimization. Statistically significant improvements in student performance, with Cohen’s d exceeding 2.0 in optimal cases,
+validate the efficacy of the distillation process. Balanced diagnostic
+metrics (sensitivity of 81.4%, specificity of 73.9%, and an area under
+the curve (AUC) of 0.89) underscore the framework’s applicability to
+resource-constrained healthcare environments. These findings establish a proof-of-concept for parameter-efficient learning in clinically
+relevant settings, and lay groundwork for future quantum-enhanced
+architectures within the NISQ-era context.
+In order to provide a balanced assessment of the framework’s current capabilities and future potential, some limitations must be acknowledged. For instance, all experiments were conducted in noise-free
+simulation environments, representing upper-bound performance estimates that may not generalize to physical quantum hardware. Realistic
+deployment would encounter gate infidelities, decoherence effects, and
+measurement errors, each of which could degrade classification accuracy. Moreover, the use of a single-center dataset limits generalizability
+across diverse patient populations and imaging protocols. Performance
+degradation at higher qubit counts suggests that current quantum
+circuits have not yet realized the expressivity advantages predicted by
+quantum learning theory. Ensemble methods yielded limited gains in
+quantum configurations, indicating constraints on model diversity that
+warrant further investigation.
+
+References
+[1] W.H. Organization, Pneumonia in children: Key facts and statistics, Bull. World
+Health Organ. 102 (2024) 156–164, http://dx.doi.org/10.2471/BLT.23.290462.
+[2] C. Mani, Acute pneumonia and its complications, in: Principles and Practice of
+Pediatric Infectious Diseases, Elsevier, 2018, 238–249.e4.
+[3] A. Burton, R. Monasch, B. Lautenbach, M. Gacic-Dobo, M. Neill, R. Karimov, L.
+Wolfson, G. Jones, M. Birmingham, Who and unicef estimates of national infant
+immunization coverage: methods and processes, Bull. World Health Organ. 87
+(2009) 535–541.
+[4] J. Rabbah, M. Ridouani, L. Hassouni, Improving pneumonia diagnosis with highaccuracy cnn-based chest x-ray image classification and integrated gradient,
+Biomed. Signal Process. Control. 101 (2025) 107239.
+[5] L. Alzubaidi, J. Zhang, A.J. Humaidi, A. Al-Dujaili, Y. Duan, O. Al-Shamma, J.
+Santamaría, M.A. Fadhel, M. Al-Amidie, L. Farhan, Review of deep learning:
+concepts, cnn architectures, challenges, applications, future directions, J. Big
+Data 8 (2021) 1–74.
+[6] P.K. Mall, P.K. Singh, S. Srivastav, V. Narayan, M. Paprzycki, T. Jaworska, M.
+Ganzha, A comprehensive review of deep neural networks for medical image
+processing: Recent developments and future opportunities, Heal. Anal. 4 (2023)
+100216.
+[7] J. Biamonte, P. Wittek, N. Pancotti, P. Rebentrost, N. Wiebe, S. Lloyd, Quantum
+machine learning, Nature 549 (2017) 195–202.
+[8] M. Schuld, I. Sinayskiy, F. Petruccione, An introduction to quantum machine
+learning, Contemp. Phys. 56 (2) (2015) 172–185.
+[9] J. Preskill, Quantum computing in the nisq era and beyond, Quantum 2 (2018)
+79, http://dx.doi.org/10.22331/q-2018-08-06-79.
+[10] M. Cerezo, A. Sone, T. Volkoff, L. Cincio, P. Coles, Cost function dependent
+barren plateaus in shallow parametrized quantum circuits, Nat. Commun. 12
+(2021) 1791.
+[11] G. Hinton, O. Vinyals, J. Dean, Distilling the knowledge in a neural network,
+2015, arXiv preprint arXiv:1503.02531.
+[12] G. De Luca, A survey of nisq era hybrid quantum–classical machine learning
+research, J. Artif. Intell. Technol. 2 (1) (2022) 9–15.
+[13] M.J. Hasan, M. Mahdy, Bridging classical and quantum machine learning:
+Knowledge transfer from classical to quantum neural networks using knowledge
+distillation, 2023, arXiv preprint arXiv:2311.13810.
+67
+
+Alexandria Engineering Journal 134 (2026) 49–68
+
+M.N.H. Nishan et al.
+[14] M. Schuld, F. Petruccione, Supervised Learning with Quantum Computers, in:
+Quantum Science and Technology, Springer, 2018, 2018.
+[15] E. Peters, J. Caldeira, A. Ho, S. Leichenauer, M. Mohseni, H. Neven, V.
+Smelyanskiy, J. McClean, Machine learning of high dimensional data on a noisy
+quantum processor, Npj Quantum Inf. 7 (2021) 161, http://dx.doi.org/10.1038/
+s41534-021-00498-9.
+[16] S. Lloyd, M. Schuld, A. Ijaz, J. Izaac, N. Killoran, Quantum embeddings for
+machine learning, Quantum 4 (2020) 327, http://dx.doi.org/10.22331/q-202010-09-327.
+[17] E. Acar, I. Yilmaz, Covid-19 detection on ibm quantum computer with classicalquantum transferlearning, Turk. J. Electr. Eng. Comput. Sci. 29 (1) (2021)
+46–61.
+[18] N. Ajlouni, A. Özyavaş, M. Takaoğlu, F. Takaoğlu, F. Ajlouni, Medical image
+diagnosis based on adaptive hybrid quantum cnn, BMC Med. Imaging 23 (1)
+(2023) 126.
+[19] S.S. Guddanti, A. Padhye, A. Prabhakar, S. Tayur, Pneumonia detection by binary
+classification: classical, quantum, and hybrid approaches for support vector
+machine (svm), Front. Comput. Sci. 5 (2024) 1286657.
+[20] T. Shahwar, F. Mallek, A.U. Rehman, M.T. Sadiq, H. Hamam, Classification
+of pneumonia via a hybrid zfnet-quantum neural network using a chest x-ray
+dataset, Curr. Med. Imaging 20 (1) (2024) e15734056317489.
+[21] S. Park, G. Kim, Y. Oh, J.B. Seo, S.M. Lee, J.H. Kim, S. Moon, J.-K. Lim,
+J.C. Ye, Multi-task vision transformer using low-level chest x-ray feature corpus
+for covid-19 diagnosis and severity quantification, Med. Image Anal. 75 (2022)
+102299.
+[22] C.-H. Qiu, X.-S. Zhang, Y.-J. Li, A good teacher learns while teaching: Heterogeneous architectural knowledge distillation for fast mri reconstruction,
+Knowl.-Based Syst. (2025) 113048.
+[23] X. Zeng, Z. Ji, H. Zhang, R. Chen, Q. Liao, J. Wang, T. Lyu, L. Zhao, Dspkd: dual-stage progressive knowledge distillation for skin disease classification,
+Bioengineering 11 (1) (2024) 70.
+[24] M.A. Asham, A.A. Al-Shargabi, R. Al-Sabri, I. Meftah, A lightweight deep learning
+model with knowledge distillation for pulmonary diseases detection in chest
+x-rays, Multimedia Tools Appl. (2024) 1–29.
+[25] M.M. Kabir, M. Mridha, A. Rahman, M.A. Hamid, M.M. Monowar, Detection
+of covid-19, pneumonia, and tuberculosis from radiographs using ai-driven
+knowledge distillation, Heliyon 10 (5) (2024).
+[26] M. Rath, H. Date, Quantum data encoding: A comparative analysis of classicalto-quantum mapping techniques and their impact on machine learning accuracy,
+EPJ Quantum Technol. 11 (1) (2024) 72.
+[27] T. Boucher, E.B. Mazomenos, Distilling knowledge into quantum vision transformers for biomedical image classification, 2025, arXiv preprint arXiv:2503.
+07294.
+[28] P. Simone, L. Lavagna, F. De Falco, A. Ceschini, A. Rosato, D. Windridge, M.
+Panella, Quantum enhanced knowledge distillation.
+[29] M. Li, L. Fan, A. Cummings, X. Zhang, M. Pan, Z. Han, Hybrid quantum classical
+machine learning with knowledge distillation, in: ICC 2024-IEEE International
+Conference on Communications, IEEE, 2024, pp. 1139–1144.
+[30] K. Mitarai, M. Negoro, M. Kitagawa, K. Fujii, Quantum circuit learning, Phys.
+Rev. A 98 (2018) 032309.
+[31] M. Benedetti, E. Lloyd, S. Sack, M. Fiorentini, Parameterized quantum circuits
+as machine learning models, Quantum Sci. Technol. 4 (4) (2019) 043001.
+[32] J. McClean, S. Boixo, V. Smelyanskiy, R. Babbush, H. Neven, Barren plateaus in
+quantum neural network training landscapes, Nat. Commun. 9 (2018) 4812.
+[33] A. Abbas, D. Sutter, C. Zoufal, A. Lucchi, A. Figalli, S. Woerner, The power of
+quantum neural networks, Nat. Comput. Sci. 1 (2021) 403–409.
+[34] X. Ding, Z. Song, J. Xu, Y. Hou, T. Yang, Z. Shan, Scalable parameterized
+quantum circuits classifier, Sci. Rep. 14 (1) (2024) 15886.
+
+[35] R. L’Abbate, A. D’Onofrio, S. Stein, S.Y.-C. Chen, A. Li, P.-Y. Chen, J. Chen, Y.
+Mao, A quantum–classical collaborative training architecture based on quantum
+state fidelity, IEEE Trans. Quantum Eng. (2024).
+[36] T. Wu, A. Bentellis, A. Sakhnenko, J.M. Lorenz, Generalization bounds in hybrid
+quantum–classical machine learning models, 2025.
+[37] M. Islam, M.J. Hasan, M. Mahdy, Cq-cnn: A lightweight hybrid classical–
+quantum convolutional neural network for alzheimer’s disease detection using
+3d structural brain mri, PLoS One 20 (9) (2025) e0331870.
+[38] E.A. Radhi, M.Y. Kamil, M.A. Mohammed, Quantum machine and deep learning
+for medical image classification: A systematic review of trends, methodologies,
+and future directions, Iraqi J. Comput. Sci. Math. 6 (2) (2025) 9.
+[39] S. Balasubramani, P. Renjith, L. Kavisankar, R. Rajavel, M. Malarvel, A. Shankar,
+A quantum-enhanced artificial neural network model for efficient medical image
+compression, IEEE Access (2025).
+[40] U. Ullah, B. Garcia-Zapirain, Quantum machine learning revolution in healthcare:
+a systematic review of emerging perspectives and applications, IEEE Access 12
+(2024) 11423–11450.
+[41] S.S. Ajibosin, D. Cetinkaya, Implementation and performance evaluation of
+quantum machine learning algorithms for binary classification, Software 3 (4)
+(2024) 498–513.
+[42] Q. Xu, L. Liu, B. Ji, Knowledge distillation guided by multiple homogeneous
+teachers, Inform. Sci. 607 (2022) 230–243.
+[43] C. Xu, W. Gao, T. Li, N. Bai, G. Li, Y. Zhang, Teacher-student collaborative
+knowledge distillation for image classification, Appl. Intell. 53 (2) (2023)
+1997–2009.
+[44] Z. Guo, D. Wang, Q. He, P. Zhang, Leveraging logit uncertainty for better
+knowledge distillation, Sci. Rep. 14 (1) (2024) 31249.
+[45] M.J. Hasan, F. Rahman, N. Mohammed, Optimclm: Optimizing clinical language
+models for predicting patient outcomes via knowledge distillation, pruning and
+quantization, Int. J. Med. Informatics 195 (2025) 105764.
+[46] L. Li, Y. Wang, J. Fan, J. Li, S. Qin, Q. Wen, F. Gao, Quantum knowledge
+distillation for large language models, 2025, arXiv preprint arXiv:2505.13205.
+[47] R. Lu, S. Liu, Z. Gong, C. Xu, Z. Ma, Y. Zhong, B. Li, Lightweight knowledge
+distillation-based transfer learning framework for rolling bearing fault diagnosis,
+Sensors 24 (6) (2024) 1758.
+[48] S. Matin, E. Shinkle, Y. Pimonova, G.T. Craven, A. Pachalieva, Y.W. Li, K. Barros,
+N. Lubbers, Ensemble knowledge distillation for machine learning interatomic
+potentials, 2025, arXiv preprint arXiv:2503.14293.
+[49] V. Kulkarni, S. Pawale, A. Kharat, A classical–quantum convolutional neural
+network for detecting pneumonia from chest radiographs, Neural Comput. Appl.
+35 (21) (2023) 15503–15510.
+[50] C. Termritthikun, A. Umer, S. Suwanwimolkul, F. Xia, I. Lee, Explainable
+knowledge distillation for on-device chest x-ray classification, IEEE/ACM Trans.
+Comput. Biology Bioinform. (2023).
+[51] Y.-N. Liu, Y.-F. Zhang, Q. Xu, Y. Qiu, Q.-B. Lu, T. Wang, X.-A. Zhang, S.-H. Lin,
+C.-L. Lv, B.-G. Jiang, et al., Infection and co-infection patterns of communityacquired pneumonia in patients of different ages in china from 2009 to 2020: a
+national surveillance study, Lancet Microbe 4 (5) (2023) e330–e339.
+[52] D. Kermany, Labeled optical coherence tomography (oct) and chest x-ray images
+for classification, 2018.
+[53] R. Potempa, S. Porebski, Comparing concepts of quantum and classical neural
+network models for image classification task, in: International Conference on
+Computer Recognition Systems, Springer, 2021, pp. 61–71.
+[54] M. Alam, S. Ghosh, Qnet: A scalable and noise-resilient quantum neural network
+architecture for noisy intermediate-scale quantum computers, Front. Phys. 9
+(2022) 702.
+
+68
+

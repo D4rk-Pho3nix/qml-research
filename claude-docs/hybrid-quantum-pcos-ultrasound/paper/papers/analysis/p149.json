@@ -1,0 +1,7 @@
+{
+  "summary": "A hybrid quantum-classical convolutional network (QCCNN) predicts Parkinson's disease from speech and voice signals. PCA reduces dimensionality and a Gazelle optimization algorithm tunes the model. GOA scored 96.3 accuracy in 1 h 10 versus other optimizers; QCCNN took 214 µs versus 274 for CNN.",
+  "key_method": "Preprocessed UCI speech data goes through principal component analysis, then a quantum-classical convolutional network whose quantum layer outputs a classical array. The Gazelle optimization algorithm tunes it. Quantum variants of RFC, KNN, DTC and GNBC are timed against classical ones.",
+  "introduction": "Parkinson's disease is a progressive neurodegenerative disorder with motor and nonmotor features, caused by falling dopamine. It is hard to identify because clinical measurements are insufficient. Machine learning is proposed for early detection.",
+  "conclusion": "The QCCNN keeps CNN traits (convolutional locality, nonlinearity, deep structure) and detects Parkinson's patients from speech signals. PCA is applied before prediction, and the standard UCI dataset is used for evaluation. Ensemble models are said to exceed other techniques.",
+  "shortcomings": "Authors state no limits in the pack. Visible: quantum hardware versus simulation is not stated, yet speed gains are attributed to qubits. Dataset size, splits and validation are not shown. The abstract's cancer wording is inconsistent with the Parkinson's task, and the text is loosely written."
+}

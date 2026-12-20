@@ -1,0 +1,7 @@
+{
+  "summary": "Hybrid model combining HQCNN, BiLSTM and MobileNetV2 for skin cancer image classification. On 128x128 images it reached 97.7% training and 89.3% test accuracy, F1 of 89.81% and malignant-case recall of 94.33%. Resolution effects were also tested at 32x32.",
+  "key_method": "MobileNetV2 serves as feature extractor feeding an HQCNN with a BiLSTM. Images are preprocessed and resized to 32x32 and 128x128. Includes quantum circuit engineering, an ablation study, and comparison with HQCNN and HQCNN with BiLSTM baselines.",
+  "introduction": "Skin cancer, especially melanoma, needs early and accurate diagnosis, and traditional diagnostics make detection hard. Purely classical deep models are computationally expensive and data-hungry, while deeper quantum networks train poorly and lose stability. The authors therefore combine HQCNN, BiLSTM and MobileNetV2.",
+  "conclusion": "Adding MobileNetV2 raises test accuracy to 89.3% at 128x128, versus 84.17% for HQCNN and 83.83% for HQCNN with BiLSTM. The authors see potential in combining deep learning and quantum-inspired methods for medical imaging.",
+  "shortcomings": "Authors admit it used quantum simulators, not real devices, because of limited coherence and scalability, and that the computational efficiency of quantum neural networks needs more research. Visible: 97.7% training versus 89.3% test accuracy gap; one dataset; no external validation stated."
+}

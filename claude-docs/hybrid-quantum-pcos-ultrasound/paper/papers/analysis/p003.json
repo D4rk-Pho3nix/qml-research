@@ -1,0 +1,7 @@
+{
+  "summary": "Proposes MMFEDL-DPCOS for PCOS diagnosis from ovarian ultrasound: Gaussian filtering, fused deep features from five pretrained CNNs, and a regularized stacked autoencoder classifier. Reports 98.68% accuracy on a PCOS dataset, above existing models.",
+  "key_method": "Gaussian filtering for noise reduction; feature extraction by fusing InceptionResNetv2, EfficientNetV2B3, VGG16, ResNet-50 and Inception-V3; classification with a regularized stacked autoencoder (RSAE). Compared against existing models.",
+  "introduction": "not stated. Abstract: PCOS is a leading cause of female infertility; manual follicle counting under Rotterdam criteria is difficult, and classical image-processing plus ML pipelines are repetitive and less accurate, motivating deep learning.",
+  "conclusion": "MMFEDL-DPCOS combines Gaussian filtering, five-network feature fusion and RSAE classification, and reached 98.68% accuracy over existing models on the PCOS dataset.",
+  "shortcomings": "Authors admit dependence on a limited dataset and weak generalization across diverse populations. Future work: larger multi-institutional data, standardized imaging protocols, patient metadata. Visible: computational cost of five-backbone fusion is not stated in the pack."
+}

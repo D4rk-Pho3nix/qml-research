@@ -1,0 +1,29 @@
+1. Attention-guided lightweight deep learning architecture for classification of polycystic ovary syndrome from ultrasound images | DOI: 10.1016/j.ibmed.2026.100358
+2. A hybrid quantum–classical convolutional neural network with a quantum attention mechanism for skin cancer | DOI: 10.1038/s41598-025-31122-x
+3. Multilevel thresholding based follicle detection and classification of polycystic ovary syndrome from the ultrasound images using machine learning | DOI: 10.1007/s13198-021-01203-x
+4. A Hybrid Quantum-Classical Approach for Multi-Class Skin Disease Classification Using a 4-Qubit Model | DOI: 10.1109/access.2025.3581030
+5. A quantum convolutional network and ResNet (50)-based classification architecture for the MNIST medical dataset | DOI: 10.1016/j.bspc.2023.105560
+6. QuantumMedKD: A hybrid quantum–classical knowledge distillation framework for medical image analysis | DOI: 10.1016/j.aej.2025.12.007
+7. CystNet: An AI driven model for PCOS detection using multilevel thresholding of ultrasound images | DOI: 10.1038/s41598-024-75964-3
+8. Explainable AI Driven Lenet-Deep Maxout Network Based Polycystic Ovary Syndrome Detection Using Ultrasound Image | DOI: 10.1007/s42235-026-00916-8
+9. Feature fusion context attention gate UNet for detection of polycystic ovary syndrome | DOI: 10.1038/s41598-025-26314-4
+10. Hybrid classical–quantum Convolutional Neural Network for stenosis detection in X-ray coronary angiography | DOI: 10.1016/j.eswa.2021.116112
+11. An integrated adaptive bilateral filter-based framework and attention residual U-net for detecting polycystic ovary syndrome | DOI: 10.1016/j.dajour.2023.100366
+12. HyQ-Med: Sequential vs. Parallel Coupling of Parameterized Quantum Circuits in Hybrid Classical–Quantum Networks for Medical Image Classification | DOI: 10.1016/j.jer.2026.10.040
+13. Osteoarthritis Classification Using Hybrid Quantum Convolutional Neural Network | DOI: 10.1109/access.2025.3599679
+14. Federated hybrid quantum convolutional neural network for Alzheimer’s disease classification using magnetic resonance imaging | DOI: 10.1007/s40747-026-02499-7
+15. Artificial intelligence in ultrasound imaging for polycystic ovary syndrome (PCOS): methodological advances, bias, and clinical translation | DOI: 10.1186/s13048-026-02247-y
+16. Quantum ReLU activation for Convolutional Neural Networks to improve diagnosis of Parkinson’s disease and COVID-19 | DOI: 10.1016/j.eswa.2021.115892
+17. Quantum deep learning in Parkinson’s disease prediction using hybrid quantum–classical convolution neural network | DOI: 10.1007/s11128-024-04588-3
+18. On the complementarity of quantum and classical features: Adaptive hybrid quantum-classical feature fusion for breast cancer classification | DOI: 10.1016/j.artmed.2026.103600
+19. DC-UNet: Looking for follicles in the ovarian ultrasound images | DOI: 10.1016/j.fraope.2024.100149
+20. Quantum classical convolutional neural network using ResNet-18 and feature optimization for multiclass skin lesion classification | DOI: 10.1007/s44163-026-01384-z
+21. Feature–adaptive fusion in hybrid quantum–classical neural networks for robust biomedical image classification | DOI: 10.1007/s42484-026-00467-5
+22. Quantum–deep hybrid architecture combining VQCs and CNNs for multimodal healthcare signal and image processing | DOI: 10.1016/j.fraope.2026.100742
+23. Noise cancellation of polycystic ovarian syndrome ultrasound images using robust two-dimensional fractional fourier transform filter and VGG-16 model | DOI: 10.1007/s41870-024-01773-6
+24. PCOS detection from ovarian ultrasound images using feature fusion and hybrid classification approaches | DOI: 10.1007/s13755-026-00472-9
+25. Advanced holographic convolutional dense networks and Tangent runner optimization for enhanced polycystic ovarian disease classification | DOI: 10.1038/s41598-025-98873-5
+26. Recognition of Pneumonia Image Based on Improved Quantum Neural Network | DOI: 10.1109/access.2020.3044697
+27. QStat-PatchNet and QDyn-PatchNet: a static and a complexity-driven adaptive quantum patching with dynamic variational quantum circuits for breast cancer image classification | DOI: 10.1007/s11227-026-08866-y
+28. Hybrid quantum-classical convolutional neural networks for multiclass lung X-ray image classification | DOI: 10.1016/j.jrras.2026.102165
+29. Detection of polycystic ovarian syndrome using follicle recognition technique | DOI: 10.1016/j.gltp.2021.08.010

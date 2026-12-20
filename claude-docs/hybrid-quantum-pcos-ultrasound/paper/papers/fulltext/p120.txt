@@ -1,0 +1,726 @@
+Scientific Reports
+ARTICLE | Article in Press
+
+Benchmarking hybrid quantum-classical convolutional
+neural networks for multiclass brain tumour MRI
+classification
+Rashid Ansari · Vincent Lee · David Taniar
+Received: 28 September 2026 / Accepted: 25 November 2026
+© The Author(s) 2026
+
+Abstract
+Hybrid quantum-classical neural networks have shown promising results on simplified binary tasks, but their
+behaviour under more complex multiclass medical-image classification remains uncertain. Recent work reported
+improved performance of a quantum-classical-quantum convolutional neural network (QCQ-CNN) for brain
+MRI classification after reformulating an originally four-category dataset as a binary task. This study therefore
+benchmarked classical and quantum-enhanced convolutional architectures for four-class brain tumour MRI
+classification and examined whether the previously reported binary-task performance advantage was reproduced under a matched multiclass pilot setting. Brain MRI images representing glioma, meningioma, pituitary
+tumour and non-tumour classes were analysed. The source dataset contained 5,600 training images and 1,600
+testing images, with equal representation across all four classes. Images were converted to grayscale and
+resized to 28 × 28 pixels to maintain methodological comparability with the reference quanvolutional setup
+and to keep repeated quantum simulation computationally tractable. Three architectures were investigated:
+a shallow classical convolutional neural network (CNN) used as a controlled benchmark, a quanvolutional
+CNN using a fixed four-qubit quantum filter applied to 2 × 2 image patches, and a QCQ-CNN-inspired model
+combining quantum feature extraction, a shallow classical CNN and a trainable four-qubit variational quantum
+classifier. The primary matched comparison used 800 training and 400 source-provided test images and was
+repeated across five random seeds using stratified validation splits. In the matched balanced pilot experiment,
+the classical CNN achieved the highest mean test accuracy of 74.10% ± 0.74% (95% CI 73.18–75.02), compared with 60.75% ± 1.08% (95% CI 59.41–62.09) for the quanvolutional CNN and 58.90% ± 2.12% (95%
+CI 56.27–61.53) for the QCQ-CNN-inspired architecture. Because the test subset contained equal support for
+all four classes, balanced accuracy was numerically identical to overall accuracy. A separate classical-only sensitivity analysis using 2,000 training and 800 test images produced a mean accuracy of 74.38% ± 2.48%; this
+analysis was not used as a matched three-model scalability comparison. Under the matched low-resolution pilot
+setting and the specific fixed-filter quanvolutional and four-qubit QCQ-CNN-inspired configurations evaluated
+here, the quantum-enhanced models did not reproduce the performance advantage previously reported for a
+binary MRI task. These findings should not be interpreted as a general failure of multiclass quantum machine
+
+This Article in Press is shared early to give you faster access to new research. It is citable and carries a permanent DOI.
+The final edited version will replace it automatically.
+
+Scientific Reports
+
+https://doi.org/10.1038/s41598-026-82918-4
+
+Article in Press
+
+https://doi.org/10.1038/s41598-026-82918-4
+
+learning; rather, they identify architectural, data-resolution and computational conditions that require more
+rigorous evaluation before claims of quantum advantage can be made.
+Keywords Quantum machine learning · Brain tumour · MRI · Convolutional neural network ·
+Quanvolution · QCQ-CNN · Multiclass classification · Hybrid quantum-classical learning
+
+Introduction
+Magnetic resonance imaging (MRI) plays an important role in the detection and characterisation of intracranial
+tumours. Automated analysis of brain MRI images has consequently become an important application of artificial intelligence, particularly convolutional neural networks (CNNs), which are designed to extract hierarchical
+spatial features from image data. CNN-based approaches have achieved substantial success in computer vision
+and medical-image classification through learnable convolutional filters, pooling operations and nonlinear feature
+transformations1,2. More recent brain-tumour MRI literature has increasingly incorporated deep learning, transfer
+learning and related representation-learning strategies, reinforcing the importance of comparing emerging quantum approaches against the broader and rapidly developing classical AI landscape3.
+Quantum machine learning (QML) has emerged as a potential complement to conventional deep learning
+by introducing quantum representations and parameterised quantum circuits into machine-learning pipelines4,5.
+Quantum neural networks and quantum convolutional neural networks have been investigated for classification
+and representation-learning tasks using parameterised circuits and quantum feature spaces6–8. However, current
+variational quantum models remain constrained by limited qubit resources, noise sensitivity and optimisation
+challenges, including trainability problems associated with certain circuit configurations9–11.
+One practical response to these limitations is the development of hybrid quantum-classical architectures.
+Quanvolutional neural networks apply quantum circuits to local image patches, generating quantum-derived feature maps that can subsequently be processed by classical neural networks10,12. Related hybrid quantum-classical
+CNNs have also been evaluated in radiological image classification, supporting continued investigation of quantum components within medical-imaging pipelines13.
+In this framework, individual image patches are encoded into quantum states, transformed through quantum
+gates and entanglement operations, and measured to produce classical feature values10,12.
+More recently, Long et al.10, proposed a quantum-classical-quantum convolutional neural network (QCQCNN) consisting of three sequential components: a fixed quantum filter for local feature extraction, a shallow
+classical CNN for intermediate representation learning, and a trainable variational quantum neural network for
+final classification. Their architecture was designed to separate quantum feature generation from quantum decision making, with the intermediate classical CNN performing spatial abstraction and dimensionality reduction
+before the compact representation was re-encoded into a downstream quantum classifier.
+The quantum filtering stage of the QCQ-CNN uses local image patches encoded through rotation gates, followed by quantum transformations and Pauli-Z measurements. In the reported implementation, a 2 × 2 quantum
+filter with four qubits and stride 2 transforms a 28 × 28 grayscale input image into a 14 × 14 × 4 quantum feature representation10. The quantum-filter parameters are randomly initialised and remain fixed during training,
+whereas the downstream quantum classifier contains trainable variational parameters.
+Of particular relevance to the present study, Long et al.10, evaluated their architecture using an MRI braintumour dataset whose original categories comprised glioma, meningioma, pituitary tumour and no tumour. However, the MRI experiment was reformulated as a binary classification task rather than retaining the original
+four-class diagnostic structure. For the binary MRI task, Long et al.10, reported mean classification accuracies of
+86.10% for the MLP, 89.24% for quanvolution plus MLP, 89.43% for the classical CNN, 90.06% for the QCCNN
+and 95.18% for the QCQ-CNN.
+
+Scientific Reports
+
+https://doi.org/10.1038/s41598-026-82918-4
+
+Article in Press
+
+Although these results are promising, reducing the original MRI dataset to two outcome categories simplifies
+the classification problem. Multiclass brain-tumour classification requires simultaneous discrimination among
+several diagnostic categories and introduces more complex decision boundaries, particularly when tumour classes
+possess overlapping imaging characteristics. Whether the performance gains reported for quantum-enhanced
+architectures under binary MRI classification persist when the original four diagnostic categories are retained
+therefore remains uncertain.
+The present study addresses this question by comparing three architectures for four-class brain-tumour MRI
+classification: a shallow conventional CNN used as a controlled benchmark, a quanvolutional CNN incorporating a fixed four-qubit quantum feature extractor, and a QCQ-CNN-inspired architecture combining quantum
+feature extraction, classical convolutional processing and a trainable variational quantum classifier. Glioma,
+meningioma, pituitary tumour and no tumour were retained as separate outcome classes. The study is intended
+as a configuration-specific stress test of selected hybrid architectures rather than a state-of-the-art benchmark of
+classical brain-tumour MRI classification or a general test of multiclass quantum machine learning.
+The principal research question was: Do the performance gains reported for quantum-enhanced architectures
+in binary brain MRI classification persist when the original multiclass tumour structure is retained? Rather than
+assuming quantum superiority, the study was designed as a comparative evaluation of classical and quantumenhanced model behaviour under a more challenging multiclass setting.
+
+Materials and methods
+Study design
+This study was designed as a comparative evaluation of classical and quantum-enhanced convolutional neural-network architectures for multiclass brain-tumour MRI classification. Three models were investigated: a
+conventional CNN, a quanvolutional CNN incorporating a fixed quantum feature-extraction layer, and a QCQCNN-inspired architecture incorporating both quantum feature extraction and a trainable variational quantum
+classifier. Figure 1 shows the comparative architecture evaluated in this study.
+The experimental design was motivated by Long et al.10,, who evaluated related hybrid quantum architectures
+on a brain MRI dataset but reformulated the original four-category dataset as a binary classification problem. The
+
+Fig. 1 Technical comparison of the classical CNN, fixed-filter quanvolutional CNN and QCQ-CNN-inspired multiclass processing pathways evaluated in this study.
+Scientific Reports
+
+Article in Press
+
+https://doi.org/10.1038/s41598-026-82918-4
+
+present study retained the original multiclass structure and therefore examined whether the reported benefits of
+quantum-enhanced architectures persisted under a more complex four-class classification task.
+
+Dataset
+The brain MRI dataset comprised four diagnostic categories: glioma, meningioma, pituitary tumour and no
+tumour. The publicly released dataset contained separate source-provided Training and Testing directories. The
+training directory consisted of 5,600 images, with 1,400 images per class, while the testing directory contained
+1,600 images, with 400 images per class. The resulting benchmark was therefore perfectly balanced across all
+four categories. This balance was useful for controlled architecture comparison because it removed class-frequency confounding and the need for class weighting, oversampling or under-sampling; however, it should not
+be interpreted as reflecting clinical prevalence. The released image files used in this study did not provide usable
+patient or examination identifiers. Consequently, patient-level independence across the source-provided training
+and testing partitions, and systematic exclusion of duplicate or near-duplicate images across those partitions,
+could not be independently verified. The testing partition is therefore described as source-provided held-out test
+data rather than as a confirmed patient-independent cohort.
+
+Image preprocessing
+All images were read from the corresponding class-specific directories and converted to grayscale. Each image
+was resized to 28 × 28 pixels and normalized by scaling pixel intensities to the range [0,1]. The final image tensors
+had dimensions of 28 × 28 × 1. Class labels were integer encoded as 0 = glioma, 1 = meningioma, 2 = no tumour
+and 3 = pituitary tumour. Representative images from all four classes were visually inspected before model training to confirm successful loading and preprocessing.
+The choice of 28 × 28 grayscale images was made primarily for methodological comparability with the quanvolutional strategy used by Long et al.10, and for computational feasibility of repeated patch-wise four-qubit
+simulation. Long et al., similarly used 28 × 28 × 1 inputs and transformed the images into 14 × 14 × 4 quantum
+feature maps using a 2 × 2 quantum filter with stride 2. The present resolution should therefore be viewed as an
+experimental constraint rather than evidence that 28 × 28 pixels are clinically optimal for preserving tumour morphology, texture, boundary characteristics or subtle intensity variation. The possibility of diagnostically relevant
+information loss is considered explicitly in the limitations.
+
+CNN, quanvolutional CNN, and QCQ-CNN
+Three architectures were evaluated under a common preprocessing and experimental framework: a classical
+CNN, a quanvolutional CNN, and a QCQ-CNN-inspired hybrid architecture. The models were constructed progressively so that the effect of quantum processing could be examined at the feature-extraction stage and, subsequently, at the final classification stage. The classical CNN operated directly on the preprocessed MRI images;
+the quanvolutional CNN replaced the raw-image input with fixed quantum-derived feature maps; and the QCQCNN-inspired model combined the same fixed quanvolutional front end with a shallow classical CNN and a
+trainable variational quantum classifier. All three models used the same four-class task and matched pilot data
+volume and class composition. However, trainable parameter counts and computational budgets were not explicitly matched across architectures. The classical CNN was therefore treated as a controlled shallow benchmark
+aligned with the study design, not as a state-of-the-art classical brain-tumour classifier.
+
+Scientific Reports
+
+https://doi.org/10.1038/s41598-026-82918-4
+
+Article in Press
+
+Classical CNN
+A classical CNN was developed as the primary controlled benchmark. The network included a 32-filter 3 × 3
+convolutional layer with ReLU activation, 2 × 2 max pooling, a 64-filter 3 × 3 convolutional layer with ReLU
+activation, a second max-pooling layer, flattening, a 64-unit dense layer with ReLU activation, dropout for regularisation14 and a four-unit softmax output layer. The model was trained using the Adam optimiser15 and sparse
+categorical cross-entropy loss. Early stopping was used to reduce overfitting and restore the model parameters
+associated with the best validation loss. This deliberately shallow architecture enabled a controlled comparison
+with the shallow classical stages used in the hybrid pipelines; stronger transfer-learning baselines are required
+before broader claims relative to modern classical MRI classification can be made.
+Quanvolutional CNN
+The quanvolutional model incorporated a fixed quantum filter as the initial feature-extraction stage. Each 28 ×
+28 MRI image was partitioned into non-overlapping 2 × 2 patches using a stride of 2. Each patch contained four
+normalized pixel values and was processed using a four-qubit quantum circuit, with one pixel mapped to each
+qubit. Pixel values were encoded using angle encoding through RY(πx_i) rotations. The circuit then applied
+quantum rotations and CNOT-based entangling operations, followed by Pauli-Z expectation-value measurements
+on all four qubits. Each patch therefore generated four output values, producing a 14 × 14 × 4 quantum feature
+tensor for the complete image, consistent with the quanvolutional principle of transforming local classical image
+patches through quantum circuits before classical downstream learning10,12.
+The parameters of the quantum feature extractor were randomly initialized and then held fixed throughout
+classifier training, following the fixed-filter strategy used in the reference QCQ-CNN work10. Fixing the filter
+also enabled the quantum feature maps to be precomputed and reused across repeated classifier runs, substantially
+reducing repeated simulation cost. Only one fixed quantum-filter realisation was evaluated; therefore, the present
+results do not establish robustness to alternative random quantum-filter initialisations or to a trainable quanvolutional front end.
+The resulting 14 × 14 × 4 quantum feature maps were subsequently provided to a classical CNN. The quanvolutional CNN consisted of a 32-filter convolutional layer, max pooling, a 64-filter convolutional layer, global
+average pooling, a 64-unit dense layer, dropout and a four-unit softmax classifier. The purpose of this model was
+to determine whether fixed quantum preprocessing provided a more useful spatial representation than direct processing of the original grayscale images by a conventional CNN.
+QCQ-CNN-inspired multiclass architecture
+A QCQ-CNN-inspired architecture was developed to examine whether a second trainable quantum stage
+improved multiclass classification. The architecture consisted of a fixed four-qubit quanvolutional feature extractor, a shallow classical CNN for intermediate spatial representation learning and a trainable variational quantum
+classifier, as shown in Fig. 2. Four qubits were selected because the classical stage projected the learned representation to four latent features, permitting one latent feature to be encoded per qubit while keeping simulation
+tractable. Two variational layers were used as a shallow expressivity-computation compromise; RY encoding and
+ring-structured CNOT entanglement provided a simple, connected four-qubit ansatz. Alternative circuit depths,
+encoding strategies and entanglement structures were not systematically tuned. Parameterised quantum circuits
+have been widely investigated as trainable classifiers within hybrid quantum-classical learning frameworks8,9,
+and multiclass QCNN formulations have been demonstrated using variational circuits coupled to softmax classification for four-class image tasks16.
+In Fig. 2, four latent input features are encoded onto four qubits using 𝑅𝑅𝑌𝑌 (𝑥𝑥𝑖𝑖 ) rotations. The variational circuit applies trainable 𝑅𝑅𝑌𝑌 (𝜃𝜃 )rotations with ring-structured CNOT entanglement across repeated layers. Pauli- 𝑍𝑍
+Scientific Reports
+
+Article in Press
+
+https://doi.org/10.1038/s41598-026-82918-4
+
+Fig. 2 Four-qubit RY-encoded variational quantum classifier with ring-structured CNOT entanglement used in the QCQCNN-inspired multiclass architecture.
+
+expectation values are then measured from each qubit and passed through classical post-processing followed by
+a four-class softmax output for glioma, meningioma, pituitary tumour, and no tumour.
+The classical component reduced the 14 × 14 × 4 quantum feature maps to a compact representation. A dense
+projection layer produced a four-dimensional latent vector, which was then provided to a trainable four-qubit
+variational quantum circuit. The final quantum classifier encoded the latent features using RY rotations, followed
+by trainable RY rotations and ring-structured CNOT entanglement over two variational layers. Pauli-Z expectation values from the four qubits generated four outputs, which were converted into four-class probabilities
+using a softmax activation. This measurement-based classification strategy is consistent with the general use of
+expectation values as outputs of variational quantum classifiers and with hybrid approaches that compress highdimensional classical image representations before quantum classification8,9,17.
+The present implementation should be considered QCQ-CNN-inspired rather than an exact reproduction of
+Long et al.10,. The reference implementation used a two-qubit classifier based on ZZFeatureMap and RealAmplitudes for binary prediction, whereas the present study required architectural adaptation to produce four-class
+outputs and therefore used a four-qubit RY-encoded variational classifier. Consequently, differences from the
+reported binary-task results cannot be attributed exclusively to the transition from binary to multiclass classification; task complexity and architectural modification are confounded in this comparison.
+Training procedure of the QCQ-CNN-inspired framework
+The QCQ-CNN-inspired training workflow is summarized in Algorithm 1. The fixed quanvolutional circuit was
+used only to generate quantum feature maps and was not updated during classifier training. Trainable parameters
+were therefore confined to the classical CNN and the downstream variational quantum classifier. The same precomputed quantum feature maps were retained across repeated runs to ensure that between-run variation reflected
+classifier optimisation rather than regeneration of the random quantum filter.
+
+Scientific Reports
+
+https://doi.org/10.1038/s41598-026-82918-4
+
+Article in Press
+
+Algorithm 1 Pseudocode for the training procedure of the QCQ-CNN-inspired framework for four-class brain tumour MRI
+classification.
+
+Pilot experimental design
+Initial experiments were performed using a balanced pilot subset to establish computational feasibility and compare model behaviour under identical sample conditions. The pilot subset contained 800 training images, with
+200 images per class, and 400 source-provided testing images, with 100 images per class. The balanced classwise pilot subset was selected using a fixed random sampling seed of 42. 20% of the selected training subset was
+then allocated to validation using stratified splitting. The pilot image subset was held fixed for the matched architecture comparison; the repeated-run seeds described below were used for training/validation/model-initialisation
+conditions rather than to redefine the class-balanced pilot composition. The same precomputed quantum feature
+maps were retained across repeated quantum-model runs so that between-run variation reflected downstream
+classifier optimisation rather than regeneration of the fixed random quantum filter.
+
+Repeated-run evaluation
+To improve reproducibility and reduce reliance on a single model initialization, each pilot model was trained
+across five random seeds: 1, 7, 21, 42 and 99. For each run, the training-validation split was stratified so that all
+four diagnostic classes remained equally represented. Five repetitions were selected as a computationally feasible repeated-run design given the cost of quantum simulation. Performance was summarized using mean test
+
+Scientific Reports
+
+Article in Press
+
+https://doi.org/10.1038/s41598-026-82918-4
+
+accuracy, standard deviation and 95% t-based confidence intervals for the mean. Because only five runs were
+available and a complete paired run-level record for every requested metric was not retained, the repeated-run
+analysis is interpreted descriptively rather than as definitive inferential evidence.
+
+Larger-sample sensitivity analysis
+A second balanced experiment was conducted using 2,000 training images, with 500 images per class, and 800
+testing images, with 200 images per class. The same five-seed repeated-run procedure was applied to the classical
+CNN to assess the sensitivity of the shallow classical benchmark to a larger sample. This analysis was classicalonly and was not used as an equivalent three-model comparison or as evidence of the scalability of the quantumenhanced architectures.
+
+Performance evaluation
+Model performance was evaluated using test accuracy as the principal summary metric because the matched
+pilot and test subsets contained exactly equal support for all four classes. Balanced accuracy, defined as the
+unweighted mean of class-specific recalls, is numerically identical to overall accuracy in this equal-support setting and is therefore reported alongside accuracy. For selected analyses, class-level precision, recall, F1-score
+and confusion matrices were also calculated. Complete per-sample probability outputs and class-level prediction
+records were not retained consistently for all architectures; consequently, one-vs-rest ROC-AUC, precision-recall
+AUC, specificity, multiclass Matthews correlation coefficient and calibration measures could not be reconstructed
+reliably from the aggregate results. The present evaluation should therefore be interpreted as a repeated-run architecture comparison rather than a comprehensive diagnostic-validation analysis.
+
+Software environment
+The experiments were implemented in Python using TensorFlow/Keras for classical deep-learning components
+and PennyLane for quantum-circuit simulation. Quantum feature extraction and variational quantum circuits
+were simulated using the default.qubit backend; no physical quantum hardware, finite-shot sampling, decoherence, gate-error model or hardware-connectivity constraint was included. The quanvolutional workload can
+nevertheless be described structurally: each 28 × 28 image contains 14 × 14 = 196 non-overlapping 2 × 2 patches,
+requiring 196 four-qubit patch-circuit evaluations for one complete quanvolutional feature-generation pass.
+The 1,200 pilot images therefore require 235,200 patch-circuit evaluations, while one pass across all 7,200
+source images would require 1,411,200 patch-circuit evaluations before downstream classifier training. The
+QCQ-CNN-inspired model additionally invokes a trainable four-qubit variational circuit during optimisation; its
+exact circuit-call count depends on epoch count, batch scheduling and gradient-evaluation method. Wall-clock
+runtime, peak memory and hardware latency were not collected under a standardised benchmarking protocol and
+are therefore not reported retrospectively.
+
+Results
+Dataset characteristics
+The brain MRI dataset was perfectly balanced across the four diagnostic categories. The training dataset contained 5,600 images, comprising 1,400 images each of glioma, meningioma, no tumour and pituitary tumour as
+shown in Table 1. The independent testing dataset contained 1,600 images, with 400 images per class. Following
+preprocessing, all images were represented as 28 × 28 × 1 grayscale tensors with pixel intensities normalized to
+Scientific Reports
+
+https://doi.org/10.1038/s41598-026-82918-4
+Table 1 Class distribution of
+the brain MRI dataset used
+in the study.
+
+Class
+Glioma
+Meningioma
+No tumour
+Pituitary
+Total
+
+Article in Press
+Training images
+1400
+1400
+1400
+1400
+5600
+
+Testing images
+400
+400
+400
+400
+1600
+
+the range 0–1. For the quantum-enhanced architectures, the fixed four-qubit quanvolutional filter transformed
+each 28 × 28 image into a 14 × 14 × 4 quantum feature map.
+
+Pilot comparison of classical and quantum-enhanced models
+The primary comparative experiment used a balanced pilot subset comprising 800 training images and 400
+source-provided held-out test images. All three architectures were evaluated under the same pilot data volume
+and class composition across five random seeds using stratified training-validation splits. The classical CNN
+achieved the highest mean test accuracy of 74.10% ± 0.74% (95% CI 73.18–75.02). The quanvolutional CNN
+achieved 60.75% ± 1.08% (95% CI 59.41–62.09), while the QCQ-CNN-inspired architecture achieved 58.90%
+± 2.12% (95% CI 56.27–61.53). Because each test class contained equal support, the corresponding balancedaccuracy values were identical to these overall accuracies. The observed differences are presented as descriptive
+repeated-run results rather than formal proof of statistical superiority.
+
+Effect of quanvolutional feature extraction
+The addition of the fixed four-qubit quanvolutional feature extractor did not improve classification performance relative to the conventional CNN under the evaluated pilot configuration. Mean accuracy decreased from
+74.10% for the classical CNN to 60.75% for the quanvolutional CNN. Performance remained above the 25%
+chance level expected for a balanced four-class problem, showing that the transformed representation preserved
+some class-discriminative information. However, this observation does not establish that the retained information was uniquely quantum or superior to that obtainable from a matched classical random or nonlinear feature
+transformation.
+
+Effect of the trainable quantum classifier
+The QCQ-CNN-inspired model extended the quanvolutional architecture by introducing a trainable four-qubit
+variational quantum classifier after the classical convolutional stage. However, the QCQ-CNN achieved a mean
+test accuracy of 58.90% ± 2.12%, which was 1.85% points lower than the quanvolutional CNN. Thus, under the
+present multiclass setting, adding a trainable variational quantum decision layer did not recover the performance
+reduction associated with quanvolutional preprocessing.
+
+Repeated-run stability
+The classical CNN showed the smallest run-to-run variation across five random seeds, with test accuracies of
+74.0%, 74.5%, 74.0%, 73.0% and 75.0%. The quanvolutional CNN achieved 59.0%, 61.75%, 61.25%, 60.50%
+and 61.25%. Across the five runs, the classical CNN mean was 74.10% (SD 0.74%; 95% CI 73.18–75.02), the
+quanvolutional CNN mean was 60.75% (SD 1.08%; 95% CI 59.41–62.09), and the QCQ-CNN-inspired mean
+was 58.90% (SD 2.12%; 95% CI 56.27–61.53). The small number of repetitions limits formal inferential interpretation, so these results are used to describe relative mean performance and variability under the evaluated
+conditions rather than to claim definitive statistical superiority. Table 2.
+Scientific Reports
+
+Article in Press
+
+https://doi.org/10.1038/s41598-026-82918-4
+
+Table 2 Repeated-run pilot test accuracy, 95% confidence interval and balanced accuracy across five random seeds. Balanced accuracy equals overall accuracy because each test class had equal support.
+Model
+Classical CNN
+Quanvolutional CNN
+QCQ-CNN-inspired
+
+Mean test accuracy (%)
+74.10
+60.75
+58.90
+
+SD (%)
+0.74
+1.08
+2.12
+
+95% CI for mean (%)
+73.18–75.02
+59.41–62.09
+56.27–61.53
+
+Balanced accuracy (%)
+74.10
+60.75
+58.90
+
+Fig. 3 Learning dynamics of classical and quantum-classical models for multiclass brain tumour MRI classification. The
+validation accuracy (left) and validation loss (right) curves across training epochs highlight differences in convergence
+behaviour, classification performance, and stability among the evaluated models.
+
+Learning dynamics and convergence behaviour
+The evaluated models showed distinct optimisation and convergence patterns during training. As shown in Fig. 3,
+the classical CNN demonstrated the strongest overall learning behaviour, with accuracy increasing progressively
+and loss declining consistently across epochs. In comparison, the quanvolutional CNN and QCQ-CNN-inspired
+model converged at lower accuracy levels, consistent with their repeated-run test performance. The comparatively greater variability observed for the quantum-enhanced architectures suggests increased sensitivity to model
+configuration and training conditions. Overall, the learning curves support the repeated-run findings, showing
+that the classical CNN achieved more effective and stable optimisation under the present multiclass brain tumour
+MRI classification setting.
+
+Effect of increasing the training sample
+A larger balanced classical-only experiment used 2,000 training images and 800 test images. Across the same five
+random seeds, the classical CNN achieved 74.38% ± 2.48% mean test accuracy, similar to the 74.10% ± 0.74%
+observed in the smaller pilot. Increasing the classical training sample by 150% therefore produced only a 0.28%point increase in mean accuracy for this shallow classical model. Because equivalent larger-sample experiments
+were not performed for the quanvolutional and QCQ-CNN-inspired architectures, this sensitivity analysis does
+not support conclusions about quantum-model scalability.
+Scientific Reports
+
+https://doi.org/10.1038/s41598-026-82918-4
+
+Article in Press
+
+Fig. 4 Mean test accuracy ± standard deviation for the classical CNN, quanvolutional CNN and QCQ-CNN-inspired model
+across five random seeds in the balanced pilot experiment.
+
+Overall comparative finding
+Across the matched 800-training/400-testing pilot experiments, the descriptive model ranking was Classical
+CNN > Quanvolutional CNN > QCQ-CNN-inspired model. Under these specific low-resolution architectures
+and simulation conditions, the quantum-enhanced configurations did not reproduce the performance advantage
+reported by Long et al.10, for their binary MRI experiment, where the classical CNN achieved 89.43%, QCCNN
+90.06% and QCQ-CNN 95.18% accuracy. The present study retained glioma, meningioma, pituitary tumour and
+no tumour as separate classes, but it also required architectural adaptation of the final quantum classifier; the contrast with the reference study should therefore be interpreted as configuration-specific rather than as an isolated
+causal effect of multiclass reformulation. Figure 4 displays the repeated pilot comparison across five random
+seeds.
+
+Discussion
+Principal findings
+This study compared a shallow classical CNN, a quanvolutional CNN and a QCQ-CNN-inspired architecture
+for four-class brain tumour MRI classification under a matched low-resolution pilot design. Across five repeated
+pilot runs, the classical CNN achieved the highest mean test accuracy at 74.10% ± 0.74% (95% CI 73.18–75.02),
+compared with 60.75% ± 1.08% (95% CI 59.41–62.09) for the quanvolutional CNN and 58.90% ± 2.12% (95%
+CI 56.27–61.53) for the QCQ-CNN-inspired architecture. The principal finding is therefore limited to the tested
+configurations: the quantum-enhanced models did not outperform the controlled shallow classical benchmark in
+this matched pilot setting.
+These findings differ from Long et al.10,, who reported that their QCQ-CNN outperformed classical CNN and
+QCCNN baselines on a binary brain MRI task. The present study retained four diagnostic classes and also adapted
+the final quantum classifier to a four-output circuit. The observed contrast therefore reflects a combination of task
+Scientific Reports
+
+Article in Press
+
+https://doi.org/10.1038/s41598-026-82918-4
+
+complexity and architectural modification and should not be interpreted as evidence that multiclass reformulation
+alone caused the lower quantum-enhanced performance.
+
+Why binary and multiclass MRI classification may behave differently
+The difference in task formulation is likely to be central to interpreting the contrasting results. Binary classification requires the model to learn a single principal decision boundary between two outcome groups. In contrast,
+four-class classification requires simultaneous discrimination among glioma, meningioma, pituitary tumour and
+no tumour. This increases the complexity of the prediction problem because multiple decision boundaries must
+be learned within the same representation space.
+The challenge is particularly relevant for tumour classes with potentially overlapping visual characteristics.
+Selected classical-model analyses suggested confusion between glioma and meningioma, whereas no-tumour
+and pituitary images were classified more successfully. However, equivalent retained class-level outputs were not
+available consistently for all quantum-enhanced runs. These observations therefore should not be interpreted as a
+complete cross-model diagnostic error analysis, and comprehensive class-wise precision, sensitivity, specificity,
+F1-score, MCC and confusion-matrix comparisons remain necessary.
+
+Interpretation of the quanvolutional results
+The quanvolutional model produced distinct transformed feature maps from the input MRI images. Despite these
+transformations, the quanvolutional CNN achieved substantially lower classification accuracy than the classical CNN under the evaluated setting. The fact that performance remained above chance indicates only that the
+transformed representation preserved some class-discriminative information; it does not demonstrate a quantumspecific representational advantage. A matched classical random-feature or nonlinear-projection baseline would
+be needed to isolate whether any observed behaviour is attributable specifically to the quantum feature map.
+One possible explanation is that the fixed random quantum transformation does not adapt specifically to the
+multiclass tumour structure. Because the parameters of the quantum filter remain unchanged during training, the
+front-end circuit cannot modify its local feature representation in response to class-specific errors. In addition,
+only one fixed quantum-filter realisation was evaluated, so robustness to alternative random initialisations was
+not established. Information compression may also contribute: although the transformed representation preserves
+some discriminative information, it may not preserve the local spatial distinctions required to differentiate tumour
+classes as effectively as trainable classical convolutional filters.
+
+Why the trainable quantum classifier did not improve performance
+The QCQ-CNN-inspired model was designed to test whether a second quantum stage could improve the decision
+boundary after classical spatial processing. In the present study, however, the addition of the trainable quantum
+classifier reduced mean accuracy from 60.75% to 58.90% and produced greater run-to-run variability.
+Several factors may explain this result. The final quantum classifier operated on a highly compressed fourdimensional latent representation, which may discard information needed for four-class discrimination. The
+variational circuit was also deliberately shallow, using four qubits and two trainable layers to maintain computational feasibility. The performance and trainability of variational quantum models are known to depend strongly
+on circuit architecture, depth and parameterisation, while some configurations may encounter flat optimisation
+landscapes9,11. The present configuration may therefore not have been expressive enough to learn four distinct
+class boundaries.
+
+Scientific Reports
+
+https://doi.org/10.1038/s41598-026-82918-4
+
+Article in Press
+
+Relationship to the reported QCQ-CNN advantage
+The results of Long et al.10, are important because they demonstrate that the QCQ-CNN architecture can outperform classical baselines under specific experimental conditions. Their strongest MRI improvement appeared
+when the trainable QNN classifier was added after the classical CNN, increasing accuracy from 90.06% for
+QCCNN to 95.18% for QCQ-CNN. The present study did not reproduce that ordering.
+This difference should not be interpreted as evidence that the earlier result was incorrect or as proof that multiclass reformulation alone caused the performance change. The reference study and the present study differ both
+in task structure and in the final quantum classifier: the original two-qubit ZZFeatureMap/RealAmplitudes binary
+classifier was adapted here to a four-qubit RY-encoded multiclass circuit. The results therefore suggest that the
+previously reported advantage is sensitive to task and architectural configuration, but the present design cannot
+isolate the independent causal contribution of multiclass reformulation.
+
+Stability across repeated runs
+The repeated-run analysis strengthened the descriptive comparison but does not provide definitive inferential
+proof. The classical CNN showed the smallest standard deviation (0.74%), compared with 1.08% for the quanvolutional CNN and 2.12% for the QCQ-CNN-inspired model. The corresponding 95% confidence intervals for the
+mean accuracies were 73.18–75.02%, 59.41–62.09% and 56.27–61.53%, respectively. Because only five seeds
+were evaluated and a complete paired run-level record for every requested outcome was not retained, the results
+are best interpreted as evidence of higher mean accuracy and lower observed variability for the classical benchmark under the evaluated conditions, rather than as a formal statistical test of superiority.
+
+Effect of increasing sample size
+Increasing the classical CNN training subset from 800 to 2,000 images produced only a marginal increase in mean
+accuracy, from 74.10% to 74.38%. This finding applies only to the shallow classical benchmark and suggests that,
+within the evaluated range, its performance ceiling may be influenced by the 28 × 28 grayscale representation
+and deliberately limited architecture. Equivalent larger-sample quantum experiments were not performed, so this
+result cannot be used to infer how the quantum-enhanced models would scale with additional training data.
+
+Implications for quantum machine learning in medical imaging
+The present findings reinforce the importance of evaluating quantum-enhanced models under realistic and sufficiently challenging task formulations while keeping conclusions proportional to the tested design. A model
+that performs competitively under binary tumour classification may not necessarily remain competitive when
+distinctions among tumour subtypes are preserved, but the present comparison also involved architectural adaptation and aggressive image downsampling. The balanced four-class benchmark further facilitates controlled comparison rather than reproducing real-world prevalence. External validation on naturally distributed, patient-level
+clinical cohorts and stronger classical baselines will be needed to establish clinical generalisability.
+The study also illustrates that quantum components should not be assumed to improve performance merely
+because they introduce a high-dimensional or nonlinear representation. Quantum data encoding can be interpreted as a nonlinear mapping into a quantum feature space5, but the practical value of that representation remains
+task-dependent. Its contribution must therefore be demonstrated empirically against appropriately matched classical baselines.
+
+Scientific Reports
+
+Article in Press
+
+https://doi.org/10.1038/s41598-026-82918-4
+
+Overall interpretation
+Taken together, the results show that the performance advantage previously reported for a binary MRI task
+was not reproduced under the specific matched low-resolution multiclass configurations evaluated here. Fixed
+quanvolutional filtering preserved some discriminative information but did not outperform direct classical convolutional learning, and adding the tested small trainable quantum classifier did not recover the performance
+reduction. These observations are configuration-specific and do not establish a general limitation of multiclass
+quantum machine learning.
+Accordingly, the contribution of this study is a boundary-condition analysis rather than a demonstration for or
+against quantum superiority. It tests selected fixed-filter quanvolutional and QCQ-CNN-inspired configurations
+under a more complex four-class setting and identifies data resolution, architecture, quantum-filter initialization,
+simulation cost and evaluation completeness as conditions that require further investigation before claims of
+quantum advantage can be generalized.
+
+Limitations and future directions
+First, the quantum-enhanced experiments were conducted primarily on a balanced pilot subset rather than the
+complete dataset. The matched 800-training/400-testing pilot provides a controlled comparison because all three
+architectures used the same data volume and class composition, but it does not establish full-dataset scalability.
+The 2,000-training/800-testing sensitivity analysis was performed only for the classical CNN and therefore cannot be used to infer how the quantum-enhanced models would respond to larger samples.
+Second, all quantum circuits were implemented using the PennyLane default.qubit simulator rather than physical quantum hardware. The reported results therefore do not account for finite-shot uncertainty, gate errors, decoherence, hardware connectivity constraints or realistic device latency. The structural burden is substantial even
+before downstream optimisation: the 2 × 2 stride-2 quanvolutional layer requires 196 four-qubit circuit evaluations per image, corresponding to 235,200 evaluations for the 1,200 pilot images and 1,411,200 evaluations for
+one pass across all 7,200 source images. Standardised wall-clock runtime, peak memory, gradient-related circuit
+counts and hardware latency were not measured and cannot be reconstructed reliably after the fact.
+Third, the quanvolutional feature extractor used a single fixed randomly initialized quantum filter. Although
+this follows the fixed-filter strategy adopted in the reference QCQ-CNN study and enabled precomputation of
+feature maps, it prevents the front-end quantum representation from adapting to the four-class objective and does
+not establish robustness to the choice of random filter initialization. Multiple independently initialized filters and
+trainable quanvolutional filters are required for a stronger assessment.
+Fourth, the QCQ-CNN-inspired classifier differed from the exact architecture described by Long et al.10,. Their
+final quantum classifier used a two-qubit configuration based on ZZFeatureMap and RealAmplitudes for binary
+classification, whereas the present study adapted the decision stage to four-class prediction using a four-qubit
+RY-encoded variational circuit. Task reformulation and architectural modification are therefore confounded, so
+the observed performance difference cannot be attributed exclusively to the transition from binary to multiclass
+classification.
+Fifth, the MRI images were resized to 28 × 28 pixels to support efficient quantum feature extraction and methodological comparability with the reference quanvolutional setup. While this made repeated simulation computationally manageable, such aggressive downsampling may remove tumour morphology, texture, boundary
+characteristics and subtle intensity information needed for reliable subtype discrimination. Higher-resolution
+experiments, transfer-learning feature extractors or learned dimensionality-reduction strategies should therefore
+be evaluated before clinical conclusions are drawn.
+Sixth, the benchmark class distribution was perfectly balanced and therefore does not reflect the prevalence
+structure expected in routine clinical populations. In addition, usable patient or examination identifiers were
+Scientific Reports
+
+https://doi.org/10.1038/s41598-026-82918-4
+
+Article in Press
+
+not available in the released image files used here, so patient-level independence and systematic duplicate or
+near-duplicate exclusion across the source-provided partitions could not be independently verified. Finally, the
+present evaluation focused on aggregate repeated-run accuracy and variability. Balanced accuracy is equivalent
+to accuracy in the equal-support test sets, but complete per-architecture class-level metrics, one-vs-rest ROCAUC, precision-recall AUC, specificity, multiclass MCC and probability-calibration measures were not available
+consistently. The study should therefore be interpreted as an architecture-comparison pilot rather than a complete
+diagnostic validation.
+
+Future directions
+The priority is to evaluate all three architectures using the same larger or complete dataset under identical repeatedrun conditions, with patient-disjoint partitioning where identifiers are available. This would establish whether the
+current model ordering persists when substantially more training data are provided to every architecture. Stronger
+classical baselines, including ResNet, DenseNet, EfficientNet or comparable transfer-learning models, should
+be included to position any future quantum result against modern classical MRI classification rather than only
+against a shallow controlled CNN.
+A second direction is to investigate trainable quantum convolutional filters and multiple independent fixedfilter initialisations. Allowing the quantum-filter parameters to adapt during learning may produce representations
+that better separate glioma, meningioma, pituitary tumour and no-tumour images, while repeated filter initialisations would quantify sensitivity to random quantum feature maps. These experiments should be accompanied by
+an appropriate matched classical random-feature or nonlinear-projection baseline to test whether any benefit is
+specifically attributable to the quantum transformation.
+Alternative quantum encoding strategies should also be explored. The present study used angle encoding
+through RY(πx) rotations. Because quantum feature maps determine how classical observations are embedded
+into quantum Hilbert space, alternative encodings can induce different feature geometries5. Combinations of
+RX, RZ, phase-based mappings or data re-uploading schemes may therefore merit investigation for multiclass
+separability.
+The final quantum classifier could also be investigated more systematically by varying circuit depth, comparing alternative ansätze, evaluating different entanglement structures, increasing the latent feature dimension
+and using multiple smaller quantum classifiers rather than a single four-class circuit. Such architectural choices
+can materially affect the capacity, computational cost and optimisation behaviour of variational quantum classifiers7–9. Long et al.10, similarly reported increasing training cost with greater QNN ansatz depth and found that
+deeper circuits did not necessarily improve predictive accuracy.
+One particularly promising approach is one-vs-rest quantum classification. Instead of forcing one compact
+quantum circuit to learn all four class boundaries simultaneously, four binary quantum classifiers could be trained
+separately for glioma, meningioma, pituitary tumour and no tumour. This may better align with the strengths
+observed in binary quantum classification while still producing a multiclass decision system.
+Future experiments should also incorporate noise-aware simulations and, where feasible, execution on real
+quantum hardware, because the behaviour of variational algorithms can differ substantially under realistic device
+noise and sampling constraints9,18,19. Standardised reporting should include circuit depth, gate counts, trainable
+parameter counts, circuit evaluations, wall-clock training and inference time, memory use and hardware latency.
+Future diagnostic evaluation should retain per-sample probabilities and predictions so that class-wise precision,
+sensitivity, specificity, F1-score, macro-F1, multiclass MCC, one-vs-rest ROC-AUC, precision-recall AUC and
+calibration measures can be reported consistently.
+
+Scientific Reports
+
+Article in Press
+
+https://doi.org/10.1038/s41598-026-82918-4
+
+Research outlook
+The present results suggest that the transition from a binary reference task to a four-class brain tumour classification setting is a useful stress test for selected quantum-enhanced convolutional architectures, but the present
+experiment also changed the final quantum classifier and used aggressive downsampling. Rather than interpreting
+the lower quantum performance as a definitive limitation of QML, the findings identify architectural and experimental conditions that require further study. Future work should focus on where quantum components provide
+measurable representational or decision-boundary value under clinically realistic task complexity, stronger classical benchmarking and reproducible computational-cost reporting.
+
+Conclusion
+This study evaluated classical and quantum-enhanced convolutional architectures for four-class brain tumour
+MRI classification, comparing a shallow conventional CNN used as a controlled benchmark, a fixed-filter quanvolutional CNN and a QCQ-CNN-inspired model incorporating both quantum feature extraction and a trainable
+four-qubit variational classifier.
+Across five repeated matched pilot runs, the classical CNN achieved the highest mean accuracy of 74.10%
+± 0.74% (95% CI 73.18–75.02), compared with 60.75% ± 1.08% (95% CI 59.41–62.09) for the quanvolutional
+CNN and 58.90% ± 2.12% (95% CI 56.27–61.53) for the QCQ-CNN-inspired architecture. Because the test
+data had equal support across all four classes, balanced accuracy was numerically identical to overall accuracy.
+A separate larger-sample analysis was performed only for the classical CNN and therefore was not used to infer
+quantum-model scalability.
+These findings differ from the binary MRI results reported by Long et al.10,, where the QCQ-CNN achieved
+higher accuracy than classical and simpler hybrid baselines. In that work, the original four-category MRI dataset
+was reformulated as a binary classification problem. The present study retained glioma, meningioma, pituitary
+tumour and no tumour as distinct classes, but also adapted the final quantum classifier from the reference twoqubit binary configuration to a four-qubit multiclass circuit. The contrast between studies therefore reflects both
+task and architectural differences.
+Under the matched low-resolution pilot setting and the specific fixed-filter quanvolutional and four-qubit QCQCNN-inspired configurations evaluated here, the quantum-enhanced models did not reproduce the performance
+advantage reported previously for the binary MRI task. Fixed quanvolutional filtering preserved some classdiscriminative information but was less effective than direct classical convolutional learning in this experiment,
+while the tested trainable quantum classifier did not recover the performance reduction.
+Importantly, these findings should not be interpreted as evidence against quantum machine learning in medical imaging or as a general failure of multiclass QML. The results are specific to the evaluated architectures, one
+fixed quantum-filter realisation, the 28 × 28 representation and ideal-simulator conditions. They identify the need
+for larger matched experiments, stronger classical baselines, higher-resolution or learned feature compression,
+multiple or trainable quantum filters, comprehensive diagnostic metrics and realistic noise/hardware evaluation.
+Overall, the study reinforces the importance of testing quantum machine-learning models under clinically
+meaningful multiclass tasks while keeping claims proportional to the experimental evidence. Demonstrating
+quantum advantage in medical imaging will require not only higher predictive performance but also robust uncertainty analysis, fair classical benchmarking, reproducible computational-efficiency reporting and validation under
+realistic data and hardware conditions.
+Acknowledgements This research was supported by an Australian Government Research Training Program (RTP) Scholarship, https://doi.org/10.82133/C42F-K220.
+
+Scientific Reports
+
+https://doi.org/10.1038/s41598-026-82918-4
+
+Article in Press
+
+Author contributions RA: Conceptualization, Methodology, Software, Formal analysis, Investigation, Data curation, Visualization, Writing – original draft.DT: Supervision, Methodology, Validation, Writing – review and editing.VL: Validation,
+Writing – review and editing.
+Funding This research was supported by an Australian Government Research Training Program Scholarship.
+Data availability The datasets generated during the current study are available from the corresponding authors on reasonable request. The dataset used for the simulation is available at https://www.kaggle.com/datasets/brain-tumor-mri-dataset.
+
+Declarations
+Competing interests The authors declare no competing interests.
+Ethical approval and consent to participate This study used a publicly available, de-identified benchmark dataset and involved secondary analysis only. No direct patient contact, clinical intervention, recruitment, or access to personally identifiable health information was undertaken.
+Consent for publication Not applicable.
+Open Access This article is licensed under a Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International License, which permits any non-commercial use, sharing, distribution and reproduction in any medium or format, as
+long as you give appropriate credit to the original author(s) and the source, provide a link to the Creative Commons licence,
+and indicate if you modified the licensed material. You do not have permission under this licence to share adapted material
+derived from this article or parts of it. The images or other third party material in this article are included in the article’s Creative Commons licence, unless indicated otherwise in a credit line to the material. If material is not included in the article’s
+Creative Commons licence and your intended use is not permitted by statutory regulation or exceeds the permitted use, you
+will need to obtain permission directly from the copyright holder. To view a copy of this licence, visit ​h​t​t​p​:​/​/​c​r​e​a​t​i​v​e​c​o​m​m​o​
+n​s​.​o​r​g​/​l​i​c​e​n​s​e​s​/​b​y​-​n​c​-​n​d​/​4​.​0​/​​​​.​​​
+
+References
+1. LeCun, Y., Bengio, Y. & Hinton, G. Deep learning. Nature521, 436–444. https://doi.org/10.1038/nature14539 (2015).
+2. Litjens, G. et al. A survey on deep learning in medical image analysis. Med. Image Anal.42, 60–88. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​1​0​
+1​6​/​j​.​m​e​d​i​a​.​2​0​1​7​.​0​7​.​0​0​5​​​​(2017).
+3. Mounika, G., Kollem, S. & Samala, S. Investigating brain tumor classification using MRI: A scientometric analysis of
+selected articles from 2015 to 2024. Neuroradiology67 (10), 2635–2672. https://doi.org/10.1007/s00234-025-03685-z
+(2025).
+4. Biamonte, J. et al. Quantum machine learning. Nature549, 195–202. https://doi.org/10.1038/nature23474 (2017).
+5. Schuld, M. & Killoran, N. Quantum machine learning in feature Hilbert spaces. Phys. Rev. Lett.122, 040504. ​h​t​t​p​s​:​/​/​d​o​i​
+.​o​r​g​/​1​0​.​1​1​0​3​/​P​h​y​s​R​e​v​L​e​t​t​.​1​2​2​.​0​4​0​5​0​4​​​​(2019).
+6. Cong, I., Choi, S. & Lukin, M. D. Quantum convolutional neural networks. Nat. Phys.15, 1273–1278. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​
+.​1​0​3​8​/​s​4​1​5​6​7​-​0​1​9​-0​ ​6​4​8​-​8​​​​ (2019).
+7. Hur, T., Kim, L. & Park, D. K. Quantum convolutional neural network for classical data classification. Quantum Mach.
+Intell.4(1), Article 3. https://doi.org/10.1007/s42484-021-00061-x (2022).
+8. Schuld, M., Bocharov, A., Svore, K. M. & Wiebe, N. Circuit-centric quantum classifiers. Phys. Rev. A101, 032308.
+https://doi.org/10.1103/PhysRevA.101.032308 (2020).
+9. Cerezo, M. et al. Variational quantum algorithms. Nat. Rev. Phys.3, 625–644. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​1​0​3​8​/​s​4​2​2​5​4​-​0​2​1​-​0​0​3​4​
+8​-​9​​​​ (2021).
+10. Long, C., Huang, M., Ye, X., Futamura, Y. & Sakurai, T. Hybrid quantum-classical-quantum convolutional neural
+networks. Sci. Rep.1531780. https://doi.org/10.1038/s41598-025-13417-1 (2025).
+11. McClean, J. R., Boixo, S., Smelyanskiy, V. N., Babbush, R. & Neven, H. Barren plateaus in quantum neural network
+training landscapes. Nat. Commun.94812. https://doi.org/10.1038/s41467-018-07090-4 (2018).
+12. Henderson, M., Shakya, S., Pradhan, S. & Cook, T. Quanvolutional neural networks: Powering image recognition with
+quantum circuits. Quantum Mach. Intell.2(1), Article 2. https://doi.org/10.1007/s42484-020-00012-y (2020).
+
+Scientific Reports
+
+Article in Press
+
+https://doi.org/10.1038/s41598-026-82918-4
+
+13. Matic, A., Monnet, M., Lorenz, J. M., Schachtner, B. & Messerer, T. Quantum-classical convolutional neural networks
+in radiological image classification. In 2022 IEEE International Conference on Quantum Computing and Engineering
+(QCE) (pp. 56–66). IEEE. (2022). https://doi.org/10.1109/QCE53715.2022.00024
+14. Srivastava, N., Hinton, G., Krizhevsky, A., Sutskever, I. & Salakhutdinov, R. Dropout: A simple way to prevent neural
+networks from overfitting. J. Mach. Learn. Res.15 (56), 1929–1958 (2014).
+15. Kingma, D. P. & Ba, J. Adam: A method for stochastic optimization. International Conference on Learning Representations
+(ICLR). (2015). https://arxiv.org/abs/1412.6980
+16. Bokhan, D., Mastiukova, A. S., Boev, A. S., Trubnikov, D. N. & Fedorov, A. K. Multiclass classification using quantum
+convolutional neural networks with hybrid quantum-classical learning. Front. ​P​h​y​s​.​​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​3​3​8​9​/​f​p​h​y​.​2​0​2​2​.​1​
+0​6​9​9​8​5​​​​ (2022).
+17. Mari, A., Bromley, T. R., Izaac, J., Schuld, M. & Killoran, N. Transfer learning in hybrid classical-quantum neural
+networks. Quantum4, 340. https://doi.org/10.22331/q-2020-10-09-340 (2020).
+18. Kandala, A. et al. Error mitigation extends the computational reach of a noisy quantum processor. Nature567, 491–495.
+https://doi.org/10.1038/s41586-019-1040-7 (2019).
+19. Preskill, J. Quantum computing in the NISQ era and beyond. Quantum2, 79. https://doi.org/10.22331/q-2018-08-06-79
+(2018).
+Publisher’s note
+affiliations.
+
+Springer Nature remains neutral with regard to jurisdictional claims in published maps and institutional
+
+Authors and Affiliations
+Rashid Ansari1 · Vincent Lee1 · David Taniar1,2
+Rashid Ansari
+rashid.ansari@monash.edu
+1
+
+Faculty of Information Technology, Monash University, Melbourne, VIC, Australia
+
+2
+
+Victorian Heart Institute, Monash University, Melbourne, VIC, Australia
+
+Scientific Reports
+

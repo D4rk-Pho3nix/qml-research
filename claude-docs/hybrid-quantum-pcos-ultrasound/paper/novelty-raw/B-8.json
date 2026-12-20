@@ -1,0 +1,42 @@
+[
+ {
+  "title": "Frontiers | FedPCOS-XAI: a reliability-audited federated learning framework for polycystic ovary syndrome classification from ultrasound imaging",
+  "url": "https://www.frontiersin.org/journals/digital-health/articles/10.3389/fdgth.2026.1980374/full",
+  "snippet": "# Abstract\nMethods:\n\nSHA-256 and perceptual hashing of 11,784 files removed 7,788 exact duplicates; near-duplicate grouping, which also matched rotated and flipped copies, then excluded 132 images with conflicting labels, leaving 3,864 images in 2,345 groups. A 773-image test set sharing no duplicat"
+ },
+ {
+  "title": "Hybrid quantum-classical machine learning for enhanced PCOS classification | Request PDF",
+  "url": "https://www.researchgate.net/publication/394386883_Hybrid_quantum-classical_machine_learning_for_enhanced_PCOS_classification",
+  "snippet": "Polycystic ovary syndrome (PCOS) exists as an extensive endocrine condition that generates substantial effects on the female body. Traditional diagnostic approaches often depend on clinical data and subjective interpretation of ultrasound images, which can benefit from advanced computational methods"
+ },
+ {
+  "title": "Hybrid quantum-classical machine learning for enhanced PCOS classification | Quantum Machine Intelligence | Springer Nature Link",
+  "url": "https://link.springer.com/article/10.1007/s42484-025-00307-y",
+  "snippet": "Advertisement\n\nAdvertisement\nSpringer Nature Link\n\n# Hybrid quantum-classical machine learning for enhanced PCOS classification\n\n672 Accesses\n\n5 Citations\n\nExplore all metrics\n\n## Abstract\n\nPolycystic ovary syndrome (PCOS) exists as an extensive endocrine condition that generates substantial effects"
+ },
+ {
+  "title": "Transfer learning-enhanced CNN model for integrative ultrasound and biomarker-based diagnosis of polycystic ovarian disease",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12494765",
+  "snippet": "# Literature survey\nThese recent studies reaffirm both the need and contemporary relevance of the integrative, interpretable, and optimally tuned diagnostic framework proposed in this paper.\n\n## Proposed system\n\nThe accumulated literature reveals that AI, particularly optimized deep learning framewo"
+ },
+ {
+  "title": "AI-quantum framework for accurate infertility risk classification in PCOS patients using EHR data",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13054945",
+  "snippet": "# AI-quantum framework for accurate infertility risk classification in PCOS patients using EHR data\n## Abstract\n### Introduction\nInfertility affects nearly one in six couples worldwide, with approximately half of these cases associated with female-related factors. Among women, ovulatory disorders re"
+ },
+ {
+  "title": "Transfer learning-enhanced CNN model for integrative ultrasound and biomarker-based diagnosis of polycystic ovarian disease. - Abstract",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/41044309",
+  "snippet": "# Search life-sciences literature (48,935,295 articles, preprints and more)\n## Abstract\nPolycystic Ovarian Disease (PCOD), also known as Polycystic Ovary Syndrome (PCOS), is a prevalent hormonal and metabolic condition primarily affecting women of reproductive age worldwide. It is typically marked b"
+ },
+ {
+  "title": "PCONet: A Convolutional Neural Network Architecture to Detect Polycystic Ovary Syndrome",
+  "url": "https://arxiv.org/pdf/2210.00407",
+  "snippet": "# (PCOS) from Ovarian Ultrasound Images\n- by utilizing the transfer learning method to classify polcystic ovarian ultrasound images. We have compared these two models on various quantitative performance evaluation parameters and demonstrated that PCONet is the superior one among these two with an ac"
+ },
+ {
+  "title": "Age-Stratified Modeling of Clinical Heterogeneity in Polycystic Ovary Morphology Using Ultrasound-Based Machine Learning",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13110032",
+  "snippet": "# Age-Stratified Modeling of Clinical Heterogeneity in Polycystic Ovary Morphology Using Ultrasound-Based Machine Learning\n## Abstract\n### Conclusion\nThis study highlights the differential role of age-sensitive indicators in ultrasound-based diagnosis of PCOM and provides a framework for more person"
+ }
+]

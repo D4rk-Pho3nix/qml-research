@@ -1,0 +1,1408 @@
+Received 30 October 2026, accepted 18 November 2026, date of publication 23 November 2026, date of current version 1 December 2026.
+Digital Object Identifier 10.1109/ACCESS.2026.3756755
+
+Clinical Ultrasound Benchmark Reliability
+for PCOS Diagnosis
+MOHAMED M. ABBASSY
+
+1 , EMAD ELABD
+
+2,3 , AND WALEED M. EAD
+
+1,4
+
+1 Faculty of Computers and Artificial Intelligence, Beni-Suef University, Beni-Suef, Egypt
+
+2 Department of Management Information Systems, College of Business and Economics, Qassim University, Buraidah 51452, Saudi Arabia
+3 Faculty of Computers and Information, Menoufia University, Shebin-Elkom 32511, Egypt
+4 Faculty of Computing and Information, Al-Baha University, Al-Baha 65431, Saudi Arabia
+
+Corresponding author: Emad Elabd (e.elabd@qu.edu.sa)
+This work was supported by the Deanship of Graduate Studies and Scientific Research at Qassim University for financial support under
+Grant QU-APC-2026.
+
+ABSTRACT Combining clinical records with medical imaging is often expected to improve prediction in
+medical artificial intelligence, but that expectation is meaningful only when modalities are correctly linked at
+patient level and the imaging supervision is relevant to the downstream target. We examine these assumptions
+in polycystic ovary syndrome using clinical biomarkers and multi-view ovarian ultrasound. A conservative
+fusion model was designed so that the imaging pathway could apply only a bounded residual correction
+to a calibrated clinical anchor, with the validation-selected residual coefficient allowed to be zero. Feature
+selection, image pretraining, calibration, threshold tuning, and fusion-weight selection were confined to
+development data within nested patient-level cross-validation. The paired benchmark contained 227 patients
+and 545 images. Fusion did not improve discrimination: the pooled out-of-fold difference in area under
+the receiver operating characteristic curve relative to the calibrated anchor was −0.011 (95% confidence
+interval, −0.029 to +0.004), and cross-modal attention performed no better than probability blending. Post
+hoc audits showed that the supplied image annotation was almost unrelated to the diagnostic target, despite
+being learned well by the image encoder. Revision-stage controls further showed that duplicate-group-aware
+splitting preserved strong auxiliary PCOM discrimination (pooled AUROC 0.916–0.936 across three seeds),
+while diagnosis-stratified held-out linkage permutations did not reduce fusion performance, providing no
+detectable patient-specific advantage from the inferred pairing. Structured ultrasound measurements strongly
+discriminated the diagnosis but not the linked image annotation, while only 18.1% of released images
+carried a candidate identifier. This technically informative negative result shifts the explanation from fusion
+complexity toward benchmark validity and motivates a recommended five-step audit checklist for crosssource multimodal benchmarks.
+INDEX TERMS Benchmark validity, cross-modal alignment, data fusion, data leakage, medical artificial
+intelligence, model calibration, multimodal learning, negative results.
+I. INTRODUCTION
+
+Combining clinical records with images is now routine
+in medical machine learning [12], [13]. Cross-attention,
+gated mixing and joint embeddings are common choices,
+with recent medical image-fusion work also using modified
+Swin-based cross-attention [27] and residual-attention fusion
+explored in other multimodal settings [28]. Papers often
+The associate editor coordinating the review of this manuscript and
+approving it for publication was Wei Wei
+VOLUME 14, 2026
+
+.
+
+report gains over unimodal baselines, and some public
+benchmarks yield near-ceiling accuracy. That consistency is
+reassuring at first glance. It also creates a blind spot: when
+fusion nearly always appears to work, it is hard to separate
+true complementary information from advantages introduced
+by benchmark construction or evaluation.
+Two issues are especially easy to overlook. The first is
+correspondence. Medical datasets are often released one
+modality at a time, sometimes by different contributors and
+without a shared patient identifier. Researchers may then infer
+
+2026 The Authors. This work is licensed under a Creative Commons Attribution 4.0 License.
+For more information, see https://creativecommons.org/licenses/by/4.0/
+
+183517
+
+M. M. Abbassy et al.: Clinical Ultrasound Benchmark Reliability for PCOS Diagnosis
+
+a link from filenames or other conventions that were never
+documented as patient keys. The second issue is the unit
+of evaluation. A patient may contribute several images, yet
+an image-level split can place different views of the same
+patient on both sides of the train–test boundary. Kapoor and
+Narayanan [7] identified leakage in 294 papers across seventeen scientific fields, and Varoquaux and Cheplygina [8]
+describe closely related problems in medical imaging. In both
+cases, the consequence is the same: apparently strong performance can reflect non-independent evaluation rather than
+generalization to new patients.
+A. MOTIVATION AND SCOPE
+
+Our starting point is therefore different from the usual one.
+Rather than designing a fusion model and asking how much
+it improves over a baseline, we use a deliberately conservative
+fusion mechanism and ask what can be learned when the
+expected improvement does not appear. The evaluation is
+nested at the patient level so that a negative result, if it occurs,
+is at least interpretable.
+Polycystic ovary syndrome (PCOS) provides a useful setting for this question because its diagnosis naturally spans
+clinical and sonographic information. Under the Rotterdam
+framework, two of three criteria are required: hyperandrogenism, ovulatory dysfunction and polycystic ovarian
+morphology (PCOM) on ultrasound [1], [2]. This makes clinical variables plus ultrasound an obvious target for multimodal
+modeling, and the problem has attracted a sizeable machinelearning literature with reported accuracies close to ceiling
+in some studies [4]. The clinical application is not our main
+focus, however. We use it as a concrete case in which the
+assumptions behind multimodal benchmark construction can
+be examined directly.
+The results did not suggest that the missing ingredient
+was a more sophisticated fusion network. Attention shifted
+instead to the benchmark: do the two sources really correspond at patient level, and is the image annotation reliable?
+The annotation was almost uninformative about the diagnosis attached to the supposedly paired clinical record. That
+became clear only because the primary evaluation made a null
+result interpretable. After observing the discordance, we then
+ran simple cross-modal consistency checks.
+Accordingly, the study addresses three research questions.
+RQ1: Under leakage-controlled, patient-level evaluation,
+does the imaging modality provide measurable complementary value beyond a calibrated clinical anchor? RQ2: When
+it does not, can a conservative residual-fusion mechanism
+expose and limit an unhelpful cross-modal contribution rather
+than silently degrading the anchor? RQ3: Can low-cost provenance checks and a cross-modal positive control narrow the
+plausible cause of the failed fusion result toward benchmark
+linkage or annotation reliability?
+B. CONTRIBUTIONS AND ORGANIZATION
+
+The paper makes four methodological contributions that are
+intended to generalize beyond this dataset and to support
+reliable multimodal data-fusion evaluation.
+183518
+
+(i) We evaluate a confidence-aware bounded residual
+design intended to limit harmful corrections around a
+strong clinical anchor. The effective correction is modulated by anchor uncertainty and by a learned gate, while the
+validation-selected residual scale may be zero. We therefore
+treat gate behavior and selected residual strength as descriptive properties of the fitted model rather than evidence that
+the gate itself improves prediction.
+(ii) We use a nested patient-level evaluation in which
+feature selection, auxiliary pretraining, early stopping, calibration, decision-threshold search, fusion-weight selection
+and residual-strength selection all occur inside the development data of each outer fold.
+(iii) We recommend a five-step checklist for multimodal
+benchmarks assembled from separate sources. The checks
+have low computational cost relative to model training and
+can be applied before model development. Here they were
+devised retrospectively after the primary results and are therefore presented as a practical recommendation rather than a
+validated or pre-specified method.
+(iv) We show empirically, using calibration and paired
+interval-based inference, that the multimodal model offers no
+measurable benefit over its unimodal anchor on this benchmark, and we use targeted diagnostics to narrow the plausible
+reasons why.
+Section II reviews the relevant literature. Section III
+describes the data, leakage controls, fusion design and statistical analysis. Section IV presents the modeling and audit
+results, and Section V discusses what they imply for multimodal evaluation, negative findings and benchmark validity.
+II. RELATED WORK
+A. MULTIMODAL FUSION IN MEDICINE: TAXONOMY
+AND REPORTED GAINS
+
+Multimodal machine learning is conventionally organized by
+where the modalities meet. Baltrušaitis et al. [11] set out the
+taxonomy now in general use, distinguishing representation,
+translation, alignment, fusion and co-learning, and identify
+alignment—establishing correspondence between elements
+of different modalities—as a core challenge rather than a
+preprocessing detail. In medical applications the vocabulary
+has narrowed to early, joint and late fusion. Huang et al. [12]
+systematically reviewed studies fusing medical imaging with
+electronic health records between 2012 and 2020 and found
+that fused models outperformed single-modality counterparts in many studies, a pattern reaffirmed in broader
+surveys of multimodal biomedical AI [13]. More recent
+work has also explored modified Swin-based cross-attention
+for multimodal medical image fusion [27], while residualattention fusion has been studied in multimodal biometric
+recognition [28].
+The surveys are notable for something beyond the
+size of the reported gains: pairing is largely assumed.
+Huang et al. [12] show that data sources and matching procedures vary substantially across studies, yet their implementation guidance treats genuinely paired data as a prerequisite.
+VOLUME 14, 2026
+
+M. M. Abbassy et al.: Clinical Ultrasound Benchmark Reliability for PCOS Diagnosis
+
+That distinction matters. When the prerequisite is satisfied—
+as in their pulmonary embolism cohort [14]—a fusion gain
+has a clear interpretation. When it is not, the same metric
+can reflect a different phenomenon. The literature says much
+less about how to establish which situation a newly assembled
+benchmark is in.
+B. BENCHMARK CONSTRUCTION, PROVENANCE,
+AND DATASET INTEGRITY
+
+A parallel literature documents what happens when public datasets are taken as given. Examining the construction of several large public medical imaging collections,
+Oakden-Rayner [15] showed that label definitions, extraction procedures and inclusion criteria materially affect what
+a model trained on them can be said to have learned.
+Zech et al. [16] found that a pneumonia classifier had partly
+learned hospital-specific acquisition artefacts rather than
+pathology, with performance falling substantially on external
+data. Most starkly, Roberts et al. [17] reviewed several hundred COVID-19 imaging models and judged none of potential
+clinical use, attributing the failures largely to dataset composition, undocumented provenance and evaluation design
+rather than to modelling choices. Failures of this kind are
+instances of what Geirhos et al. [33] term shortcut learning,
+in which a model exploits a cue that is predictive within
+the assembled dataset but not in the setting that dataset is
+meant to represent. Gebru et al. [34] argue that the provenance information needed to anticipate such cues, including
+how a collection was assembled, from which population,
+under which inclusion rules and with what known limitations,
+should be documented and released with the dataset itself;
+neither source joined here carries documentation of that kind.
+Problems of this kind are on record in the very collections
+used for the present task. While developing a convolutional
+classifier on the most frequently redistributed public ovarian
+ultrasound collection, Hosain et al. [6] found that the training
+and test partitions supplied with the dataset were largely
+identical; they discarded the supplied test set and assembled
+an independent one from other sources to obtain an unbiased
+estimate. Their observation concerns the same family of collections from which our imaging modality is drawn.
+C. LEAKAGE AND THE UNIT OF EVALUATION
+
+Kapoor and Narayanan [7] reviewed reproducibility failures across seventeen scientific fields and found leakage
+in 294 papers, grouping the failures into eight types. Two
+are especially relevant here: train-test non-independence
+and the use of illegitimate features. In medical imaging,
+Varoquaux and Cheplygina [8] trace related biases across the
+full pipeline, from data collection to metric choice, and argue
+that calibration should be reported alongside discrimination.
+Of these, the unit of evaluation is the form of nonindependence most relevant here. When patients contribute
+several images and partitioning happens image by image,
+views of the same patient land on both sides of the split, and
+VOLUME 14, 2026
+
+what gets reported is closer to within-patient consistency than
+to generalization across patients. With a median of two and
+up to thirteen views per patient, our benchmark makes this
+more than an academic distinction. The size of the resulting inflation has been measured directly: Tampu et al. [31]
+report increases of 0.07 to 0.43 in Matthews correlation when
+near-identical frames from the same acquisition are split
+image-wise rather than subject-wise, and Yagis et al. [32]
+observe bias in the same direction in brain magnetic resonance imaging classification. Near-duplicate frames sharpen
+the problem further, because a patient-level split protects
+against them only to the extent that the identifier defining
+patients is itself reliable. Section III-A describes the patientlevel protocol we adopted in response, and Section IV-D
+reports the near-duplicate screen of the paired images.
+D. MISALIGNED AND UNPAIRED MULTIMODAL DATA
+
+Alignment is the one assumption a fusion architecture cannot
+check for itself. When two modalities are released independently and joined by a researcher, the join may be exact,
+approximate or absent, and the model cannot tell these apart.
+It will fit whatever correspondence it is handed. Joining
+records without a shared key is the subject of a long-standing
+record-linkage literature, which treats approximate matching
+as an inferential problem with its own error model and quality
+measures rather than as a preprocessing step [35]; multimodal
+benchmark papers that join separately released sources rarely
+engage with it.
+The PCOS literature contains an instructive example.
+Lakshmi and Pushpa [5] propose a cross-attention architecture fusing ultrasound image features with transformerencoded clinical features, and state explicitly that, unlike in
+conventional multimodal datasets, their images and clinical
+samples are not drawn from the same patients, so direct
+patient-wise alignment cannot be used; the modalities are
+instead balanced to equal counts through image augmentation and oversampling before fusion. Their system reports
+competitive classification performance nonetheless. We draw
+attention to this not as a criticism of that work, whose
+authors are transparent about the construction, but because
+it makes the underlying problem concrete: a model trained
+on modalities that share only a class label can learn each
+modality’s marginal association with that label and report a
+gain, without any unit-level cross-modal information being
+present. Baltrušaitis et al. [11] identify precisely this as the
+alignment problem; what the medical fusion literature has not
+established is a routine means of testing whether alignment
+holds in a benchmark that a researcher has assembled.
+E. AUXILIARY-TASK VALIDITY IN REPRESENTATION
+LEARNING
+
+When labelled data for the target task are scarce, a common move is to pretrain a modality encoder on an auxiliary
+annotation supplied with that modality and transfer the resulting representation. The implicit assumption is that auxiliary
+183519
+
+M. M. Abbassy et al.: Clinical Ultrasound Benchmark Reliability for PCOS Diagnosis
+
+TABLE 1. Summary of the related literature and the methodological gaps motivating the present study.
+
+and target tasks share structure. In medical fusion work
+this assumption is rarely stated and still more rarely tested.
+The annotation is adopted because it happens to be available, and its validity is inferred from how well the encoder
+learns it.
+The inference does not follow. Validation performance on
+an auxiliary task measures agreement with the supplied annotation, not the relevance of that annotation to the downstream
+target. The two can diverge completely, as they do here:
+our encoder discriminated the auxiliary annotation at an area
+under the receiver operating characteristic curve (AUROC)
+of 0.927 while the annotation itself was unrelated to the
+diagnostic label. Step 1 of the protocol in Section III-K
+is the corresponding check, which is not routinely reported
+in the literature reviewed here.
+F. MACHINE LEARNING FOR PCOS
+
+Under the Rotterdam framework [2], reaffirmed by the
+2023 international evidence-based guideline [1], PCOS is
+diagnosed when two of three criteria are present: hyperandrogenism, ovulatory dysfunction and polycystic ovarian morphology; follicle count and ovarian volume contribute to the
+morphological criterion [3]. Much of the machine-learning
+183520
+
+literature uses the same open clinical dataset of 541 patients
+from ten hospitals in Kerala, India. Khanna et al. [4] evaluated
+naive Bayes, decision trees, k-nearest neighbours, random
+forests, support vector machines, AdaBoost, extra trees and
+gradient boosting on these records and reported a multistacked ensemble with 98% accuracy, precision, recall and
+F1, together with SHAP, LIME, ELI5 and Qlattice explanations. Bharati et al. [9] had previously applied conventional
+classifiers to the same dataset. This concentration of high
+reported performance is why Section I characterizes the literature as approaching ceiling.
+One recurring observation bears directly on the present
+study. Analyses of feature importance on this dataset consistently identify the structured ultrasound-derived variables,
+in particular follicle counts and follicle sizes, as the dominant
+predictors. This is unsurprising given that follicle count is
+close to the operational definition of one Rotterdam criterion [3], but it has a consequence for multimodal work that
+is seldom acknowledged: a clinical branch retaining these
+variables already encodes much of the morphological information an imaging branch is meant to contribute, which
+makes any comparison between the two modalities difficult
+to interpret. Section III-C describes how we handle this,
+VOLUME 14, 2026
+
+M. M. Abbassy et al.: Clinical Ultrasound Benchmark Reliability for PCOS Diagnosis
+
+and Section IV-D shows that the same variables provide the
+positive control that makes our diagnosis possible.
+G. REPORTING STANDARDS AND THE STATUS
+OF NEGATIVE RESULTS
+
+Reporting standards have become more demanding.
+TRIPOD+AI [10], for example, asks prediction-model studies to disclose calibration and key development choices.
+CLAIM [18] and its 2024 update [19] serve a similar role in
+medical imaging AI. Neither, however, says much about the
+problem central here: what should count as an informative
+negative model comparison, and how should investigators
+diagnose why a multimodal gain failed to appear?
+The gap matters. A null finding is uninformative unless
+the evaluation was built to make it interpretable, and a nonsignificant comparison in an underpowered study establishes
+very little on its own. Roberts et al. [17] and Varoquaux and
+Cheplygina [8] both argue that the field needs more published
+failures, but the failures they have in view are largely failures
+of generalization. Rarer is a negative result that narrows its
+plausible causes identifying which properties of the data or
+the design are most consistent with the observed failure and
+that is what we attempt here. Section V-D sets out how we
+have tried to meet that standard, and where we fall short of
+it. Table 1 summarizes these strands of related work and the
+methodological gap each one leaves open.
+III. METHODOLOGY
+A. EVALUATION PROTOCOL AND LEAKAGE CONTROL
+
+The primary analysis compared multimodal fusion with a
+calibrated clinical anchor under a strictly nested patient-level
+evaluation protocol. Five-fold stratified outer cross-validation
+was used with the patient identifier as the indivisible sampling
+unit and a fixed random seed of 42. In each outer fold the
+development set was further divided into a fitting subset and
+an inner validation subset by a stratified 80:20 split:
+D_fit ∩ D_val = ∅, D_fit ∩ D_test
+= ∅, D_val ∩ D_test = ∅
+Within each outer fold, every feature-selection, calibration, threshold-selection and model-selection decision was
+restricted to the development data, and the corresponding
+outer-test partition played no part in fold-specific tuning.
+All views belonging to a patient went into the same partition,
+so no image from a test patient could appear during training, auxiliary pretraining, early stopping, feature selection,
+calibration, threshold search, residual-strength selection or
+fusion-weight optimization. This work followed earlier iterations of the same modeling program on the same cohort,
+so we make no claim of prospective registration or prespecification. What the protocol enforces, and all we claim,
+is that no outer-test partition contributed to any fold-specific
+choice.
+The primary endpoint was the difference in pooled outof-fold area under the receiver operating characteristic curve
+(AUROC) between the multimodal model and the calibrated
+VOLUME 14, 2026
+
+unimodal anchor. A margin of 0.01 AUROC is used throughout as a reference value for a materially useful gain; it was
+chosen for interpretability once the primary results were
+available and is not a registered non-inferiority threshold,
+so the corresponding analysis is descriptive rather than a
+formal non-inferiority test.
+The inner validation subset contained approximately
+36 patients per outer fold, including about 11 PCOSpositive cases. Because this relatively small set was used
+for checkpoint ranking, temperature scaling, threshold selection, late-fusion weighting, auxiliary-loss weighting, and
+residual-strength selection, fold-specific tuning is expected to
+have appreciable variance. The observed residual strengths
+(1.10, 0.00, 1.40, 1.35, and 0.45) are therefore interpreted
+descriptively rather than as stable mechanistic estimates. As a
+sensitivity check on the clinical branch, additional outerseed and inner-split replays produced pooled AUROC values
+from 0.893 to 0.931 without structured morphology; these
+repeated replays reuse the same cohort and are not independent external validations. In duplicate-group-aware revision
+replays, seeds 42, 43, and 44 and two additional innersplit realizations yielded pooled clinical-anchor AUROC
+values of 0.899–0.910 and residual-fusion AUROC values of
+0.889–0.906, supporting the same qualitative negative fusion
+finding across these sensitivity runs.
+
+B. DATA AND CONSTRUCTION OF THE
+PAIRED BENCHMARK
+
+The structured clinical source was the Kaggle dataset ‘‘Polycystic ovary syndrome (PCOS)’’ by Prasoon Kottarathil, version 3 [29], accessed and checksum-verified on 15 October
+2026. It contains 541 patient records (177 PCOS-positive,
+364 PCOS-negative) and the supplied target field ‘‘PCOS
+(Y/N)’’; the released documentation does not provide a verifiable patient-level diagnostic adjudication protocol, so we
+do not infer one. The imaging source was PCOSGen-train,
+version v2 [30], DOI 10.5281/zenodo.14592001, accessed
+and checksum-verified on 15 October 2026. That release
+contains 3,200 named ultrasound images with image-level
+general and PCOM-visibility annotations. Images were
+linked to clinical records only when a filename followed
+<PatientFileNo>image<ImageNo> and the parsed numeric
+prefix matched a clinical identifier. The resulting inferred
+paired benchmark contained 227 patients and 545 images
+(69 positive, 158 negative), with a mean of 2.40, median
+of 2, interquartile range of 1–3, and range of 1–13 images
+per prefix. The correspondence is not provider-verified and
+is treated throughout as an inferred linkage.
+Exact and near-duplicate image checks were added for
+the revision. Across the full 3,200-image source release,
+SHA-256 identified 3,120 unique files (80 excess byteidentical files). None of the 545 study images was byteidentical or decoded-pixel-identical to another study image.
+A perceptual-hash screen at Hamming distance ≤6 flagged
+352 candidate image pairs, including 259 that crossed the
+183521
+
+M. M. Abbassy et al.: Clinical Ultrasound Benchmark Reliability for PCOS Diagnosis
+
+FIGURE 1. Benchmark construction, linkage and leakage control.
+
+original outer folds. Because perceptual hashes are only
+a screening device, we applied a stricter secondary SSIM
+check: 8 pairs met both pHash ≤6 and SSIM ≥ 0.90, of which
+7 crossed outer folds; at SSIM ≥ 0.95 only 3 pairs remained
+(2 cross-fold). These are similarity candidates rather than verified duplicate scans. A duplicate-group-aware replay using
+SSIM ≥ 0.90 connected patient groups as indivisible splitting
+units preserved strong auxiliary PCOM discrimination, with
+pooled AUROC 0.936, 0.916, and 0.925 for seeds 42, 43,
+and 44, respectively; the identified near-duplicate candidates
+therefore do not by themselves explain the high auxiliary
+performance.
+As set out in Section II-D, this form of construction has
+been used in published multimodal PCOS studies, so the
+benchmark audited in Section IV-D is not an idiosyncrasy of
+the present work. Fig. 1 summarizes the construction and the
+partitioning it feeds.
+Clinical records and ultrasound images originate from separate public sources and are joined by a filename convention.
+The resulting paired benchmark supports both the primary
+modelling analysis and the post hoc linkage diagnostics.
+Every view belonging to a patient is assigned to a single
+partition.
+
+between the two is difficult to interpret. We therefore
+removed every structured ultrasound-derived measurement
+from the clinical feature space: Follicle No. (L), Follicle
+No. (R), Avg. F size (L) (mm), Avg. F size (R) (mm),
+and Endometrium (mm). Identifiers, the target, and empty
+or constant columns were also removed. Variables interpretable numerically in at least 80% of records were coerced
+to numeric form and the remainder encoded categorically.
+Median imputation and standardization parameters were estimated on the fitting partition only. A revision sensitivity
+analysis later reinstated the five morphology variables while
+holding the archived GA masks and fitting subsets fixed to
+quantify how much of the clinical ceiling they explain.
+D. EVOLUTIONARY FEATURE SELECTION
+INSIDE THE FOLD
+
+Clinical feature selection was repeated independently within
+each outer fold using only the fitting partition. Candidate
+solutions were binary chromosomes m = [m1 , . . . , m_D].
+A population of 18 chromosomes was evolved over 10 generations with fitness evaluated by three-fold stratified internal
+cross-validation using a class-balanced random forest (RF)
+[24] of 250 trees. The fitness combined AUROC, area
+under the precision-recall curve (AUPRC), F1, and a sparsity
+penalty:
+
+C. MODALITY SEPARATION IN THE FEATURE SPACE
+
+If the tabular branch can already see the morphological information the imaging branch is meant to supply, a comparison
+183522
+
+Fitness(m) = 0.35 · AUROC + 0.30 · AUPRC
++ 0.25 · F1 − 0.10 · S, S = |m|/D
+VOLUME 14, 2026
+
+M. M. Abbassy et al.: Clinical Ultrasound Benchmark Reliability for PCOS Diagnosis
+
+Elitism preserved the two best chromosomes, parents were
+chosen by three-candidate tournament, single-point crossover
+was applied with probability 0.80, and each gene mutated
+with probability 1/D. Repeating selection fold by fold has
+a secondary benefit, exploited in Section IV-C: how often
+a variable survives across folds measures selection stability,
+something a single fitted model cannot give.
+E. CALIBRATED UNIMODAL ANCHOR
+
+A random forest (RF) on the selected features formed the
+unimodal anchor. Probabilities for the fitting partition were
+generated by three-fold cross-fitting with 500-tree forests,
+so that the fusion network was not trained against in-sample
+predictions; a 700-tree class-balanced forest was then fitted
+to the full fitting partition. For standalone clinical evaluation, anchor probabilities were temperature-calibrated on
+validation data [22]. In the deposited residual-fusion implementation, however, the fusion module consumes the raw RF
+probability p_RF, maps it to z_RF = log(p_RF/(1−p_RF)),
+and applies a separate final temperature scaling to the
+combined logit after the residual correction. The revised
+description follows that implementation exactly.
+F. IMAGING BRANCH
+
+A Swin-T transformer [21] initialized from ImageNet was
+trained within each fold on the auxiliary PCOM-visibility
+annotation, using only images from fitting-partition patients.
+Optimization used AdamW [26] with a learning rate of
+2 × 10−5 , up to 10 epochs, batch size 16, early-stopping
+patience of three, 224 × 224 inputs with flip, rotation and
+photometric augmentation, and a class-weighted loss. The
+classification head was then removed; the final Swin stage
+and normalization layer remained trainable while earlier layers were frozen.
+Patient-level representations were formed by attentionbased multiple-instance learning (MIL) [20] over the patient’s
+views. For view v of patient i, e_iv = wT2 tanh(W1 h_iv);
+masked softmax normalization gave weights a_iv and the
+patient representation was 6_v a_iv h_iv. Up to six views
+were sampled per patient per training epoch; all views were
+used at validation and test time. Dynamic padding with binary
+view masks handled variable view counts without treating
+padded entries as observations.
+G. CONFIDENCE-AWARE BOUNDED RESIDUAL FUSION
+
+The fusion construct is deliberately conservative. Instead
+of learning an unrestricted joint predictor, the multimodal
+branch learns a bounded correction around the calibrated
+anchor, gated by the anchor’s own uncertainty.
+Each selected clinical variable was projected into a
+128-dimensional token; a classification token was prepended
+and the sequence encoded by a two-layer transformer [23]
+(eight heads, Gaussian error linear unit (GELU),
+dropout 0.20). Image view embeddings were projected into
+the same space and bidirectional multi-head cross-attention
+VOLUME 14, 2026
+
+was applied, H′ _img = MHA(H_img, H_clin, H_clin) and
+H′_clin = MHA(H_clin, H_img, H_img), with residual connections and layer normalization. Anchor uncertainty was
+defined as
+u = 1 − |2p_RF − 1|
+which approaches 1 when the anchor is indecisive and 0 when
+it is confident. From the concatenation of the clinical embedding, the image embedding, p_RF and u, a bounded residual
+head produced 1 = 2·tanh(f_1(·)) and a gating head produced g_L = sigmoid(f_g(·)). The effective gate was g =
+g_L·u and the correction r = g·1, giving
+z_MM = z_RF + λ · r
+The residual strength λ was selected on validation data
+from 31 equally spaced values in [0, 1.5]. Admitting λ = 0
+allows the residual correction to be suppressed when it does
+not improve the validation ranking. Because λ was zero in
+only one of five folds and reached 1.40 in another, we do
+not describe the mechanism as generally ‘‘declining to fuse’’;
+instead, λ is reported as a fold-specific validation-selected
+quantity whose variability is itself informative.
+The objective combined patient-level classification with
+an auxiliary image objective and a symmetric contrastive
+alignment term, L = L_task +α_PCOM·L_PCOM +
+0.03·L_align, with α_PCOM selected on validation from
+{0.00, 0.05, 0.10}. Optimization used AdamW for up to
+16 epochs with patience four; non-image parameters used
+learning rate 1 × 10−4 and trainable Swin parameters
+8 × 10−6 . Candidates were ranked on validation by
+0.55·AUROC + 0.45·AUPRC.
+The residual network contains approximately 28.21 million parameters across folds, of which approximately
+14.88 million are trainable and 13.34 million belong to frozen
+Swin-T components; small fold-to-fold differences reflect the
+number of GA-selected clinical features. The random-forest
+anchor is not included in this neural parameter count.
+H. COMPARATORS, CALIBRATION, AND
+SPATIAL-FOCUSING ABLATION
+
+Three comparators ran under the identical protocol: the
+calibrated unimodal anchor; the image-only attentionMIL model; and a validation-tuned late-fusion baseline,
+p_late = α·p_clinical + (1 −α)·p_image with α searched
+over a 0.05 grid. The last of these separates the contribution
+of learned cross-modal interaction from simple probability
+blending a control that is frequently omitted.
+All four models were calibrated by temperature scaling on
+validation data, with T found by minimizing negative loglikelihood over [0.05, 20]. Decision thresholds were then
+selected from 181 candidates in [0.05, 0.95] on validation
+data, ranked by F1, then precision, then balanced accuracy,
+and applied unchanged to the test partition.
+A spatial-focusing ablation examined whether restricting
+the imaging branch to morphology-relevant regions recovers
+signal. This ablation was run as a separate experimental stage
+183523
+
+M. M. Abbassy et al.: Clinical Ultrasound Benchmark Reliability for PCOS Diagnosis
+
+Algorithm 1 Patient-Level Confidence-Aware Residual
+Fusion Evaluation
+1. Construct the inferred 227-prefix/545-image cohort; keep
+all views of each prefix together and verify source checksums.
+2. Create five patient-level outer folds; within each development fold create disjoint fitting and validation subsets.
+3. On fitting patients only, run GA feature selection, fit preprocessing, generate cross-fitted RF probabilities, fit the final
+RF anchor, and estimate standalone calibration on validation
+data.
+4. Fine-tune ImageNet-initialized Swin-T on fitting images
+using the supplied PCOM annotation; aggregate views with
+masked attention-MIL.
+5. Encode clinical tokens and image embeddings, apply bidirectional cross-attention, and learn the bounded residual 1
+and learned gate g_L.
+6. Compute raw-anchor uncertainty u = 1 − |2p_RF − 1|
+and residual r = u·g_L·1; optimize task loss +α_PCOM
+L_PCOM + 0.03 L_align.
+7. Select checkpoint, α_PCOM, and λ on validation data;
+calibrate z_RF +λr on validation patients and choose the
+operating threshold there.
+8. Evaluate each outer-test patient once; pool out-of-fold
+predictions and perform patient-level paired inference.
+
+with its own independently trained imaging models, sharing
+the patient-level fold assignment of the primary analysis but
+not its fitted weights; Section IV-C reports the consequence
+for comparability. Activation maps were derived from the
+fold-specific auxiliary model by weighted channel summation with ReLU and bilinear upsampling; pixels above the
+78th percentile were retained, the largest connected component selected, its bounding region expanded by 18% with a
+minimum side of 28% of the image dimension, and invalid
+regions replaced by a fixed central crop. The proportion of
+images receiving this fallback was recorded as an audit statistic. No expert masks were used, so this is weakly supervised
+localization rather than supervised segmentation.
+I. STATISTICAL TREATMENT
+
+Results are reported as five-fold mean ± standard deviation
+and as pooled out-of-fold estimates in which each patient
+contributes exactly one prediction from a model not trained
+on that patient. Two thousand patient-level bootstrap resamples provided percentile confidence intervals (CIs) and paired
+differences in pooled AUROC. Exact McNemar tests compared paired threshold-dependent outcomes and Wilcoxon
+signed-rank tests compared fold-level AUROC, with Holm
+adjustment [25] within each family. Calibration was assessed
+by Brier score and 10-bin expected calibration error (ECE).
+The reliability diagram in Fig. 4 uses eight quantile bins only
+for visualization; the reported ECE remains the prespecified
+10-bin metric. Comparisons are interpreted through interval
+estimates rather than p-values alone.
+183524
+
+For the cross-modal control reported in Section IV-D,
+association was quantified at patient level by AUROC and
+by Mann–Whitney U tests for group comparisons, with a
+2000-draw patient-level label-permutation null used as a supporting check, so that the multiple views contributed by most
+patients cannot inflate significance. Because a permutation
+null of 2000 draws cannot resolve p values below approximately 5 × 10−4 , associations stronger than that resolution
+are reported with the Mann–Whitney p value alone, and the
+test producing each reported value is named in the corresponding table.
+A post hoc paired binormal simulation was used only
+to contextualize the detectable size of an AUROC gain
+with 69 positive and 158 negative patients. For a true
++0.01 AUROC gain over a baseline population AUROC
+of 0.928, estimated two-sided power at α = 0.05 was
+0.076, 0.110, 0.277, and 0.829 under assumed within-class
+score correlations of 0.50, 0.80, 0.95, and 0.99, respectively
+(2,000 simulations per condition). The strong dependence on
+the unknown score correlation reinforces that the 0.01 reference margin is descriptive rather than an equivalence or
+non-inferiority criterion.
+J. LINKAGE-PERMUTATION NEGATIVE CONTROL
+
+To test whether the inferred pairing conveyed unit-level information beyond class-level association, we added a post hoc
+held-out out-of-fold linkage-permutation negative control.
+Within each outer-test fold, clinical predictions remained
+attached to the recipient patient while image-derived scores
+and image-conditioned residual components were reassigned
+either globally or only within diagnostic class. Fold-specific
+fusion and calibration parameters were held fixed, with
+no retuning on outer-test data. We evaluated 5,000 global
+and 5,000 diagnosis-stratified permutations (random seed
+20261024). Global permutation breaks both patient correspondence and class association, whereas within-class
+permutation preserves class membership while destroying
+patient-level correspondence. The control was applied to the
+duplicate-group-aware revision baseline at seed 42, in which
+near-duplicate groups were kept intact as splitting units,
+rather than to the original-split models reported in Table 2.
+Its assumed-linkage pooled AUROC values are therefore
+0.618 for the image-only model, 0.907 for late fusion and
+0.882 for residual fusion, and these are the reference values
+against which the permutation distributions in Section IV-D
+are read. This is a score-level diagnostic of held-out linkage
+information, not a full neural retraining experiment under
+every permutation.
+K. A RECOMMENDED FIVE-STEP AUDIT CHECKLIST FOR
+CROSS-SOURCE MULTIMODAL BENCHMARKS
+
+The diagnostics reported in Section IV-D were not planned
+in advance; they were devised after the primary results in
+response to the observed cross-modal discordance. We therefore present the following five steps as a recommended
+checklist, not as a validated method or a pre-specified
+VOLUME 14, 2026
+
+M. M. Abbassy et al.: Clinical Ultrasound Benchmark Reliability for PCOS Diagnosis
+
+TABLE 2. Performance under patient-level five-fold cross-validation (mean ± SD across folds; pooled out-of-fold estimate in parentheses).
+
+protocol. A limited synthetic corruption analysis in
+Section IV-D evaluates the sensitivity of the positive-control
+component only and should not be read as external validation
+of the complete checklist.
+Step 1. Test the auxiliary label. Where representation learning uses an auxiliary annotation supplied with one modality,
+measure its association with the downstream target at the
+unit of prediction. An auxiliary signal showing no detectable
+relationship with the downstream target warrants particular
+scrutiny before being used for target-oriented representation
+learning, however well the auxiliary task itself is learned.
+Step 2. Establish a cross-modal positive control. Identify
+a quantity measured by one modality and independently
+recorded in the other. Under a valid linkage, the two should
+exhibit a biologically plausible patient-level association,
+irrespective of whether either predicts the target. Exact agreement is not expected, since the two records may differ in
+acquisition time and in measurement noise. This provides a
+strong internal consistency check when the data provider has
+not documented the linkage.
+Step 3. Interpret the positive control transparently. State
+what alternative explanations are compatible with each
+outcome and avoid treating one failed cross-modal association as proof of a unique mechanism. In the present
+study, weak cross-modal association can arise from linkage
+error, annotation unreliability, differing measurement definitions, acquisition-time differences, or combinations of these
+factors.
+Step 4. Audit the identifier itself. Where linkage relies on
+a naming convention, quantify what fraction of the released
+collection conforms to it, whether derived identifiers fall
+inside the admissible range of the other source, and whether
+the retained subset differs systematically from the collection
+it was drawn from. The record-linkage literature supplies the
+vocabulary and the quality measures for this step [35], which
+is otherwise easy to treat as a formatting detail.
+Step 5. Aggregate to the unit of prediction. Conduct
+every check at the patient level rather than the image level,
+to avoid pseudo-replication where units contribute several
+observations.
+
+VOLUME 14, 2026
+
+IV. RESULTS
+A. FUSION DOES NOT IMPROVE ON THE
+CALIBRATED ANCHOR
+
+On the auxiliary PCOM annotation the imaging branch
+discriminated well under the original patient-level split: validation AUROC 0.927 ± 0.046 across folds, range 0.847 to
+0.957. The duplicate-group-aware revision replays directly
+addressed the identified similarity candidates: pooled auxiliary AUROC remained 0.936, 0.916, and 0.925 across
+seeds 42–44, indicating that the high auxiliary discrimination
+is not explained solely by those cross-fold near-duplicate
+candidates. On the patient-level diagnostic target, the imageonly model performed close to chance: pooled out-of-fold
+AUROC 0.551, 95% CI 0.469 to 0.630; average precision
+(reported throughout as AUPRC) 0.345, 95% CI 0.266 to
+0.455 against a prevalence of 0.304; MCC 0.051 ± 0.107.
+No comparison against expert readers was available, so the
+auxiliary figure measures agreement with the supplied annotation rather than clinical reading accuracy.
+Table 2 reports all four models. The calibrated unimodal
+anchor achieved the highest discrimination (pooled AUROC
+0.928, 95% CI 0.887 to 0.961), ahead of the residual multimodal model (0.917, 95% CI 0.872 to 0.954) and late fusion
+(0.909, 95% CI 0.864 to 0.950). On threshold-dependent
+metrics the anchor was superior to the multimodal model on
+accuracy (0.868 versus 0.837), F1 (0.769 versus 0.704) and
+MCC (0.680 versus 0.599). Fig. 2 shows the corresponding
+pooled out-of-fold curves.
+(A) Receiver operating characteristic and (B) precision–
+recall curves, in which each of the 227 patients contributes
+exactly one prediction from a model not trained on that
+patient. The unimodal anchor, late fusion and the residual multimodal model are closely superimposed, while the
+image-only model tracks the diagonal in (A) and the prevalence line in (B).
+Paired testing confirms the absence of benefit. Against the
+anchor, the difference in pooled AUROC was −0.011 (95%
+CI −0.029 to +0.004; p = 0.152, Holm-adjusted 0.304);
+the upper bound of that interval excludes any improvement
+above 0.004 and so falls below the 0.01 reference margin.
+
+183525
+
+M. M. Abbassy et al.: Clinical Ultrasound Benchmark Reliability for PCOS Diagnosis
+
+TABLE 3. Paired comparisons against the residual multimodal model (2000 patient-level bootstrap resamples; Holm adjustment within each test family).
+
+FIGURE 2. Discrimination on pooled out-of-fold predictions (average-precision estimator used consistently for PR summaries).
+
+Exact McNemar testing likewise favored the anchor, which
+was correct on 8 discordant patients against 1 for the
+multimodal model (p = 0.039; Holm-adjusted 0.078). Nor
+did learned cross-modal interaction improve on probability
+blending: the difference against late fusion was +0.008 (95%
+CI −0.013 to +0.029; p = 0.477). Both fusion strategies did
+exceed the image-only model by a wide margin (+0.366, 95%
+CI 0.283 to 0.446), but this reflects the anchor embedded
+within them rather than any contribution from the imaging
+modality. Table 3 lists every paired comparison and Fig. 3
+displays the corresponding intervals.
+Points are bootstrap point estimates and bars are percentile 95% confidence intervals from 2000 patient-level
+resamples. The shaded band marks the reference margin of
+±0.01 AUROC, chosen for interpretability after the primary
+results were available.
+B. GATING ATTENUATES CORRECTIONS BUT DOES
+NOT ESTABLISH FUSION BENEFIT
+
+The validation-selected residual strength varied substantially
+across folds (λ = 1.10, 0.00, 1.40, 1.35, 0.45). In only
+one fold was λ set to zero; in the remaining folds the
+183526
+
+model retained non-zero, sometimes large, residual corrections. Reconstructing the learned gate before multiplication
+by anchor uncertainty gave mean g_L = 0.684 overall. Mean
+g_L was 0.624 in PCOS-negative and 0.821 in PCOS-positive
+patients, and 0.671 when the anchor was correct versus
+0.766 when it was incorrect. These are descriptive associations from the fitted model rather than evidence that the
+learned gate improved discrimination.
+The approximately linear relation previously seen between
+the effective gate g and anchor uncertainty u is partly imposed
+by construction because g = g_L·u. Fig. 4(B) therefore now
+plots g_L itself against raw anchor uncertainty. The learned
+gate is not constant, but the multimodal model still lost
+ground on threshold-dependent metrics. We consequently
+interpret uncertainty gating as an attenuation mechanism, not
+as an experimentally demonstrated performance benefit and
+not as a substitute for establishing that the auxiliary modality
+carries valid patient-level signal.
+Revision-stage ablations did not establish a performance benefit for the alignment or gating components.
+With duplicate-group-aware splitting, setting the alignmentloss weight to zero changed residual-fusion AUROC by
+VOLUME 14, 2026
+
+M. M. Abbassy et al.: Clinical Ultrasound Benchmark Reliability for PCOS Diagnosis
+
+FIGURE 3. Paired differences in pooled out-of-fold AUROC for residual fusion versus each comparator.
+
+FIGURE 4. Calibration and learned-gate behavior.
+
++0.0004 relative to the corresponding baseline (95% CI
+−0.0346 to +0.0346). Removing the deterministic uncertainty multiplier changed AUROC by +0.0191 (95% CI
+−0.0121 to +0.0508), and fixing the residual strength rather
+than selecting it on validation changed AUROC by +0.0112
+(95% CI −0.0205 to +0.0433). All intervals included zero;
+these components are therefore interpreted as architectural
+safeguards rather than demonstrated sources of predictive
+gain on this benchmark.
+(A) Reliability curves after temperature scaling using eight
+quantile bins for visualization; reported ECE uses 10 bins.
+(B) Learned gate g_L before multiplication by the deterministic uncertainty term u, plotted against raw anchor uncertainty.
+The effective gate used by the model is g = g_L·u.
+VOLUME 14, 2026
+
+C. SELECTION STABILITY AND THE
+SPATIAL-FOCUSING ABLATION
+
+Across folds the evolutionary search retained 14.4 ± 1.7 variables per fold from a pool of 32 distinct variables. Four
+survived in every fold and one in four of five; nine appeared
+in at least three folds, while ten appeared in exactly one. The
+stable core is small, then, and a feature ranking taken from
+any single fitted model would misrepresent it. Fig. 5 gives
+the retention frequency of each variable.
+To quantify how much of the clinical ceiling is attributable
+to structured ovarian morphology, we repeated the archived
+clinical replay while holding each fold’s original GA mask
+and fitting subset fixed and adding the five excluded morphology variables. The pooled clinical AUROC increased
+183527
+
+M. M. Abbassy et al.: Clinical Ultrasound Benchmark Reliability for PCOS Diagnosis
+
+FIGURE 5. Stability of evolutionary feature selection across outer folds.
+
+from 0.9283 to 0.9764 (paired 1AUROC +0.0482; 95%
+CI +0.0154 to +0.0856; 10,000 stratified patient bootstrap
+resamples), and average precision increased from 0.8832 to
+0.9590. This is a contextual sensitivity analysis—structured
+morphology overlaps the diagnostic definition and the GA
+search was not rerun—not prospective evidence of diagnostic
+performance.
+Variables retained in at least two of five folds, ordered
+by selection frequency. Because selection was repeated
+independently inside each outer training partition, retention
+frequency measures stability rather than importance in any
+single fitted model.
+Restricting the imaging branch to activation-derived
+regions did not improve the observed point estimate: pooled
+AUROC was 0.575 for full images and 0.571 for crops,
+a paired difference of −0.004 (95% CI −0.093 to +0.080;
+p = 0.936), with a corresponding AUPRC difference of
+−0.012 (p = 0.804). Importantly, 50.1% of images required
+fixed central fallback crops because weakly supervised localization did not yield a usable region. This high fallback rate
+makes the spatial-focusing experiment inconclusive; the nearequal AUROC values should therefore not be interpreted as
+definitive evidence against localization.
+These figures are not directly comparable with the imageonly result of 0.551 in Table 2. As Section III-H notes, the
+ablation trained its imaging models independently, on the
+same 227 patients and the same fold assignment, so the fullimage condition here (0.575) and the image-only comparator
+in the primary analysis (0.551) are two separate estimates
+of one quantity rather than the same model reported twice.
+Their patient-level predictions correlate at 0.51, indicating substantial run-to-run instability in the imaging branch.
+We take this as corroborating the principal finding rather than
+complicating it: two independently trained imaging models,
+183528
+
+on identical patients and folds, both land close to chance
+while disagreeing with each other about individual patients,
+which is what one expects of a model fitted to a signal that
+does not track the target.
+The localization audit qualifies the ablation further. The
+fixed central fallback was applied to 50.1% ± 10.1% of
+images (range 36.9% to 64.4%), so in roughly half of cases
+the ablation never delivered a genuinely localized region.
+On localization, then, the null result is inconclusive rather
+than negative which is why we report the fallback rate at all.
+Fig. 6 shows the paired fold-level results alongside the audit.
+(A) Fold-level AUROC for identical classifiers trained on
+complete images or on activation-derived crops; lines join the
+same outer fold. (B) Proportion of images in which localization failed and the fixed central crop was substituted (bars,
+left axis), against the validation AUROC of the fold-specific
+auxiliary localizer (line, right axis).
+D. DIAGNOSTIC ANALYSIS OF THE BENCHMARK
+
+The analyses in this subsection were not planned in advance
+and are reported as exploratory. What prompted them was
+the discordance described above: an imaging encoder that
+discriminated the auxiliary annotation well yet performed
+close to chance on the diagnostic target.
+At least one PCOM-positive view was present in 39 of
+69 positive patients (56.5%) and in 86 of 158 negative
+patients (54.4%), giving an odds ratio of 1.09 (Fisher exact
+p = 0.885). The patient-level AUROC of the PCOM-positive
+view fraction against the diagnostic label was 0.521, and
+of the any-view indicator 0.510 (Table 4 ). A patient-level
+permutation test of the view fraction gave p = 0.290 across
+2000 draws. Because polycystic ovarian morphology is one of
+the three Rotterdam diagnostic criteria [2], [3], this near-null
+association raises substantial concern regarding cross-source
+VOLUME 14, 2026
+
+M. M. Abbassy et al.: Clinical Ultrasound Benchmark Reliability for PCOS Diagnosis
+
+FIGURE 6. Spatial-focusing ablation and its localization audit.
+
+TABLE 4. Patient-level association between the ultrasound annotation and the diagnostic label (n = 227).
+
+linkage, annotation reliability, or both. Fig. 7 presents the
+same comparison graphically.
+The 54.4% any-PCOM rate among clinically PCOSnegative records should not be interpreted as a population
+prevalence estimate for PCOM in non-PCOS women. It is
+an aggregate of frame-level annotations after an unverified
+cross-source join, and the image annotation definition is not
+equivalent to a standardized patient-level Rotterdam morphology assessment. The unexpectedly high rate is therefore
+treated as a data-consistency signal rather than a clinical
+prevalence finding.
+(A) Proportion of patients with at least one PCOM-positive
+view, by diagnostic status; the two groups are almost identical. (B) Receiver operating characteristic curves for two
+patient-level summaries of the annotation against the diagnostic label; both lie on the diagonal.
+An audit of the identifier convention weighs against assuming verified linkage. The revised source inventory contains
+3,200 named images plus one annotation row with no image
+name. Of the 3,200 named images, 580 (18.1%) carry a filename of the form <PatientFileNo>image<ImageNo>; the
+remaining 2,620 use sequential numbers or video-frame-style
+names and contain no candidate patient identifier. Among
+parseable filenames, numeric prefixes range from 1 to 3,309,
+and 33 distinct prefixes covering 35 images exceed 541,
+the highest identifier in the clinical table. The 545 study
+images were the subset whose prefixes fell within 1–541,
+VOLUME 14, 2026
+
+not a set whose identities were independently confirmed.
+SHA-256 removed no duplicate among these 545 study
+images, although the full 3,200-image source contained
+80 excess byte-identical files. Perceptual screening identified
+352 pHash≤6 candidate pairs (259 cross-fold); only 8 of
+those pairs also had SSIM≥0.90 (7 cross-fold), emphasizing
+that pHash is a screening flag rather than proof of duplicate
+identity. The inflation that such candidates can produce when
+they cross a split is the effect quantified by Tampu et al. [31].
+The retained subset also differs from its source in annotation
+prevalence (34.1% versus approximately 11.3%). Table 5
+collects these provenance characteristics. A second image
+annotation indicating general abnormality was likewise unrelated to the diagnostic label at patient level (AUROC 0.534,
+Mann–Whitney p = 0.319).
+The held-out linkage-permutation control provided a direct
+negative-control test of the inferred correspondence, evaluated on the duplicate-group-aware seed-42 baseline identified
+in Section III-J rather than on the original-split models
+of Table 2. Across 5,000 global within-fold permutations,
+image-only AUROC fell from 0.618 under the assumed linkage to a mean of 0.508 (95% permutation range 0.429–0.588),
+confirming that the imaging predictions contain class-level
+information. Late-fusion AUROC changed from 0.907 to a
+mean of 0.902, and residual-fusion AUROC from 0.882 to
+0.864. More importantly, across 5,000 diagnosis-stratified
+within-fold permutations, which preserve diagnostic class
+183529
+
+M. M. Abbassy et al.: Clinical Ultrasound Benchmark Reliability for PCOS Diagnosis
+
+FIGURE 7. Association between the ultrasound annotation and the diagnostic label.
+
+TABLE 5. Provenance characteristics of the released annotation file.
+
+while destroying patient-level correspondence, late-fusion
+AUROC averaged 0.912 (95% range 0.905–0.919) and
+residual-fusion AUROC 0.918 (0.903–0.934), compared with
+0.907 and 0.882 under the assumed linkage. The shuffled
+value equaled or exceeded the assumed-linkage value in
+91.96% of late-fusion permutations and 100% of residualfusion permutations. The image-only AUROC is unchanged
+by construction under within-class permutation and is therefore not interpreted as an independent result. One alternative
+reading should be stated. Permuting within diagnostic class
+also makes the image-derived score conditionally independent of the clinical score given the class, which removes
+183530
+
+any correlation between the errors of the two modalities;
+for an ensemble of largely redundant modalities that change
+alone can raise performance even under a correct linkage. The
+within-class result is therefore consistent with an absence of
+patient-level information but does not by itself establish that
+the retained pairs are wrong. These score-level controls do not
+prove that every inferred pair is incorrect, but they provide no
+detectable evidence that the assumed patient correspondence
+adds patient-specific fusion information.
+The cross-modal positive control reveals a marked contrast between the behavior of structured morphology with
+respect to the diagnostic target and its relationship with the
+VOLUME 14, 2026
+
+M. M. Abbassy et al.: Clinical Ultrasound Benchmark Reliability for PCOS Diagnosis
+
+TABLE 6. Cross-modal positive control: structured follicle counts against the image annotation and against the diagnostic label.
+
+linked image annotation. At patient level, structured follicle
+counts in the clinical table discriminated the image annotation only marginally above chance and without statistical
+support: AUROC 0.547 for Follicle No. (L) (Mann–Whitney
+p = 0.227; permutation p = 0.229), 0.550 for Follicle
+No. (R) (p = 0.195; 0.191), and 0.551 for total count
+(p = 0.185; permutation p ≈ 0.203). The same total count
+discriminated the diagnostic label with AUROC 0.916 within
+the paired benchmark (Mann–Whitney p ≈ 2.0 × 10−23 )
+and 0.895 across all 541 clinical records (p ≈ 1.9 × 10−50 )
+(Table 6 ). The analysis therefore demonstrates cross-modal
+inconsistency, but without independent identity verification it cannot determine whether the cause is incorrect
+linkage, image-label unreliability, measurement-definition
+differences, acquisition-time differences, or a combination of
+these mechanisms.
+As a limited sensitivity test of the checklist’s positivecontrol step, we simulated a correctly paired continuous
+cross-modal signal and then corrupted linkage at known
+rates over 200 repetitions per condition. The mean conditional association fell from r = 0.727 at 0% corruption
+to −0.002 after 100% global shuffling and −0.007 after
+100% within-class shuffling; the corresponding associationdetection rates fell from 1.00 to 0.025 and 0.055. This shows
+that the positive-control component responds to known linkage corruption in simulation, but it does not validate all five
+checklist steps or establish the cause of discordance in the real
+benchmark.
+MW, Mann–Whitney U test. Permutation p values derive
+from a 2000-draw patient-level label-permutation null and
+are therefore reported only where the association is within
+that resolution; the two strongest associations are reported
+with the Mann–Whitney p value alone. These measurements
+were excluded from the clinical feature space throughout.
+Their strong association with the target indicates that the
+clinical records are internally coherent with respect to ovarian
+morphology; their near-chance association with the image
+annotation indicates that the two sources do not describe a
+consistent morphological phenotype for the same units.
+V. DISCUSSION
+A. PRINCIPAL FINDINGS
+
+Under nested patient-level evaluation, the multimodal transformer did not beat the calibrated clinical anchor. The pooled
+VOLUME 14, 2026
+
+AUROC difference was −0.011, and the 95% interval ruled
+out gains larger than 0.004. Threshold-based comparisons
+pointed in the same direction. Cross-attention was no better
+than simple probability blending, and the weakly supervised
+cropping experiment likewise failed to improve on full-image
+training.
+The later audit helps explain why. The image pipeline
+learned the supplied PCOM annotation well (AUROC 0.927),
+but that annotation was almost unrelated to the clinical
+target (odds ratio 1.09; AUROC 0.51). Thus the representation learner was optimizing a signal that, in this linked
+dataset, did not track the outcome it was meant to support.
+Under those conditions, additional fusion machinery has little
+complementary signal available to exploit. The duplicategroup-aware auxiliary replays confirmed that this learnable
+PCOM signal persisted after grouping the identified highsimilarity image candidates, while the linkage-permutation
+controls showed that preserving diagnostic class but destroying patient-level correspondence did not reduce fusion
+performance.
+B. INTERPRETING THE MODALITY DISCORDANCE
+
+Several explanations remain possible, and the available data
+do not allow us to isolate one with certainty. The filename
+convention may not represent the clinical patient identifier,
+so some images may have been paired with unrelated records.
+The linkage could be correct while the image annotations
+are unreliable. A third possibility is that the target labels or
+cohort definition do not reflect sonographic morphology in
+the expected way. More than one of these mechanisms could
+also be operating at the same time.
+The identifier audit makes the linkage explanation important to consider, but it does not establish that the retained pairs
+are incorrect. Fewer than one in five source images contains
+a candidate identifier, parsed prefixes extend far beyond the
+clinical identifier range, and the 545 retained images were
+selected by an in-range naming rule rather than independently verified identity correspondence. The near-duplicate
+screen also found a small number of high-similarity crossfold image pairs. These observations are compatible with
+a heterogeneous image repository and weaken confidence
+in patient-level linkage, but they do not distinguish linkage
+error from annotation or acquisition effects. Consistently,
+diagnosis-stratified held-out permutations did not reduce late
+183531
+
+M. M. Abbassy et al.: Clinical Ultrasound Benchmark Reliability for PCOS Diagnosis
+
+or residual fusion performance, so the inferred pairing provided no detectable patient-specific fusion advantage in this
+score-level negative control.
+The positive control narrows the explanation without
+uniquely identifying it. Total follicle count strongly tracked
+PCOS in the paired cohort (AUROC 0.916), whereas the
+same structured measure was nearly uninformative about
+the linked image annotation (AUROC 0.551). The clinical
+records therefore retain the expected morphology–diagnosis
+relationship, while the cross-modal correspondence is weak.
+This pattern is consistent with linkage error, annotation unreliability, differences in how morphology was operationalized,
+acquisition-time differences, or combinations of these mechanisms. It also supports excluding the structured ultrasound
+variables from the primary clinical anchor because retaining
+them would duplicate much of the morphology the image
+branch was intended to contribute.
+
+D. ON REPORTING NEGATIVE RESULTS
+
+C. IMPLICATIONS FOR MULTIMODAL
+LEARNING RESEARCH
+
+The contribution of this negative result does not rest on a
+non-significant p-value, and we do not interpret the result as
+equivalence or non-inferiority. With only 69 positive cases,
+small performance gains are difficult to resolve. A post hoc
+binormal simulation for a true +0.01 AUROC gain produced
+power estimates ranging from 0.076 to 0.829 across plausible within-class score correlations (0.50–0.99), including
+0.110 at correlation 0.80. The primary interval therefore
+describes the observed paired predictions rather than proving
+absence of a small benefit. The interpretation instead relies
+on convergence across the model comparison, near-chance
+image-only performance, weak auxiliary–target association,
+provenance audit, near-duplicate screen, and the cross-modal
+positive control. Because the 0.01 reference margin and
+diagnostic audits were introduced after the primary results,
+this argument remains explanatory and hypothesis-generating
+rather than confirmatory. The revision-stage evidence adds
+duplicate-group-aware auxiliary replays, seed and inner-split
+sensitivity analyses, component ablations, and 10,000 heldout linkage permutations to that convergent interpretation.
+
+The failure mode is broader than PCOS, ultrasound, or this
+particular network. Whenever independently released sources
+are joined into a multimodal benchmark, each modality can
+retain a marginal association with the class label even if unitlevel correspondence is wrong. A fusion gain can therefore
+resemble cross-modal synergy while arising from separate
+label associations rather than valid unit-level complementarity. Section III-K therefore offers the audit as a recommended
+checklist to increase transparency before computationally expensive modeling, not as a validated diagnostic
+procedure.
+Three practical lessons follow. First, a linkage inferred
+from filenames or numbering conventions should be tested
+rather than assumed; a cross-modal quantity that ought to
+agree at patient level is especially useful for this. We did
+not perform that check at the outset, and the cost was an
+entire multimodal modeling program whose central comparison later became difficult to interpret. Second, an auxiliary
+annotation should be tested for relevance to the downstream
+target before it is used for representation learning. Third, all
+splitting and evaluation should occur at the unit of prediction.
+In our data, a patient contributed a median of two and as many
+as 13 views, so image-level splitting would have mixed views
+from the same patient across partitions.
+There is also a useful lesson in the behavior of the fusion
+mechanism. Allowing λ = 0 permits complete suppression
+of the residual correction, but this occurred in only one
+of five folds; the other folds retained non-zero corrections
+up to λ = 1.40. The learned gate g_L was higher on average for PCOS-positive and anchor-incorrect cases, yet those
+descriptive differences did not translate into improved discrimination. We therefore avoid attributing the negative result
+to a successful ‘‘refusal to fuse’’ mechanism and instead view
+the bounded residual design as a safeguard whose benefit
+remains unproven on this benchmark.
+
+Several limitations matter. The paired benchmark is small
+(227 patients, including 69 positive cases), and the inner
+validation subset contains only about 36 patients with roughly
+11 positives, so checkpoint and hyperparameter selections
+can be noisy; the wide spread of λ across folds is consistent with this concern. This instability is plausibly driven
+by those small inner validation sets, and it reinforces our
+interpretation of λ as a descriptive, validation-selected output rather than a fixed architectural parameter. The image
+branch is also unstable across independent runs, with a
+patient-level prediction correlation of only 0.51 between
+the two image-only models. Perceptual hashing identified
+cross-fold similarity candidates, but perceptual similarity is
+not proof of shared patient identity; duplicate-group-aware
+neural replays preserved high auxiliary AUROC, reducing
+concern that the identified candidates alone explain that
+result. The source repositories are retrospective and provide
+limited provenance and annotation documentation, and the
+clinical release does not document a verifiable diagnostic
+adjudication process. These limitations are central to the analysis and prevent generalization to ovarian ultrasound itself.
+We found no complementary value in these particular inferred
+linked data; we did not test the clinical value of expertinterpreted ultrasound. The spatial-focusing experiment is
+inconclusive because about half of images required fallback
+crops. Finally, no external cohort, expert re-reading, or independently verified patient linkage was available, so linkage
+error and annotation error cannot be separated conclusively.
+The linkage-permutation analysis is post hoc and score-level:
+it tests whether held-out correspondence adds detectable unitlevel information while fitted fold-specific parameters are
+held fixed, rather than retraining the complete neural pipeline
+under thousands of alternative linkages.
+
+183532
+
+E. LIMITATIONS
+
+VOLUME 14, 2026
+
+M. M. Abbassy et al.: Clinical Ultrasound Benchmark Reliability for PCOS Diagnosis
+
+VI. CONCLUSION
+
+On this benchmark, leakage-aware, calibrated multimodal
+fusion offered no observed advantage over the clinical anchor.
+The central finding is not that ovarian ultrasound is uninformative, but that a fusion result is difficult to interpret
+when cross-source correspondence and auxiliary-label relevance have not been established. The image annotation
+carried little information about the clinical target, structured morphology tracked the diagnosis but not the assigned
+image annotation, and provenance and similarity audits
+weakened confidence in the inferred linkage without identifying a single cause. For cross-source multimodal AI,
+we therefore recommend verifying linkage, evaluating at the
+unit of prediction, checking auxiliary-target relevance, and
+using cross-modal positive controls before interpreting fusion
+gains or losses as patient-level complementarity. In addition, diagnosis-stratified held-out permutations provided no
+detectable patient-specific fusion advantage from the inferred
+linkage. We therefore recommend both cross-modal positive
+controls and linkage negative controls when correspondence
+is constructed across separately released sources.
+DATA AND CODE AVAILABILITY
+
+This study used two openly available datasets: (1) Prasoon Kottarathil, ‘‘Polycystic ovary syndrome (PCOS),’’
+Kaggle, version 3 [29], and (2) Handa et al., ‘‘PCOSGentrain dataset,’’ Zenodo, version v2, DOI 10.5281/zenodo.
+14592001 [30]. Both versions were accessed and checksumverified on 15 October 2026. Neither dataset was collected
+by the authors. The analysis code, reproducibility materials,
+derived benchmark-audit files, archived out-of-fold predictions, and scripts supporting the reported analyses are available on Zenodo at https://doi.org/10.5281/zenodo.2276769.
+The original third-party clinical records and ultrasound
+images are not redistributed in the archive. The correspondence limitations documented in Section IV-D apply to the
+source collections and inferred linkage, not to the derived
+reproducibility files.
+ETHICAL APPROVAL
+
+This work is a secondary analysis of anonymized, publicly
+released datasets and did not involve any new collection
+of human data, any intervention, or any access to identifiable patient information. No individual can be identified
+from the released records or from any output reported here.
+Institutional ethical approval was therefore not required. The
+original collection of the underlying data was the responsibility of the respective data providers.
+AUTHOR CONTRIBUTIONS
+
+Mohamed M. Abbassy conceived the study, designed the
+evaluation protocol and fusion architecture, implemented
+the experiments and benchmark audit, and drafted the
+manuscript. Waleed M. Ead contributed to the statistical
+analysis, interpretation of the cross-modal control, and critical revision of the manuscript. Emad Elabd contributed to
+VOLUME 14, 2026
+
+methodological review, interpretation of the findings, and
+critical revision of the manuscript. All authors read and
+approved the final version.
+CONFLICTS OF INTEREST
+
+The authors have no relevant financial or non-financial interests to disclose.
+ACKNOWLEDGMENT
+
+The Researchers would like to thank the Deanship of Graduate Studies and Scientific Research at Qassim University
+(https://www.qu.edu.sa) for financial support (QU-APC2026).
+CLINICAL SCOPE
+
+No model described in this article is intended or validated
+for clinical use. The results should not be read as evidence
+about the diagnostic value of ovarian ultrasound in polycystic
+ovary syndrome; they concern the recoverability of complementary information from a particular pair of linked public
+datasets.
+AI DISCLOSURE STATEMENT
+
+During the preparation of this work, the authors used a generative AI tool to improve readability, check grammar, and
+refine language. After using this tool, the authors reviewed
+and edited the content as needed and take full responsibility
+for the content of the published article.
+REFERENCES
+[1] H. J. Teede, C. T. Tay, J. J. E. Laven, A. Dokras, L. J. Moran, T. T. Piltonen,
+M. F. Costello, J. Boivin, L. M. Redman, J. A. Boyle, R. J. Norman,
+A. Mousa, and A. E. Joham, ‘‘Recommendations from the 2023 international evidence-based guideline for the assessment and management of
+polycystic ovary syndrome,’’ J. Clin. Endocrinol. Metabolism, vol. 108,
+no. 10, pp. 2447–2469, Sep. 2023, doi: 10.1210/clinem/dgad463.
+[2] Rotterdam ESHRE/ASRM-Sponsored PCOS Consensus Workshop
+Group, ‘‘Revised 2003 consensus on diagnostic criteria and long-term
+health risks related to polycystic ovary syndrome (PCOS),’’ Hum. Reprod.,
+vol. 19, no. 1, pp. 41–47, 2004.
+[3] D. Dewailly, M. E. Lujan, E. Carmina, M. I. Cedars, J. Laven, R. J. Norman,
+and H. F. Escobar-Morreale, ‘‘Definition and significance of polycystic
+ovarian morphology: A task force report from the androgen excess and
+polycystic ovary syndrome society,’’ Hum. Reproduction Update, vol. 20,
+no. 3, pp. 334–352, May 2014.
+[4] V. V. Khanna, K. Chadaga, N. Sampathila, S. Prabhu, V. Bhandage, and
+G. K. Hegde, ‘‘A distinctive explainable machine learning framework for
+detection of polycystic ovary syndrome,’’ Appl. Syst. Innov., vol. 6, no. 2,
+p. 32, Feb. 2023, doi: 10.3390/asi6020032.
+[5] V. Lakshmi and B. Pushpa, ‘‘Explainable multimodal deep learning using
+cross-attention fusion of ultrasound and clinical features for PCOS classification,’’ Discover Comput., vol. 29, no. 1, Jan. 2026, Art. no. 7, doi:
+10.1007/s10791-025-09901-x.
+[6] A. K. M. S. Hosain, M. H. K. Mehedi, and I. E. Kabir, ‘‘PCONet:
+A convolutional neural network architecture to detect polycystic
+ovary syndrome (PCOS) from ovarian ultrasound images,’’ in Proc.
+Int. Conf. Eng. Emerg. Technol. (ICEET), Oct. 2022, pp. 1–6, doi:
+10.1109/ICEET56468.2022.10007353.
+[7] S. Kapoor and A. Narayanan, ‘‘Leakage and the reproducibility crisis
+in machine-learning-based science,’’ Patterns, vol. 4, no. 9, Sep. 2023,
+Art. no. 100804, doi: 10.1016/j.patter.2023.100804.
+[8] G. Varoquaux and V. Cheplygina, ‘‘Machine learning for medical imaging:
+Methodological failures and recommendations for the future,’’ npj Digit.
+Med., vol. 5, no. 1, Apr. 2022, Art. no. 48, doi: 10.1038/s41746-02200592-y.
+183533
+
+M. M. Abbassy et al.: Clinical Ultrasound Benchmark Reliability for PCOS Diagnosis
+
+[9] S. Bharati, P. Podder, and M. R. H. Mondal, ‘‘Diagnosis of polycystic ovary
+syndrome using machine learning algorithms,’’ in Proc. IEEE Region 10
+Symp. (TENSYMP), Jun. 2020, pp. 1486–1489.
+[10] G. S. Collins, ‘‘TRIPOD+AI statement: Updated guidance for reporting clinical prediction models that use regression or machine learning
+methods,’’ BMJ, vol. 385, Apr. 2024, Art. no. e078378, doi: 10.1136/bmj2023-078378.
+[11] T. Baltrusaitis, C. Ahuja, and L.-P. Morency, ‘‘Multimodal machine learning: A survey and taxonomy,’’ IEEE Trans. Pattern Anal. Mach. Intell.,
+vol. 41, no. 2, pp. 423–443, Feb. 2019.
+[12] S.-C. Huang, A. Pareek, S. Seyyedi, I. Banerjee, and M. P. Lungren,
+‘‘Fusion of medical imaging and electronic health records using deep
+learning: A systematic review and implementation guidelines,’’ npj Digit.
+Med., vol. 3, no. 1, Oct. 2020, Art. no. 136, doi: 10.1038/s41746-02000341-z.
+[13] J. N. Acosta, G. J. Falcone, P. Rajpurkar, and E. J. Topol, ‘‘Multimodal
+biomedical AI,’’ Nature Med., vol. 28, no. 9, pp. 1773–1784, Sep. 2022,
+doi: 10.1038/s41591-022-01981-2.
+[14] S.-C. Huang, A. Pareek, R. Zamanian, I. Banerjee, and M. P. Lungren,
+‘‘Multimodal fusion with deep neural networks for leveraging CT imaging
+and electronic health record: A case-study in pulmonary embolism detection,’’ Sci. Rep., vol. 10, no. 1, Dec. 2020, Art. no. 22147.
+[15] L. Oakden-Rayner, ‘‘Exploring large-scale public medical image
+datasets,’’ Academic Radiol., vol. 27, no. 1, pp. 106–112, Jan. 2020.
+[16] J. R. Zech, M. A. Badgeley, M. Liu, A. B. Costa, J. J. Titano, and
+E. K. Oermann, ‘‘Variable generalization performance of a deep learning
+model to detect pneumonia in chest radiographs: A cross-sectional study,’’
+PLOS Med., vol. 15, no. 11, Nov. 2018, Art. no. e1002683.
+[17] M. Roberts, ‘‘Common pitfalls and recommendations for using machine
+learning to detect and prognosticate for COVID-19 using chest radiographs
+and CT scans,’’ Nature Mach. Intell., vol. 3, no. 3, pp. 199–217, Mar. 2021,
+doi: 10.1038/s42256-021-00307-0.
+[18] J. Mongan, L. Moy, and C. E. Kahn Jr., ‘‘Checklist for artificial intelligence in medical imaging (CLAIM): A guide for authors and reviewers,’’
+Radiol., Artif. Intell., vol. 2, no. 2, Mar. 2020, Art. no. e200029, doi:
+10.1148/ryai.2020200029.
+[19] A. S. Tejani, ‘‘Checklist for artificial intelligence in medical imaging
+(CLAIM): 2024 update,’’ Radiol., Artif. Intell., vol. 6, no. 4, Jul. 2024,
+Art. no. e240300, doi: 10.1148/ryai.240300.
+[20] M. Ilse, J. M. Tomczak, and M. Welling, ‘‘Attention-based deep multiple
+instance learning,’’ in Proc. 35th Int. Conf. Mach. Learn. (ICML), vol. 80,
+2018, pp. 2127–2136.
+[21] Z. Liu, Y. Lin, Y. Cao, H. Hu, Y. Wei, Z. Zhang, S. Lin, and B. Guo,
+‘‘Swin transformer: Hierarchical vision transformer using shifted windows,’’ in Proc. IEEE/CVF Int. Conf. Comput. Vis. (ICCV), Oct. 2021,
+pp. 9992–10002.
+[22] C. Guo, G. Pleiss, Y. Sun, and K. Q. Weinberger, ‘‘On calibration of modern
+neural networks,’’ in Proc. 34th Int. Conf. Mach. Learn. (ICML), vol. 70,
+2017, pp. 1321–1330.
+[23] A. Vaswani, N. Shazeer, N. Parmar, J. Uszkoreit, L. Jones, A. N. Gomez, Ł.
+Kaiser, and I. Polosukhin, ‘‘Attention is all you need,’’ in Proc. Adv. Neural
+Inf. Process. Syst., vol. 30, 2017, pp. 5998–6008. [Online]. Available:
+https://openreview.net/forum?id=Bkg6RiCqY7
+[24] L. Breiman, ‘‘Random forests,’’ Mach. Learn., vol. 45, no. 1, pp. 5–32,
+2001.
+[25] S. Holm, ‘‘A simple sequentially rejective multiple test procedure,’’ Scand.
+J. Stat., vol. 6, no. 2, pp. 65–70, 1979.
+[26] I. Loshchilov and F. Hutter, ‘‘Decoupled weight decay regularization,’’
+in Proc. Int. Conf. Learn. Represent. (ICLR), 2019. [Online]. Available:
+https://openreview.net/forum?id=Bkg6RiCqY7
+[27] K. Sreekala, S. P. Maniraj, A. Singh, A. P. Singh, M. Pyingkodi, and
+S. Inthiyaz, ‘‘Enhancing medical diagnosis through multimodal image
+fusion: A novel approach using modified Swin-based cross attention
+fusion,’’ Cybern. Syst., vol. 57, no. 5, pp. 765–807, Jul. 2026, doi:
+10.1080/01969722.2025.2573330.
+[28] M. Rajendran and S. Selvan, ‘‘A novel residual-attention deep
+learning model for secure multimodal biometric recognition,’’
+Cybern. Syst., vol. 57, no. 7, pp. 1309–1355, Oct. 2026, doi:
+10.1080/01969722.2025.2566665.
+[29] P. Kottarathil. Polycystic Ovary Syndrome (PCOS). Kaggle, Version 3,
+Dataset. Accessed: Oct. 15, 2026. [Online]. Available: https://www.
+kaggle.com/datasets/prasoonkottarathil/polycystic-ovary-syndrome-pcos/
+versions/3
+
+183534
+
+[30] P. Handa, A. Saini, S. Dutta, H. Pathak, N. Choudhary, N. Goel, and
+J. K. Dhanao, ‘‘PCOSGen-train dataset,’’ Zenodo, Version v2, 2025, doi:
+10.5281/zenodo.14592001. Accessed: Oct. 15, 2026.
+[31] I. E. Tampu, A. Eklund, and N. Haj-Hosseini, ‘‘Inflation of test accuracy
+due to data leakage in deep learning-based classification of OCT images,’’
+Sci. Data, vol. 9, no. 1, Sep. 2022, Art. no. 580, doi: 10.1038/s41597-02201618-6.
+[32] E. Yagis, S. W. Atnafu, A. G. S. de Herrera, C. Marzi, R. Scheda,
+M. Giannelli, C. Tessa, L. Citi, and S. Diciotti, ‘‘Effect of data leakage
+in brain MRI classification using 2D convolutional neural networks,’’ Sci.
+Rep., vol. 11, no. 1, Nov. 2021, Art. no. 22544, doi: 10.1038/s41598-02101681-w.
+[33] R. Geirhos, J.-H. Jacobsen, C. Michaelis, R. Zemel, W. Brendel,
+M. Bethge, and F. A. Wichmann, ‘‘Shortcut learning in deep neural networks,’’ Nature Mach. Intell., vol. 2, no. 11, pp. 665–673, Nov. 2020, doi:
+10.1038/s42256-020-00257-z.
+[34] T. Gebru, J. Morgenstern, B. Vecchione, J. W. Vaughan, H. Wallach,
+H. Daumé III, and K. Crawford, ‘‘Datasheets for datasets,’’ Commun.
+ACM, vol. 64, no. 12, pp. 86–92, Dec. 2021, doi: 10.1145/3458723.
+[35] P. Christen, Data Matching: Concepts and Techniques for Record Linkage,
+Entity Resolution, and Duplicate Detection (Data-Centric Systems and
+Applications). Berlin, Germany: Springer, 2012, doi: 10.1007/978-3-64231164-2.
+
+MOHAMED M. ABBASSY is an Associate Professor of information technology and an academic
+Researcher in artificial intelligence, machine
+learning, deep learning, cybersecurity, data analytics, and medical AI. He has more than 23 years
+of academic and research experience and has
+authored peer-reviewed work across AI, cybersecurity, and healthcare applications. His current
+research interests include multimodal AI, explainable AI, graph neural networks, federated learning,
+and reproducible model evaluation.
+
+EMAD ELABD received the bachelor’s degree
+in electronic engineering and master’s degree
+in computer science from Menoufia University,
+Egypt, and the Ph.D. degree in web services
+compliance over high-level specifications from
+LIRIS, University Lyon1, France, 2011. He is an
+Associate Professor, Department of Information
+Systems, Menoufia University. His research interests include web services modeling and analysis
+with access control and time aspects, web services,
+semantic web, privacy, LBS, machine learning, and information retrieval.
+
+WALEED M. EAD is an Associate Professor
+with the Faculty of Computers and Artificial
+Intelligence, Beni-Suef University, Egypt, and the
+Faculty of Computing and Information, Al-Baha
+University, Saudi Arabia. His published research
+spans machine learning, natural language processing, privacy-preserving learning, and bioinformatics. His current research interests include applied
+machine learning, data analytics, and intelligent
+systems.
+
+VOLUME 14, 2026
+

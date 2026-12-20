@@ -1,0 +1,7 @@
+{
+  "summary": "Surveys hybrid classical deep learning-quantum methods in information security and proposes a hybrid framework for steganalysis on the ALASKA2 dataset. The authors report 97% accuracy and claim no prior hybrid classical-quantum neural network implementation for steganalysis.",
+  "key_method": "Two-layer architecture with convolutional layers in both the classical deep learning part and the quantum part, for image extraction and classification. The quantum pooling layer takes the classical classifier's results as input, using few qubits.",
+  "introduction": "Frames information security as preserving confidentiality, integrity and availability, with growing risk as sensitive data is stored and sent electronically. Steganalysis, detecting hidden messages in data, is positioned as a subfield. The paper reviews hybrid quantum approaches to security tasks and motivates a steganalysis application.",
+  "conclusion": "Text is truncated in pack, mostly a comparison table. It states the study explores a quantum deep learning-classical hybrid approach to information security. Abstract reports 97% accuracy for steganalysis. Further conclusions not stated.",
+  "shortcomings": "Authors mention training reaches a plateau or even overfits. Visible limits: single dataset (ALASKA2); whether circuits ran on hardware or simulator not stated in pack; no comparison baselines or limitations section visible in pack."
+}

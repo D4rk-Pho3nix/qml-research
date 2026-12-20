@@ -1,0 +1,7 @@
+{
+  "summary": "Presents a hybrid quantum-classical 3D convolutional neural network for protein-ligand binding affinity prediction. The authors report a 20% reduction in classical model complexity with maintained prediction performance, and up to 40% savings in training cost and time.",
+  "key_method": "A classical CNN learning from protein-ligand atomic structure is combined with quantum circuits to reduce model complexity. Data come from the PDBBind dataset. All quantum circuits were run on quantum simulation.",
+  "introduction": "Not stated as a section (not found in pack). Method text motivates it: complex models overfit unless samples match complexity, PDBBind grew from about 800 complexes in 2002 to over 14,000 now, and quantum machine learning may cut classical complexity while keeping accuracy.",
+  "conclusion": "Binding affinity prediction speeds drug discovery. Deep learning such as 3D CNNs works but has millions of parameters and costly training. The hybrid quantum approach is presented as reducing this complexity; fuller conclusions are truncated in pack.",
+  "shortcomings": "Authors state all circuits were simulated because of current hardware limits, and that CNNs need more filters as data dimensionality grows. Visible limits: single dataset (PDBBind), no real-hardware noise results, and numbers beyond 20% and 40% not given in pack."
+}

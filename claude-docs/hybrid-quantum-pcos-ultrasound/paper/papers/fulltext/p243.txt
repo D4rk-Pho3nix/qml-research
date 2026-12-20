@@ -1,0 +1,1417 @@
+Scientific Reports
+ARTICLE | Article in Press
+
+Classifying morphologically unidentifiable leukemia
+blast cells using quantum neural networks and ResNeXt
+Ayan Kumar · Abdul Quadir Md · H. Sabireen · T. V. Padmavathy
+Received: 13 February 2026 / Accepted: 19 October 2026
+© The Author(s) 2026
+
+Abstract
+Accurate classification of Acute Lymphoblastic Leukemia (ALL) blast cells remains challenging when morphological differences between malignant and normal cells are weak or visually ambiguous. This study presents a
+proof-of-concept hybrid classical–quantum framework for the binary classification of morphologically unidentifiable leukemia cell images. The proposed model combines ResNeXt-101-32 × 8d as a fixed feature extractor
+with a Variational Quantum Classifier (VQC) as the trainable decision module. The full dataset, obtained from
+a public cancer imaging repository, contains 7,272 cancer-cell images and 3,389 normal-cell images, indicating substantial class imbalance. To avoid bias toward the majority class and to enable controlled comparisons
+across models, a balanced subset was created, with 100 images used for training (50 per class) and 200 images
+used for testing (100 per class). Three hybrid QNN variants with 6, 10, and 12 qubits were evaluated under different quantum hyperparameter settings and compared against classical neural-network baselines with matched
+structural depth. Across the experiments, the hybrid models achieved up to 88.9% validation accuracy, recall
+above 0.90 for the best-performing variants, and ROC–AUC values of approximately 0.95, while showing
+slightly better sensitivity than comparable classical dense-layer baselines. The main novelty of this work lies
+in integrating transfer learning with a custom VQC employing even–odd entangling layers for leukemia-image
+classification under morphologically ambiguous conditions. Although limited by simulator-based training and
+a small balanced experimental subset, the results suggest that hybrid quantum-classical learning is a promising
+direction for challenging medical image classification tasks.
+Keywords Acute lymphoblastic leukemia · Hybrid quantum–classical learning · Variational quantum
+classifier · ResNeXt feature extraction · Quantum machine learning
+
+Introduction
+Cancer is one of the most difficult diseases to cure. Though scientists have made various efforts to discover a solution that could effectively prevent or cure cancer, no definitive cure has been discovered yet. Among all types of
+cancer, blood cancer, or leukemia, is believed to be one of the more treatable cancers and can be cured if detected
+at an early stage. Leukemia is one of the most common cancers among children, especially Acute Lymphoblastic
+This Article in Press is shared early to give you faster access to new research. It is citable and carries a permanent DOI.
+The final edited version will replace it automatically.
+
+Scientific Reports
+
+https://doi.org/10.1038/s41598-026-77383-y
+
+Article in Press
+
+https://doi.org/10.1038/s41598-026-77383-y
+
+Leukemia (ALL). Even though it is considered one of the more curable forms of cancer, many children die due
+to the late detection of leukemia. As leukemia is common among children and may remain undiagnosed, it can
+be detected through mass screening programs and health check-up camps. Detecting leukemia blast cells under a
+microscope requires a trained medical professional, as it is not as simple as a routine blood test. A limited number of experts cannot always be readily available when tests must be performed for many people. Therefore, this
+problem can be addressed by automating the process with the help of an artificial-intelligence-based leukemia
+detection system. The types of leukemia can be classified based on the speed at which they progress, and the
+particular cell type involved. The speed of leukemia can be categorized into acute and chronic. In the case of
+acute leukemia, the blast cells do not mature into normal functioning blood cells; instead, the immature blast cells
+are formed rapidly, which eventually causes a deficiency of blood cells1. However, chronic leukemia is a slow
+process in which blast cells mature but at a slow pace, due to which most chronic leukemias remain undiagnosed
+for a long time as the symptoms are not observed at an early stage2. The categorization of leukemia on the basis
+of the type of cells they affect is of two types, lymphocytic leukemia and myelogenous leukemia. In lymphocytic
+leukemia, the formation of lymphocytes is hampered. Lymphocytes form the lymphatic tissue, which is eventually responsible for the body’s immunity. In contrast, myelogenous leukemia affects the myeloid cells, which are
+responsible for the formation of red blood cells, white blood cells and platelet-producing cells3. Based on the
+speed of progression and cell types, leukemia can be classified into four major classes, namely: acute lymphocytic leukemia (ALL), acute myelogenous leukemia (AML), chronic lymphocytic leukemia (CLL) and chronic
+myelogenous leukemia (CML). ALL is the most common type of leukemia found in children4. ALL can be further
+classified as ALL – L1, L2 and L3, on the basis of morphology. In the case of ALL-L1, a high nucleocytoplasmic
+ratio can be observed, cytoplasm is less than 10% of the surface area of the cell, the nucleus is not clearly visible,
+the nuclear outline is regular, and it is difficult to differentiate between blast cells and lymphocytes. Whereas in
+ALL-L2, the cytoplasm is 20%, the nuclear outline is irregular, and the cells are twice the size of lymphocytes.
+The cells in ALL-L3 have nuclei that are round to oval, and cytoplasmic vacuolation can be observed in most of
+the cells5.
+In normal conditions, lymphoblasts mature to form various lymphocytes, which are different kinds of white
+blood cells, such as T cells and B cells. Often ALL is also called white blood cancer, in ALL a large number of
+immature lymphocytes are formed, which finally causes a serious deficiency of white blood cells6. ALL compromises the formation of new white blood cells that low downs the immunity of a person7. Symptoms of ALL
+include low stamina levels, fever, pale skin, easy bleeding and enlarged lymph nodes8. ALL can be diagnosed by
+analysing the morphological features of the blast cells. However, in some cases, if the morphology seems normal
+and the symptoms are observed, then leukemia biomarkers need to be investigated to make the correct diagnosis9.
+A machine learning model that performs classification on slide images and can predict based on morphological
+features that are visible to the naked eye, but in cases where morphological features seem normal, the classical
+machine learning model would fail. Quantum computing can be used to create a model that can classify images of
+slides in which morphological features are not visible. A machine learning model using the technique of transfer
+learning with classical networks and quantum neural networks is created to classify on morphologically unidentifiable leukemia blast cells. Challenges in leukemia prediction include the correct prediction of leukemia in cases
+where normal and cancer cells do not have distinct morphological features. Another important challenge in leukemia classification is minimizing false negatives, that is, cases in which leukemia-positive samples are incorrectly
+classified as healthy. In a diagnostic or screening setting, such errors are particularly undesirable because they
+may delay follow-up testing and clinical intervention. For this reason, in addition to overall accuracy, this study
+gives special attention to recall/sensitivity and false-negative behavior when evaluating model performance. To
+address these challenges the key contributions of the paper are as follows:
+● An efficient quantum machine learning approach for leukemia classification is proposed based on a hybrid
+QNN model that meets the needs of early detection and mass testing without morphological features.
+
+Scientific Reports
+
+https://doi.org/10.1038/s41598-026-77383-y
+
+Article in Press
+
+● The proposed model uses ResNeXt-101-32 × 8 d to extract superficial features from the image which makes
+the ALL detection easier.
+● Three QNN models namely QNN − 6, 10, and 12 qubits were trained and tested with various quantum hyper
+parameters.
+● All three QNNs achieved an average test accuracy of 88% and a ROC-AUC score of 0.94, also the suggested
+QNNs show that there are not many false negatives in the model.
+The rest of the paper is organized as follows: Sect. 2 presents the related work in quantum computing and leukemia prediction using machine learning. In Sect. 3, we propose the architecture of the hybrid quantum leukemia
+classifier. Section 4 discusses the classical and quantum hyperparameters implemented in various QNNs. Section
+5 describes the experimental results and the performance of the proposed architecture. Finally, we conclude the
+paper in Sect. 6.
+
+Related work
+This section elaborates on the related work done on leukemia prediction using deep learning, which consists of
+only the classical machine learning models used for image classification. Some techniques of quantum machine
+learning are also discussed that can be used to improve the leukemia classification models, using the classical to
+quantum transfer learning technique can be used for a hybrid classical-quantum classification model.
+
+Leukemia
+It is possible to categorize the many forms of leukemia according to the rate at which they spread and the particular cell type that is affected by each form. The progression of leukemia may be broken down into two distinct
+phases: acute and chronic. In cases of acute leukemia, the blast cells do not go through the maturation process
+necessary to become blood cells that function normally. Instead, a large number of immature blast cells are generated fast, which ultimately leads to a shortage of blood cells. Nevertheless, chronic leukemia is a gradual process
+in which blast cells grow but at a sluggish rate. Because of this, the majority of cases of chronic leukemia go
+undiagnosed for a considerable amount of time since the signs of the disease are not seen until a later stage10.
+
+Types of leukemia
+There are two subtypes of leukemia, lymphocytic leukemia and myelogenous leukemia, which may be distinguished from one another based on the cells that are affected by the disease. The development of lymphocytes
+is stunted in patients who have lymphocytic leukemia11. Lymphocytes are what make up the lymphatic tissue,
+which is ultimately what is accountable for the immunity of the body. Myelogenous leukemia, on the other hand,
+affects the myeloid cells, which are responsible for the generation of red blood cells, white blood cells, and
+platelet-producing cells. This type of leukemia is rarer than other types of leukemia. Acute lymphocytic leukemia
+(ALL), acute myelogenous leukemia (AML), chronic lymphocytic leukemia (CLL), and chronic myelogenous
+leukemia are the four primary subtypes of leukemia12. These subtypes are distinguished from one another by the
+rate at which the disease progresses and the cell types that are affected (CML). In children, Acute Lymphoblastic
+Leukemia (ALL) is by far the most frequent form of leukemia13.
+
+Acute lymphocytic leukemia
+On the basis of morphology, ALL may be further subdivided into ALL-L1, ALL-L2, and ALL-L3 categories. In
+the case of ALL-L1, a high nucleocytoplasmic ratio may be seen, the cytoplasm makes up less than 10% of the
+Scientific Reports
+
+Article in Press
+
+https://doi.org/10.1038/s41598-026-77383-y
+
+surface area of the cell, the nucleus is not clearly visible, the nuclear outline is regular, and it is challenging to
+discern between blast cells and lymphocytes. In contrast, ALL-L2 cells have just 20% of the normal amount of
+cytoplasm, their nuclear outlines are irregular, and their sizes are twice as large as lymphocytes14. The bulk of the
+cells in ALL-L3 exhibit cytoplasmic vacuolation, and their nuclei range from round to oval in shape. Moreover,
+the majority of the cells exhibit round to oval nuclei. In typical circumstances, lymphoblasts undergo the maturation process that results in the formation of diverse lymphocytes15. Lymphocytes are various types of white blood
+cells, such as T cells and B cells. ALL is frequently referred to as white blood cancer as well. This is because ALL
+results in the formation of a high number of immature lymphocytes, which ultimately leads to a severe shortage
+of white blood cells16. A person’s ability to generate new white blood cells is hindered by ALL, which in turn
+lowers that person’s level of immunity. A poor level of stamina, pale skin, an easy ability to bleed, swollen lymph
+nodes, and easy bleeding are all symptoms of ALL17. A diagnosis of ALL can be reached by an examination of
+the morphological characteristics of the blast cells18.
+
+Leukemia biomarkers
+In certain instances where the blast cell’s morphology appears to be normal, it is necessary to search for leukemia
+biomarkers so that additional investigation may be conducted. Clusters of Differentiation (CD) markers are leukemia biomarkers, and they cannot be analyzed using only an image of a blast cell sample slide alone19. In recent
+years, CD markers, which are utilized in the identification of genes, have emerged as extremely dependable
+variables in a variety of medical applications. CDs need to be used in addition to other factors in order to validate
+the acute leukemia categorization20. In order to make use of the CD marker, theoretically, medical professionals
+feel that the top probability of a CD marker is a very significant factor, and in practice, they reinforce this belief
+based on the results of morphological evaluations. If both the classification findings and the CD match, then the
+classification results are regarded to be accurate to the highest degree possible21.
+
+Existing methods and models
+Table 1 summarizes the key contributions of researches done on leukemia predication on both morphological
+and non-morphological features. Researches on quantum computing based image classification have also been
+discussed.
+To create an efficient hybrid quantum machine learning model, transfer learning is one of the best-suited methods to implement. Various combinations of classical-quantum machine learning, such as classical-to-quantum
+and quantum-to-classical transfer learning, can be possible. When data is classical, classical-to-quantum transfer
+learning is the most appropriate combination37.
+
+Quantum computing in transfer learning
+Quantum computing is a method of computing information using quantum computers which work on the principles of quantum mechanics. The fundamental principles of quantum mechanics used in quantum computing are
+superposition and entanglement. The quantum mechanical behavior of a quantum computer helps in computing
+complex mathematical problems in polynomial time, which would take exponential time to solve if computed
+using a classical computer. Compared to classical computing, the smallest unit of information in quantum computing is known as a qubit. In classical computing, the value of a bit can be defined in two discrete states, that is,
+‘0’ or ‘1’, whereas a qubit does not have a discrete binary value instead, it has a probability of being both ‘0’ or
+‘1’. The probabilistic nature of a qubit comes from the concept of superposition in quantum mechanics. Superposition can be observed in objects that have a quantum mechanical behavior, such as an electron, where a fixed
+position of an electron cannot be determined at a particular time, and only the probability of finding an electron
+
+Scientific Reports
+
+https://doi.org/10.1038/s41598-026-77383-y
+Table 1 Contribution of various related researches.
+Author
+Bennett
+et al14.
+
+Hariprasath et
+al22.
+Labati et
+al23.
+Morphological
+features
+Unidentifiable
+
+Thanh et
+al24.
+Hendrawan
+et al25.
+Muhammad et
+al26.
+Makem
+et al27.
+Sahlol et
+al28.
+Gupta et
+al29.
+
+Morphological features
+identifiable
+
+Duggal
+et al30.
+
+Key contribution/Reported result
+Morphological classification of ALL not a direct machinelearning benchmark; observer concordance was assessed on
+200 slides and then 100 slides
+Blast-cell detection from morphology; reported accuracy of
+86.67%, sensitivity of 85%, and specificity of 90%
+Visual analysis of leukemia blast cells; no single classifier
+result is the main contribution
+Simple leukemia classification model; accuracy up to 96.6%
+Combined CNN-based local feature extraction with
+transformer-based global-context modeling; 98% classification accuracy.
+Using multiple XAI techniques. On the C-NMC-19 case
+study, the proposed model reported 97.13% accuracy
+
+Quantum
+Machine
+Learning
+
+Lü et
+al34.
+Cong et
+al35.
+Zen et
+al36.
+
+Method/Dataset
+Manual microscopic analysis; clinical morphology study rather than a computational imageclassification dataset
+SVM and KNN; ALL-IDB dataset, contains 100
+pictures, including 35 healthy and 65 malignant
+images
+Image processing; ALL-IDB dataset -ALLIDB1: 108 images, ALL-IDB2: 260 cropped
+single-cell images
+CNN; 1,188 blood-cell images
+Pre-trained ResNet-50 + Vision Transformer
+(ViT); C-NMC 2019 dataset
+
+EfficientNet-B7 with Grad-CAM, CAM, LIME
+and Integrated Gradients; C-NMC-19 dataset,
+4,137 images
+Lightweight modified MobileNet with class-balancing and
+MobileNet_M with L1 regularization and data
+regularization; average 95.33% test accuracy
+augmentation/class balancing; C-NMC 2019
+dataset, evaluated over three folds
+Used feature selection optimization; 83.2% overall accuracy SESSA and various pre-trained models; ALLon the larger Cancer Cell Imaging archive
+IDB2 with 260 images and Cancer Cell Imaging
+archive/ISBI 2019 with 10,661 images from 76
+subjects (7,272 malignant, 3,389 normal)
+Implemented Geometry-inspired Chemical-invariant and Tis- GCTI-SN; evaluated on three cancer datasets
+sue Invariant Stain Normalization method; main contribution spanning three cell or tissue types and two stain
+is preprocessing robustness
+chemicals
+Used Stain Deconvolutional Layer to extract features better; SD-Layer and CNN; 10,661 cell images from
+93.2% five-fold cross-validation accuracy
+73 subjects
+
+Gehlot et Added discrete cosine transform after SD-Layer; 94.8%
+al31.
+weighted F1-score
+Dang et
+al32.
+Mathur
+et al33.
+
+Article in Press
+
+Image classification by hybrid-quantum; 83.1% accuracy on
+Graz-01 and 78.0% on Caltech-101
+Reconfigurable Beam Splitter gate to load data; 88.39%
+test accuracy and 0.95 area under the curve on a balanced
+Pneumonia MNIST experiment and 75.25% test accuracy on
+Retina MNIST in one simulated quantum setting
+Image classification by quantum computing; 92% accuracy
+for the Quantum CNN and 90% for the classical CNN
+Designed working quantum convolution network; accurately
+recognize quantum states in symmetry-protected topological
+phases and can produce quantum error-correction schemes
+that outperform known codes of comparable complexity
+Proposed transfer learning protocols; transfer-learning
+protocols are far more effective and efficient than random
+initialization
+
+SDCT, CNN, AuxNet and SVM; public dataset
+of 15,114 images of ALL cancer and healthy
+cells
+Quantum KNN; Graz-01 and Caltech-101 image
+datasets
+QNN with RBS; Pneumonia MNIST with 4,708
+training and 624 test images, and Retina MNIST
+with 1,080 training and 400 test images
+Quantum CNN; Modified National Institute of
+Standards and Technology handwritten-digit
+dataset
+QCNN
+
+Neural networks and quantum states; transversefield Ising and Heisenberg XXZ models, including systems up to 128 spins and 8 × 8 lattices
+
+at a particular point in space can be calculated by solving the wave function. A superposition state in VQC helps
+in training better on data like the leukemia dataset where distinct morphological features are not clearly visible.
+
+where,
+
+Scientific Reports
+
+|𝜓𝜓 𝜓𝜓 𝜓𝜓 𝜓𝜓 𝜓 𝜓𝜓𝜓 𝜓𝜓 𝜓
+
+(1)
+
+Article in Press
+
+https://doi.org/10.1038/s41598-026-77383-y
+|𝛼𝛼 | + |𝛽𝛽 | = 1
+2
+
+2
+
+1
+1
+|𝜓𝜓 𝜓𝜓 𝜓𝜓 𝜓 ≡ √ |0 >+ √ |1 >
+2
+2
+
+(2)
+
+1
+1
+|𝜓𝜓 𝜓𝜓 √ |00 > + √ |11 >
+2
+2
+
+(3)
+
+Equation (1) represents the quantum state 𝜓𝜓 of a qubit where α and β are the amplitudes. |α|2 and |β|2 are the
+probabilities of being in ‘0’ or ‘1’ state. |𝜓𝜓 𝜓 is state that shows the superposition property of qubit. Equation (2)
+represents the state where the qubit is in an equal superposition38,39.
+
+Equation (3) is the commonly known Bell state which represents two qubits in an entangled state, that is the state
+of the 2nd qubit is dependent on the state of the 1 st qubit. Image classification using transfer learning and hybrid
+classical-quantum neural networks has been performed on datasets with superficial and basic features of distinction between classes40. Looking at the noisy qubits in the era of Noisy Intermediate-Scale Quantum (NISQ)
+devices, variational quantum circuits are best suited for the classification of leukemia cell images. Transfer learning of transferring features to a variational circuit for classification can help in optimizing and improving the task
+of classifying leukemia blast cells where the morphology of healthy and infected cells is not distinct.
+In summary, although previous studies have investigated classical machine learning models for leukemia classification, there is a notable research gap in exploring the potential of quantum machine learning techniques in
+this domain. Most existing research focuses solely on classical approaches, while the integration of quantum
+machine learning remains relatively unexplored. This research aims to address this gap by investigating the application of classical to quantum transfer learning for leukemia classification. By leveraging the advantages of both
+classical and quantum approaches, it seeks to enhance the accuracy, efficiency, and overall performance of leukemia classification models, potentially leading to improved diagnostic capabilities and personalized treatment
+strategies. The survey also illustrates that the existing leukemia prediction models based on classical machine
+learning are well suited for the cases where the difference in the morphology of cancer cells and healthy cells is
+easily visible, whereas in the cases where the morphology is not a clear differentiator, new classification methods
+must be explored. This paper proposes a classical-quantum hybrid-QNN leukemia classifier that uses a classical
+pre-trained feature extraction architecture ResNeXt-101-32 × 8 d to extract feature vectors. These vectors are
+transferred to a QNN that consists of a VQC with even and odd entangling layers. The QNN performs the final
+classification task. Thus, this research was carried out to study the performance of QNNs with various quantum
+hyperparameters, when trained on complex image datasets of morphologically unidentifiable leukemia blast cells.
+
+Research motivation and hybrid quantum-classical framework overview
+In the last couple of centuries, advancements in medical knowledge have occurred at a revolutionary pace. As a
+result, the majority of ordinary health issues are now quite readily curable, and significant chronic conditions may
+at least be treated and cured with some likelihood of survival. Cancer is still one of the most difficult diseases
+for doctors to treat since most cases are discovered at a later stage. When it comes to cancers in children, ALL
+is by far the most prevalent kind. ALL is one of the leukemias that is curable if detected at an early stage. Most
+cases of leukemia remain undetected for a long time and by then, the cancer has progressed to a stage at which
+it becomes difficult to cure. As ALL is very common among children, it can only be detected if mass screening
+of children is conducted. Quantum computing can be used to create an accurate machine learning model that can
+classify healthy and cancer cells. To address these challenges, a hybrid machine learning model is created using
+the technique of transfer learning. A pre-trained model ResNeXt-101-32 × 8 d is used as the first module in the
+architecture, which is a non-trainable part of the model. The second module is a QNN consisting of a VQC, which
+
+Scientific Reports
+
+https://doi.org/10.1038/s41598-026-77383-y
+
+Article in Press
+
+receives the output of the ResNeXt-101-32 × 8 d and further trains over that data. This makes the QNN the only
+trainable part of the hybrid-QNN leukemia classifier. The model is trained on a dataset in which the morphology of all the cells looks similar, but the model still trains well. To address the challenge The final trained model
+may serve as a preliminary decision-support component for future microscope-assisted leukemia image analysis.
+However, the present work evaluates the framework only in an offline computational setting, and no real-time
+deployment or clinical workflow integration has been performed. This study has adopted the approach of transfer learning from earlier research and has tuned the parameters by testing them to make it successful in classify
+images from a way more complex dataset where the features are not clearly visible40.
+
+Proposed architecture of hybrid-QNN leukemia classifier
+To explore the feasibility of automated leukemia-image classification under morphologically ambiguous conditions, we propose a hybrid classical–quantum computational workflow. The framework is evaluated in a controlled offline setting to study whether transfer learning combined with a variational quantum classifier can
+distinguish cancerous and normal cell images. Figure 1 illustrates the overall training and inference workflow
+used in this proof-of-concept study.
+For the purposes of constructing a well-trained classification model, a balanced dataset of leukemia slides
+is used. In order to train the model on all possible scenarios that are likely to occur in a real-life scenario, the
+image data is processed and augmented. In cell image data, orientation augmentation is used, as the cells’ positions and orientations are not defined. By training the Hybrid-QNN Leukemia Classifier with transfer learning,
+the output feature vectors of the classical module are transferred to the quantum circuit, which performs the
+final classification. ResNeXt-101-32 × 8 d, a pre-trained model, extracts feature that are transferred to the variational quantum classifier in the QNN. The QNN is customized with different quantum hyperparameters, such as
+quantum depth and entangling layers. The Hybrid-QNN Leukemia Classifier is trained with odd and even entangling layers. QNNs contain (max_layers*3) number of trainable parameters whereas the classical NN contains
+(inputs*outputs)*number of layers, number of trainable parameters. After training, the model can be interpreted
+
+Fig. 1 Training and usage of Hybrid-QNN Leukemia Classifier.
+Scientific Reports
+
+Article in Press
+
+https://doi.org/10.1038/s41598-026-77383-y
+
+Fig. 2 Sample of classes in dataset41.
+Fig. 3 Composition of classes in
+dataset.
+
+as a potential candidate for future microscope-assisted decision-support applications; however, such integration
+was not implemented or evaluated in the present study.
+Dataset
+The dataset consists of images of slides created from the samples collected from patients with ALL. The dataset
+comprises images of cancer cells and normal cells. All the samples, whether they belong to the class of cancer
+cells or normal cells, have absent morphological features, which implies they can be classified by just looking
+at the images, and in order to classify them correctly, the analysis of CD markers needs to be done41. The dataset used in this study is the C-NMC 2019: ALL Challenge dataset of ISBI 2019, publicly available through The
+Cancer Imaging Archive (TCIA) at: https://www.cancerimagingarchive.net/collection/c-nmc-2019/ (DOI: ​h​t​t​p​s​:​/​
+/​d​o​i​.​o​r​g​/​1​0​.​7​9​3​7​/​t​c​i​a​.​2​0​1​9​.​d​c​6​4​i​4​6​r​​​​)​. The dataset contains microscopic images of normal B-lymphoid precursor
+cells and malignant B-lymphoblast cells collected for the ISBI 2019 ALL classification challenge as shown in
+Fig. 2. The dataset employed in this study is inherently imbalanced, consisting of 7,272 cancer-cell images and
+3,389 normal-cell images, as shown in Fig. 3. In supervised learning, particularly in medical image classification,
+such imbalance can lead to biased model behavior, where the classifier becomes disproportionately tuned to the
+majority class. This is especially problematic in diagnostic contexts, as it can distort clinically relevant metrics
+Scientific Reports
+
+https://doi.org/10.1038/s41598-026-77383-y
+
+Article in Press
+
+such as sensitivity (recall) and increase the risk of misclassification. To eliminate the confounding effects of class
+imbalance and isolate the learning capability of the proposed hybrid-QNN architecture, a balanced subset of the
+dataset was constructed. Equal numbers of cancer and normal samples were selected to form both the training and
+evaluation sets. This controlled setup ensures that model performance reflects its ability to extract discriminative
+features from morphologically ambiguous images, rather than artifacts arising from skewed class distributions.
+A key practical constraint in this study arises from the computational cost of simulating quantum circuits on
+classical hardware. Variational quantum classifiers scale exponentially with the number of qubits and circuit
+depth, resulting in substantial memory and training-time requirements. Consequently, the training dataset was
+intentionally restricted to 100 images (50 per class), while 200 images (100 per class) were used for testing.
+Although limited in size, this subset is sufficient to evaluate the feasibility and trainability of the proposed architecture under realistic simulation constraints.
+No synthetic oversampling or class-weighted loss was applied in the present experiments; class imbalance was
+controlled by equal sampling from the two classes. Evaluation on the naturally imbalanced distribution remains
+an important direction for future work.
+Data pre-processing
+For a classification problem, data pre-processing involves a variety of geometric and filter-based adjustments that
+affect the pixel information. When it comes to image data, where morphological features are not present, one
+cannot distinguish between slides belonging to different classes just by looking at them, even with the naked eye.
+As a result, geometric and orientation augmentations are applied in order to examine how quantum neural networks extract features on their own and perform classification tasks. In order to keep the relevant information of
+a cell intact, geometric augmentations such as center crop is used to discard unwanted background information.
+Orientation augmentations such as rotation, flip and skew are applied, which help to span all the possibilities of
+cell samples that could possibly occur. These augmentations help increase the data set size without creating any
+bias towards a particular class.
+Transfer learning
+The approach uses the transfer learning technique in which the output of a pre-trained model is transferred to a
+trainable neural network to perform the final task. Transfer learning is of two types, feature extraction and finetuning. In the feature extraction technique, the proposed method uses a pre-trained model to extract features that
+are transferred to a deep neural network to perform classification or segmentation, whereas in fine-tuning, some
+layers of the pre-trained model are set to retrained according to the current dataset. Feature extraction transfer
+learning is used for classification problems as the weights of a convolutional neural network for extracting basic
+features like boundaries, textures and colors are common across all the problems, especially the initial convolutional layers are used to extract the very basic features of an image.
+Analyzing the leukemia dataset in which the features are not clearly visible, we can observe how relevant
+quantum neural networks would be in such a case. The proposed model uses the feature extraction transfer learning technique to train the hybrid model. Pre-trained deep learning models like ResNeXt-101-32 × 8 d and other
+models can be used, which will be the initial part of the hybrid model and the output of these classical pre-trained
+models is transferred to the quantum neural network, which is the only trainable part of the network as shown in
+Fig. 4. Fine-tuning is not used in this architecture as it would re-train the last convolution layers, which makes the
+comparison between the classical dense layer and the quantum neural network unfair.
+
+Scientific Reports
+
+Article in Press
+
+https://doi.org/10.1038/s41598-026-77383-y
+
+Fig. 4 Proposed hybrid transfer learning model.
+
+ResNeXt-101-32 × 8d
+ResNeXt-101-32 × 8 d is one of the pre-trained models for image classification. It is a combination of various
+convolutional layers implemented with the technique of grouping, which is an architectural technique adopted
+from AlexNet. ResNeXt architectures work on the bottleneck split concept, in which a single convolutional
+layer is split into multiple parallel convolutional layers. The number of parallel convolutional layers is referred
+to as cardinality. In the case of ResNeXt-101-32 × 8 d, the cardinality is 32, which is the number of the parallel convolutional layers, whereas 8 d refers to the bottleneck width. ResNeXt-101-32 × 8 d uses aggregation
+instead of concatenation, which helps to increase the dimensions of the data. This is the primary reason to use
+ResNeXt-101-32 × 8 d in this classification problem. Increasing the dimensions of complex data helps in finding
+the linear dependencies, which is the whole idea behind deep learning, to break down data into multiple dimensions and find patterns. ResNeXt-101-32 × 8 d takes an input of 64 × 64 and outputs an array of data consisting of
+2048 values obtained after adaptive pooling.
+As ResNeXt-101-32 × 8 d outputs greater number of feature vectors than other pre-trained models that is 2048
+values, it is best suited for extracting features from a dataset where it is very difficult to distinguish features even
+with the naked eyes, such as the dataset of leukemia blast cells where the classification cannot be performed on
+the basis of the morphology of the cells.
+Quantum neural network
+Quantum neural networks refer to implementation of deep learning concepts using quantum computers that work
+on the principles of quantum mechanics, and it is believed that this architecture, in which the weights of a neural
+network are trained over quantum circuits, can result in better performance of neural network models. In quantum
+neural networks, the information in data is broken down into multiple dimensions by performing various rotations and encoding methods in a quantum circuit in order to find the closest correlations and patterns in the data.
+Data encoding
+To train any deep learning model, the raw data needs to be encoded in a certain way so that the neural networks
+can extract features and train over them. Any kind of raw data cannot be directly used to train a model. For
+example, while training a language model, the words in the dataset need to be vectorized using standard word
+vector vocabulary. In the case of images, the data is converted into the form of an array and then normalized
+before training.
+
+Scientific Reports
+
+https://doi.org/10.1038/s41598-026-77383-y
+
+Article in Press
+
+In the case of the transfer learning model shown in Fig. 4, the output of ResNeXt-101-32 × 8 d consisting of
+2048 parameters will be reduced to the number of qubits that would be used for our quantum neural network. The
+2048 parameters were reduced to the number of qubits i.e. 6, 10, and 12, by using a linear neural layer without an
+activation function. These values will be real continuous float values that have to be embedded into the quantum
+neural network for further training. To embed real continuous float values, angle rotation embedding is the most
+suitable.
+𝜃𝜃 𝜃 𝜃𝜃𝑘𝑘 (𝜃𝜃 ) |𝜓𝜓 𝜓𝜓 𝜓𝜓−𝑖𝑖𝑖𝑖 𝑖𝑖𝑖𝑖 |𝜓𝜓 𝜓
+
+(4)
+
+where, θ ∈ ℝ, k ∈{x, y, z}. Equation (4) shows how of weight θ that has a real continuous float value can be
+embedded on a qubit in state |𝜓𝜓 𝜓.
+𝑅𝑅𝑦𝑦 (𝜃𝜃 ) = 𝑒𝑒−𝑖𝑖𝑖𝑖𝑖𝑖 = cos
+
+where,
+
+cos
+𝜃𝜃
+𝜃𝜃
+2
+𝐼𝐼 𝐼 𝐼𝐼 sin 𝑌𝑌 𝑌 [
+𝜃𝜃
+2
+2
+sin
+𝜃𝜃
+
+2
+
+1
+𝐼𝐼 𝐼 [ 0
+
+0
+𝑌𝑌 𝑌 [ 𝑖𝑖
+
+−sin
+
+cos
+
+𝜃𝜃
+
+2
+𝜃𝜃
+2
+
+]
+
+(5)
+
+0
+1 ]
+
+−𝑖𝑖
+𝑖 ]
+
+For encoding the parameter transferred from ResNeXt-101-32 × 8 d and reduced by the input layer, angle encoding is used. Angle encoding about the Y axis of the Bloch sphere is implemented. Equation (5) shows the unitary
+matrix of the Ry quantum gate, which is used to rotate the qubit by angle an θ about the Y axis.
+Variational quantum classifier
+The variational quantum classifier (VQC) constitutes the only trainable part of the quantum neural network
+model, which performs the final classification task on the superficial features extracted by ResNeXt-101-32 × 8 d
+and transferred to the quantum neural network. VQC can take the transferred parameters only after converting
+them into angles, as the float values are not in the range [-π/2, π/2].
+tanh (𝜃𝜃 𝑝𝑝 ) =
+
+(𝑒𝑒 − 𝑒𝑒−𝜃𝜃 )
+𝜃𝜃
+
+(𝑒𝑒 + 𝑒𝑒−𝜃𝜃 )
+𝜃𝜃
+
+
+
+(6)
+
+where, θp ∈ ℝ (transferred parameters), tanh(θ) ∈ (−1,1). To convert the real float values and encode the vales as
+angles, first, Eq. (6) is used as an activation function, which maps all the parameter values θp ∈ ℝ in the range
+(−1,1).
+𝜃𝜃 𝜃 tanh (𝜃𝜃 𝑝𝑝 ) ∗
+
+𝜋𝜋
+2
+
+(7)
+
+where,
+p ∈ [1,n].
+θ ∈ (-π/2, π/2).
+Equation (7) converts all the parameters in the range of (-π/2, π/2), so that they can be easily embedded into
+first Ry rotation layer of the VQC. Figure 5 shows the architecture of the variational quantum classifier (VQC)
+that consists of n qubits and a quantum depth of d. |𝜓𝜓 0 >, |𝜓𝜓 1 >, |𝜓𝜓 2 > 𝑎𝑎𝑎𝑎𝑎𝑎 | 𝜓𝜓 3 > represent the quantum state of n
+qubits at various stages of computation in the variational quantum classifier.
+
+Scientific Reports
+
+Article in Press
+
+https://doi.org/10.1038/s41598-026-77383-y
+
+Fig. 5 Variational Quantum Classifier.
+1
+𝐻𝐻𝐻𝐻 𝐻≡ |+ >= √ (| 0> + |1 >)
+2
+
+|𝜓𝜓 0 >= |0 >
+
+⊗n
+
+≡ |0 >1 ⊗ |0 >2 ⊗ |0 >3 … … ..|0 >𝑛𝑛 
+
+(8)
+(9)
+
+In Eq. (9), the state |𝜓𝜓 0 > represents the very initial state of the VQC, where all the qubits are in the |0 > state. As
+a standard the initial state is chosen to be |0 >, but if the initial state is chosen to be |1 >, it would not really affect
+the processing of the data and the final outcomes.
+|𝜓𝜓 1 >= |𝐻𝐻 𝐻 |𝜓𝜓 0 >≡ |𝐻𝐻 𝐻 |0 >
+⊗n
+
+⊗n
+
+⊗n
+
+≡ |+ >1 ⊗ |+ >2 ⊗ |+ >3 … … ..|+ >𝑛𝑛 
+
+(10)
+
+In Eq. (10), |𝜓𝜓 1 > is the state of qubits after applying a Hadamard gate to al the qubits. According to Eq. (8) the
+uniform layer of Hadamard gates, put all the qubits in the superposition state of |+ >, which is a relative rotation
+of π/2 about Y axis, but it is not equivalent to Ry as the path of rotation is not similar. |+ > is state that has an equal
+probability of occurrence of |0 > and |1 >.
+|𝜓𝜓 2 >= ⊗𝑛𝑛𝑖𝑖𝑖𝑖 𝑅𝑅𝑦𝑦 (𝜃𝜃 𝑖𝑖 ) |𝜓𝜓 1 > ≡ (𝑅𝑅𝑦𝑦 (𝜃𝜃 1 ) ⊗ 𝑅𝑅𝑦𝑦 (𝜃𝜃 2 ) ⊗ 𝑅𝑅𝑦𝑦 (𝜃𝜃 3 ) … … … ..𝑅𝑅𝑦𝑦 (𝜃𝜃 𝑛𝑛 )) |𝜓𝜓 1 >
+
+(11)
+
+|𝜓𝜓 2 > represented in Eq. (11), is the layer of quantum rotation gates, where the transferred parameters are embedded in the variational quantum classifier. The parameters scaled in the range of (-π/2, π/2) using Eq. (7), are
+embedded using the Ry gates shown in Eq. (5)
+⎡
+𝐶𝐶𝐶𝐶𝐶𝐶𝐶𝐶 𝐶 ⎢
+⎢
+⎣
+
+where,
+
+1
+0
+0
+0
+
+0
+1
+0
+0
+
+0
+0
+0
+1
+
+0
+0
+1
+0
+
+𝐶𝐶𝐶𝐶𝐶𝐶𝐶𝐶𝐶𝐶𝐶𝐶 𝐶𝐶 𝐶𝐶 𝐶𝐶𝐶𝐶 𝐶𝐶 ⊕ 𝑡𝑡𝑡 
+
+⎤
+⎥
+⎥
+⎦
+
+(12)
+(13)
+
+Scientific Reports
+
+https://doi.org/10.1038/s41598-026-77383-y
+
+Article in Press
+
+c → Control Qubit, t → Target Qubit. CNOT gate show in Eq. (12), is a unitary operator applied of 2 qubits.
+According to Eq. (13) CNOT gate can be applied to 2 qubits and the control qubit is in |1 > state, then the target
+qubit goes through a bit-flip. CNOT gate helps to achieve the entangled states in quantum circuits, shown in
+Eq. (3).
+𝐸𝐸𝑒𝑒 = ⊗𝑛𝑛𝑖𝑖𝑖2,4,… 𝐶𝐶𝐶𝐶𝐶𝐶𝐶𝐶𝐶𝐶𝐶𝑖𝑖 , 𝑞𝑞𝑖𝑖𝑖𝑖 > ≡ 𝕀𝕀 ⊗ 𝐶𝐶𝐶𝐶𝐶𝐶𝐶𝐶 ⊗ 𝕀𝕀 ⊗ 𝐶𝐶𝐶𝐶𝐶𝐶𝐶𝐶 ⊗ 𝕀𝕀 ⊗ 𝐶𝐶𝐶𝐶𝐶𝐶𝐶𝐶 ⊗ … … … 
+
+(14)
+
+𝐸𝐸𝑜𝑜 = ⊗𝑛𝑛𝑖𝑖𝑖1,3,… 𝐶𝐶𝐶𝐶𝐶𝐶𝐶𝐶𝐶𝐶𝐶𝑖𝑖 , 𝑞𝑞𝑖𝑖𝑖𝑖 > ≡ 𝐶𝐶𝐶𝐶𝐶𝐶𝐶𝐶 ⊗ 𝕀𝕀 ⊗ 𝐶𝐶𝐶𝐶𝐶𝐶𝐶𝐶 ⊗ 𝕀𝕀 ⊗ 𝐶𝐶𝐶𝐶𝐶𝐶𝐶𝐶 ⊗ 𝕀𝕀 ⊗ … … … 
+
+(15)
+
+|𝜓𝜓 3 >= 𝐸𝐸𝑜𝑜 𝐸𝐸𝑒𝑒 |𝜓𝜓 2 > ≡ 𝐸𝐸𝑜𝑜 𝐸𝐸𝑒𝑒 ⊗𝑛𝑛𝑖𝑖𝑖𝑖 𝑅𝑅𝑦𝑦 (𝜃𝜃 𝑖𝑖 ) |𝐻𝐻 𝐻 |0 >
+
+(16)
+
+Equations (14, 15) represent two unitary operators 𝐸𝐸𝑒𝑒 𝑎𝑎𝑎𝑎𝑎𝑎 𝑎𝑎𝑜𝑜 which are responsible for entangling the qubits. 𝐸𝐸𝑒𝑒 is
+an operator that applies CNOT gate with only even index qubits as the control qubit and the next qubit as target,
+where 𝐸𝐸𝑜𝑜 applies CNOT gate on even odd qubits as the control qubit and the next qubit as target. This is a method
+different than the conventional method of implementing the entangling layer by just applying CNOT to all the
+qubits in an ascending order.
+⊗n
+
+⊗n
+
+
+
+In Eq. 16 |𝜓𝜓 3 > is the state of the qubits after applying the entangling layer, that consists of 𝐸𝐸𝑒𝑒 𝑎𝑎𝑎𝑎𝑎𝑎 𝑎𝑎𝑜𝑜 unitary
+operators in sequence. Figure 6. shows the rotation of qubits and their position on the Bloch sphere, at various
+stages of the variational quantum classifier. Plot (a), is the initial state of the qubit where it is in |0 > state, plot
+(b) shows the rotation of qubit from |0 > to |+ >, after the application of the Hadamard gate, plot (c) represents
+the step of data encoding, where the qubit is rotated about the Y axis. Plot (d) is the position of qubit after all the
+operations in the VQC and is the final state before the final measurement in the Z basis.
+Till the state |𝜓𝜓 3 > is achieved in the VQC, training has not taken place, neither in the classical part nor the
+quantum neural network. After |𝜓𝜓 3 > the training in the quantum neural network starts. Rotation angles θ ∈ {w1,
+w2, w3, ……. wn*d,} about the Y axis are the trainable parameters in the quantum neural network. After every rotational angle weight layer, an entangling layer is applied and this cycle is repeated ‘d’ times, which denotes the
+depth of the quantum circuit. This VQC develops maximum correlations among qubits by entangling each of
+them via CNOTs in an even-odd sequence. Applying even-odd CNOTs is an optimized way to entangle all the
+qubits as all the qubits are used at the same time, without leaving any qubits free at any time. When we measure
+the final state of the qubits in the Z basis, we get either ‘0’ or ‘1’. On measuring the final state of the circuit, we
+obtain a binary string of length equal to the number of qubits. This string is passed through a linear neural layer
+with an input length equal to the binary string and an output size equal to 2. This output is passed through an
+argmax function to get the probability of the input being in either of the classes.
+
+Hyperparameters
+The method of transfer learning consisting of ResNeXt-101-32 × 8 d and a variational quantum classifier was
+trained on 100 images and tested on 200 images. A smaller training data was used due to the long training time
+taken by quantum neural networks to train over a simulator rather than a quantum computer. The model was
+trained and tested using the same dataset with different hyperparameters in order to observe the differences in
+results. The classical hyperparameters were kept the same in all the models, whereas only the quantum hyperparameters were varied.
+
+Classical hyperparameters
+In the first phase of the transfer learning model, that is, the ResNeXt-101-32 × 8 d, the weights are unchanged as
+the pre-trained model is being used without tuning. The training takes place only in the quantum neural network.
+Scientific Reports
+
+Article in Press
+
+https://doi.org/10.1038/s41598-026-77383-y
+
+Fig. 6 Rotation of qubit at different states in VQC.
+
+While training, the Adam optimizer is used with the cross-entropy loss function. During training, metrics such as
+accuracy, loss, precision, recall, and F1-score are calculated for each epoch, and at the end of the last epoch, the
+weights with the best accuracy in the recorded history are chosen as the final model.
+𝑙𝑙𝑙𝑙𝑒𝑒𝑒𝑒𝑒𝑒𝑒𝑒𝑒 = {
+
+Γ ∗ 𝑙𝑙𝑙𝑙𝑒𝑒𝑒𝑒𝑒𝑒𝑒𝑒𝑒𝑒𝑒 , 𝑖𝑖𝑖𝑖 𝑖𝑖𝑖𝑖𝑖𝑖𝑖𝑖𝑖 𝑖 𝑖𝑖𝑖𝑖𝑖𝑖𝑖𝑖_𝑠𝑠𝑠𝑠𝑠𝑠𝑠𝑠𝑠 𝑠
+𝑙𝑙𝑙𝑙𝑒𝑒𝑒𝑒𝑒𝑒𝑒𝑒𝑒𝑒𝑒 , 𝑜𝑜𝑜𝑜𝑜𝑜𝑜𝑜𝑜𝑜𝑜𝑜𝑜𝑜𝑜𝑜𝑜
+
+
+
+(17)
+
+A variable learning rate is implemented to the model. Equation (17) shows the variation of the learning rate with
+the epoch, according to which the learning rate changes after every ‘step_size’ number of epochs, and the new
+learning rate is the multiple Γ and the previous learning rate. ' Γ ' and ‘step_size’ are the hyperparameters that
+define the trend of the learning rate throughout the training period.
+For the training of the quantum neural network, the initial learning rate was taken to be 0.0001, Γ = 0.1, and
+the step size to be equal to 10. Figure 7 shows the variation of the learning rate with 30 epochs. For fair comparison, the hybrid Quantum Neural Network models and the classical neural-network baselines were trained and
+evaluated under the same experimental conditions, including the dataset split, preprocessing, feature extractor,
+Scientific Reports
+
+https://doi.org/10.1038/s41598-026-77383-y
+
+Article in Press
+
+Fig. 7 Variation of learning rate
+with respect to epoch.
+
+optimizer, loss function, number of epochs, and evaluation metrics. The comparison differs only in the final trainable classifier, with the proposed method using a Variational Quantum Classifier and the baselines using fully
+connected dense layers. The dense architectures were selected to approximately match the depth settings of the
+corresponding quantum models. Therefore, the reported results should be interpreted as a controlled architectural
+comparison under matched settings.
+
+Quantum hyperparameters
+Quantum hyperparameters are the variables that define the complexity of a quantum neural network. In the case
+of a variational quantum classifier, the quantum circuit can be defined by the number of qubits, quantum depth
+and maximum layers. Quantum depth is the number of variational layers applied to the circuit. Each variational
+layer consists of a rotational layer followed by an entangling layer. Maximum layers refer to the maximum possible variational layers that can be added.
+
+Scientific Reports
+
+Article in Press
+
+https://doi.org/10.1038/s41598-026-77383-y
+
+Algorithm 1 Order to create variational quantum classifier circuit.
+
+Quantum hyperparameters and the resources consumed while training are listed in Table 2. The quantum
+neural networks were trained on a quantum simulator running on a classical computer. The exponential rise in
+training time is a result of training a quantum neural network on a classical computer instead of a quantum computer. Maximum layers are the set of gates that consist of trainable parameters. Each trainable layer consists of an
+entangling layer and a Ry rotation layer, this makes the depth of each layer equal to 3. The total depth of the circuit is (mxl*3) + 2, where the additional depth of 2 is for the Hadamard layer and the transferred parameters layer.
+
+Results and performance
+A transfer learning approach was employed, utilizing ResNeXt-101-32 × 8 d in conjunction with a variational
+quantum classifier. The training phase involved a dataset of 100 images, a size necessitated by the protracted
+training duration of quantum neural networks on a simulator, as opposed to a quantum computer. Despite the
+reduced training set, the model demonstrated an excellent fit, particularly evident in its performance on a testing
+dataset comprising 200 images. The decision to employ a smaller training dataset relative to the testing dataset
+underscores the model’s robust generalization capability. Notably, the model yielded significant results when
+trained on morphologically unidentifiable images from Acute Lymphoblastic Leukemia (ALL) slides. To explore
+the impact of hyperparameters on the results, the model underwent training and testing on the same dataset with
+
+Table 2 Quantum hyperparameter and training
+resources.
+
+Model
+QNN − 1
+QNN − 2
+QNN − 3
+
+No. of Qubits
+6
+10
+12
+
+Max layers
+20
+35
+45
+
+Quantum depth
+62
+107
+137
+
+GPU-RAM
+8 GB
+12.7 GB
+14.3 GB
+
+Training time
+29 min
+80 min
+123 min
+
+Scientific Reports
+
+https://doi.org/10.1038/s41598-026-77383-y
+
+Article in Press
+
+varied quantum hyperparameters. Classical hyperparameters remained constant across all models. This systematic experimentation revealed nuances in performance, providing valuable insights into the influence of quantum
+hyperparameters on the model’s effectiveness. Simulating qubits on a classical GPU requires an enormous number of resources. Using a GPU to run quantum algorithms can take far more time than running them on a quantum
+computer. As the hybrid-QNN leukemia classifier was trained on a classical computer by simulating the qubits on
+a GPU, it required substantial computational resources in terms of GPU RAM and training time. The model was
+trained on Google Colab over Nvidia Tesla T4 GPU, with 16 GB of memory.
+
+Epoch-wise performance
+Figure 8 shows the performance metrics, recorded while training the three quantum neural networks, which are
+distinguished on the basis of their quantum hyperparameters.
+𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇 𝑇
+𝑆𝑆𝑆𝑆𝑆𝑆𝑆𝑆𝑆𝑆𝑆𝑆𝑆𝑆𝑆𝑆𝑆𝑆𝑆𝑆𝑆𝑆 𝑆
+
+𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇 𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇
+𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇 𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇 𝑇 𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇 𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇 
+
+𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇 𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇
+𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇 𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇 𝑇 𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇 
+
+𝐹𝐹𝐹𝐹𝐹𝐹 ≡ 1 − 𝑆𝑆𝑆𝑆𝑆𝑆𝑆𝑆𝑆𝑆𝑆𝑆𝑆𝑆𝑆𝑆𝑆𝑆𝑆𝑆𝑆𝑆 𝑆
+
+(18)
+(19)
+
+𝐹𝐹𝐹𝐹𝐹𝐹𝐹𝐹𝐹𝐹𝐹𝐹𝐹𝐹𝐹𝐹𝐹𝐹𝐹𝐹𝐹𝐹𝐹𝐹𝐹𝐹
+𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇 𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇 𝑇 𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇𝑇 
+
+(20)
+
+True positive rate and false positive rate shown in Eqs. (18, 19 and 20), are the metrics that define the sensitivity
+and specificity of a classification model.
+Figure 9 shows the trend of the true positive rate and false positive rate of the model at every epoch while training. As the training progresses, TPR increases and FPR decreases. In all the models, a major improvement in the
+TPR and FPR values can be observed in the first 10 epochs, which shows that the model traines fast. Epoch-wise
+values of TPR and FPR of QNN − 1, 2 and 3 are given in Table 3.
+All the QNN were trained for 30 epochs and the weights that resulted in best validation accuracy were considered to be the final weights at the end of training. Table 4 shows the comparison of the best validation accuracy of
+each model on the basis of corresponding precision, recall, f1-score, TPR and FPR values. Figure 10 shows the
+comparison between the QNN models and the models consisting of a fully connected layer in place of the VQC in
+the classical approach. NN – 6, NN – 10 and NN – 12 are dense layers corresponding to the number of max layers
+in the VQC, connected just before the output layer consisting of 6, 10 and 12 neurons in each layer respectively.
+All dense layers have ReLU as the activation function. The number of neurons and the number of dense layers
+were set equal to the number of qubits and the number of max layers in the QNNs, in order to compare DNNs
+and QNNs on equal grounds.
+
+Threshold-wise performance
+In our case, which is a binary-classification model, the model outputs the probability of a sample belonging to a
+particular class. It is practically not possible for a model to extract probability values greater than or less than 0.5
+to distinguish between the classes. In order to choose the most suitable probability threshold value, thresholdbased analysis is done for various metrics. Equation (21). shows the function of F-beta score. F1 score is a variant
+of F-beta scoe where beta = 1.
+𝐹𝐹 𝐹 𝐹𝐹𝐹𝐹𝐹𝐹𝐹𝐹 𝐹𝐹𝐹𝐹𝐹𝐹𝐹𝐹𝐹𝐹 𝐹
+
+Scientific Reports
+
+(1 + 𝑏𝑏𝑏𝑏𝑏𝑏𝑏𝑏 ) ∗ (𝑝𝑝𝑝𝑝𝑝𝑝𝑝𝑝𝑝𝑝𝑝𝑝𝑝𝑝𝑝𝑝𝑝𝑝 𝑝𝑝𝑝𝑝𝑝𝑝𝑝𝑝𝑝𝑝𝑝𝑝𝑝)
+2
+
+𝑏𝑏𝑏𝑏𝑏𝑏𝑏𝑏 ∗ (𝑝𝑝𝑝𝑝𝑝𝑝𝑝𝑝𝑝𝑝𝑝𝑝𝑝𝑝𝑝𝑝𝑝𝑝 𝑝𝑝𝑝𝑝𝑝𝑝𝑝𝑝𝑝𝑝𝑝𝑝𝑝𝑝
+2
+
+
+
+(21)
+
+Article in Press
+
+https://doi.org/10.1038/s41598-026-77383-y
+
+Fig. 8 Epoch-wise performace metrics while training.
+
+Figure 11 shows the variation of F-beta score, precision and recall with the threshold values varying from 0 to 1.
+Beta ∈ {0.1, 0.25, 0.5, 1, 1.25, 1.5, 2, 5, 10}. For QNN-1, QNN-2 and QNN-3, the best performing probability
+threshold values were found to be 0.5, 0.49 and 0.46 respectively. The F-beta values corresponding to the probability thresholds of QNN-1, QNN-2, and QNN-3 are given in Table 5, and Table 6 shows the TPR and FPR of
+QNN-1, QNN-2, and QNN-3. Because missed leukemia-positive cases are of particular concern, recall/TPR
+was examined alongside accuracy during model comparison. The proposed QNN variants consistently achieved
+recall values above approximately 0.88, with the best-performing models exceeding 0.90, indicating a relatively
+low number of false-negative predictions on the balanced evaluation subset. This supports the use of sensitivityoriented metrics in assessing the practical behavior of the classifier.
+
+Scientific Reports
+
+https://doi.org/10.1038/s41598-026-77383-y
+
+Article in Press
+
+Fig. 9 Training and validation - TPR and FPR v/s epoch.
+Table 3 Epoch-wise TPR and FPR values of QNN – 1, 2 and 3.
+Epoch
+1
+5
+10
+15
+20
+25
+30
+
+QNN-1- TPR
+0.5
+0.7
+0.82
+0.868
+0.921
+0.9
+0.833
+
+QNN-2- TPR
+0.46
+0.85
+0.91
+0.86
+0.79
+0.87
+0.88
+
+QNN-3- TPR
+0.64
+0.74
+0.82
+0.86
+0.82
+0.85
+0.84
+
+Table 4 Comparing the best validation accuracy version of each model.
+Model
+
+Best val-accuracy
+
+QNN − 1
+QNN − 2
+QNN − 3
+NN − 6
+NN − 10
+NN − 12
+
+0.888888889
+0.888888889
+0.861111111
+0.5
+0.847222222
+0.8888888
+
+Corresponding
+val-precision
+0.885416667
+0.854166667
+0.875
+1
+0.833333
+0.86458333
+
+Corresponding
+val-recall
+0.904255319
+0.911111111
+0.884210526
+0.5
+0.869565217
+0.855670103
+
+QNN-1- FPR
+0.5
+0.28
+0.15
+0.1
+0.13
+0.11
+0.16
+
+QNN-2- FPR
+0.52
+0.33
+0.13
+0.24
+0.24
+0.19
+0.16
+
+QNN-3- FPR
+0.64
+0.19
+0.11
+0.17
+0.13
+0.14
+0.12
+
+Corresponding valF1 score
+0.894736842
+0.88172043
+0.879581152
+0.66
+0.851063829
+0.860103626
+
+Corresponding
+val-TPR
+0.904255319
+0.911111111
+0.884210526
+0.5
+0.869565217
+0.855670103
+
+Corresponding val-FPR
+0.112244898
+0.137254902
+0.12371134
+0
+0.16
+0.13684210
+
+Figure 12 shows AUC (Area Under the Curve) - ROC (Receiver Operating Characteristics) curve and the Precision-Recall curve. All the three models, i.e., QNN-1, QNN-2 and QNN-3 perform similarly and have an AUC
+score of 0.948242, 0.947048 and 0.9465 respectively. The AUC scores of all the models show that the variational
+quantum classifier based quantum neural network fit the dataset well.
+Figure 13 shows the normalized matrices of QNN-1, QNN-2 and QNN-3. All the quantum neural networks
+perform almost similarly. QNN-3 being the most balanced model, where true positives, false positives, true negatives and false negatives have an equal ratio.
+On comparing the performance of QNN-1,2 and 3 with classical neural networks on the basis of various metrics like accuracy, precision, recall, true positive rate, false positive rate, AUC score and F-beta where beta ∈
+{0.1, 0.25, 0.5, 1, 1.25, 1.5, 2, 5, 10}, it can be observed that QNNs have a slight advantage over the classical
+NNs. Despite being a simulation, the QNN could classify images with complex features. The experiments involving 6, 10, and 12 qubit configurations should be interpreted as a quantum hyperparameter sensitivity analysis
+rather than a complete architectural ablation study. These experiments evaluate the effect of varying the qubit
+count and circuit depth while maintaining consistent classical training conditions.
+
+Scientific Reports
+
+Article in Press
+
+https://doi.org/10.1038/s41598-026-77383-y
+
+Fig. 10 Comparison of quantum and classical neural networks.
+
+Fig. 11 Probability threshold analysis.
+Table 5 Comparison of quantum and classical neural networks.
+QNN − 1
+QNN − 2
+QNN − 3
+NN − 6
+NN − 10
+NN − 12
+
+Accuracy
+0.888889
+0.888889
+0.861111
+0.5
+0.847222
+0.888889
+
+Precision
+0.885416667
+0.854166667
+0.875
+1
+0.833333
+0.86458333
+
+Recall
+0.904255
+0.911111
+0.884211
+0.5
+0.869565
+0.85567
+
+F-1 Score
+0.894737
+0.88172
+0.879581
+0.66
+0.851064
+0.860104
+
+Sensitivity
+0.904255
+0.911111
+0.884211
+0.5
+0.869565
+0.85567
+
+Specificity
+0.887755
+0.862745
+0.876289
+1
+0.84
+0.863158
+
+Scientific Reports
+
+https://doi.org/10.1038/s41598-026-77383-y
+Table 6 TPR and FPR of
+QNN – 1, 2 and 3.
+
+QNN-1- TPR
+0.010417
+0.645833
+0.645833
+0.65625
+0.708333
+0.760417
+0.895833
+0.895833
+0.90625
+0.96875
+0.96875
+0.989583
+0.989583
+1
+1
+
+QNN-1- FPR
+0
+0
+0.010417
+0.010417
+0.041667
+0.0625
+0.114583
+0.135417
+0.135417
+0.291667
+0.4375
+0.53125
+0.770833
+0.770833
+1
+
+Article in Press
+QNN-2- TPR
+0.645833
+0.71875
+0.71875
+0.729167
+0.833333
+0.875
+0.90625
+0.90625
+0.916667
+0.958333
+0.958333
+0.989583
+0.989583
+1
+1
+
+QNN-2- FPR
+0.03125
+0.03125
+0.041667
+0.041667
+0.072917
+0.114583
+0.15625
+0.166667
+0.166667
+0.333333
+0.354167
+0.489583
+0.604167
+0.604167
+1
+
+QNN-3- TPR
+0.604167
+0.739583
+0.739583
+0.75
+0.8125
+0.84375
+0.916667
+0.916667
+0.927083
+0.96875
+0.96875
+0.989583
+0.989583
+1
+1
+
+QNN-3- FPR
+0.020833
+0.020833
+0.03125
+0.03125
+0.072917
+0.09375
+0.15625
+0.177083
+0.177083
+0.333333
+0.520833
+0.708333
+0.84375
+0.84375
+1
+
+Fig. 12 AUC – ROC curve and precision-recall curve.
+
+Conclusion and future work
+This paper presents a proof-of-concept hybrid classical–quantum framework for classifying leukemia cell images
+as cancerous or non-cancerous under morphologically ambiguous conditions. Many machine learning architectures have been developed that can classify cells based on the morphology of the cells, but when the morphological features are absent, it cannot be concluded that the cell is healthy. To confirm the diagnosis, the analyses
+of CD-markers is required, which cannot be performed by analyzing the raw slide alone. Few methods have
+been proposed for classification when morphological features are absent, but they require specific staining and
+image processing. The hybrid-QNN leukemia classifier architecture proposed in this paper is not trained on the
+cell images that are pre-processed by histopathological image processing tools. The aim was to test whether
+quantum neural networks can train over the cell images in which ALL morphological features are absent. Three
+QNN models with various quantum hyperparameters were trained on the same balanced data consisting of 200
+images. Even after the availability of large data, a small subset was used, as all the models were trained using a
+simulator which is eventually a classical computer, and the training time increases exponentially on increasing
+data. All three QNNs achieved almost similar results with an average test accuracy of more than 88%. All models
+
+Scientific Reports
+
+Article in Press
+
+https://doi.org/10.1038/s41598-026-77383-y
+
+Fig. 13 Normalized confusion matrices.
+
+demonstrated a strong fit to the dataset as they achieved ROC-AUC score above 0.94. However, these results
+were obtained in a controlled experimental setting using a simulator-based workflow and a fixed balanced subset
+and therefore should not be interpreted as evidence of immediate clinical or real-world deployment readiness.
+One of the aims of the research was to reduce false negatives, meaning where leukemia goes undetected. Because
+missed leukemia-positive cases are particularly undesirable in screening-oriented settings, the study examined
+recall and false-negative behavior in addition to overall accuracy. The reported results indicate that the proposed
+hybrid-QNN models maintain competitive sensitivity on the balanced evaluation subset, although larger-scale
+validation is needed before drawing stronger clinical conclusions. All models exhibited a low number of false
+negatives with QNN-3 showing the most balanced performance in terms of the number of true positives, false
+positives, true negatives and false negatives. The proposed quantum machine learning architecture is believed
+to perform better when trained on a real quantum computer using a larger dataset. Although the proposed model
+shows promising classification performance, its explainability is currently limited because the image regions and
+quantum features contributing to individual predictions are not explicitly identified. In addition, reducing the
+2048-dimensional ResNeXt feature vector to 6, 10, or 12 quantum inputs may introduce an information bottleneck. Future work will investigate visual attribution and quantum feature-sensitivity methods, together with
+validation on larger and external datasets.
+Future work will focus on overcoming simulator-driven limitations by scaling training to larger, more diverse
+leukemia datasets and validating performance under deployment-realistic conditions, including NISQ quantum
+hardware with noise-aware training. We also plan to strengthen clinical reliability through multi-center testing
+and robustness checks against staining and slide-preparation variations. Finally, extending the framework to multimodal learning by integrating morphological features with biomarker/CD-marker evidence that can improve
+accuracy in ambiguous cases and support future investigation of deployment-relevant decision-support systems
+after external validation and prospective testing.
+Acknowledgements This work was carried out at Vellore Institute of Technology, Chennai. The authors gratefully acknowledge the support, resources, and research environment provided by the institution, which made this study possible.
+Author contributions A.K. and A.Q.M. conceptualized and designed the study. A.K. developed the hybrid quantum neural
+network models and performed the experiments. A.Q.M. supervised the research work and contributed to methodology refinement and result analysis. S.H. assisted in data preprocessing, implementation support, and performance evaluation. P.T.V.
+contributed to validation, manuscript structuring, and critical revisions of the intellectual content. A.K. and A.Q.M. wrote
+the main manuscript text, and A.K. prepared the figures and tables. All authors reviewed and approved the final manuscript.
+Scientific Reports
+
+https://doi.org/10.1038/s41598-026-77383-y
+
+Article in Press
+
+Funding The authors declare that no funding was received for this study.
+Data availability The dataset used in this study is publicly available from The Cancer Imaging Archive (C-NMC 2019 collection) and has been cited in Reference41. The data supporting the findings of this study are available at ​h​t​t​p​s​:​/​/​w​w​w​.​c​a​n​c​e​r​
+i​m​a​g​i​n​g​a​r​c​h​i​v​e​.​n​e​t​/​c​o​l​l​e​c​t​i​o​n​/​c​-​n​m​c​-​2​0​1​9​/​a​n​d can also be provided by the authors upon reasonable request.
+
+Declarations
+Competing interests The authors declare no competing interests.
+Open Access This article is licensed under a Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International License, which permits any non-commercial use, sharing, distribution and reproduction in any medium or format, as
+long as you give appropriate credit to the original author(s) and the source, provide a link to the Creative Commons licence,
+and indicate if you modified the licensed material. You do not have permission under this licence to share adapted material
+derived from this article or parts of it. The images or other third party material in this article are included in the article’s Creative Commons licence, unless indicated otherwise in a credit line to the material. If material is not included in the article’s
+Creative Commons licence and your intended use is not permitted by statutory regulation or exceeds the permitted use, you
+will need to obtain permission directly from the copyright holder. To view a copy of this licence, visit ​h​t​t​p​:​/​/​c​r​e​a​t​i​v​e​c​o​m​m​o​
+n​s​.​o​r​g​/​l​i​c​e​n​s​e​s​/​b​y​-​n​c​-​n​d​/​4​.​0​/​​​​.​​​
+
+References
+1. Levis, M. FLT3 mutations in acute myeloid leukemia: what is the best approach in 2013? Hematol. 2013 Am. Soc.
+Hematol. Educ. Program. Book. 2013 (1), 220–226 (2013).
+2. Gilliland, D. G., Jordan, C. T. & Felix, C. A. The molecular basis of leukemia. ASH Educ. Program. Book. 2004 (1),
+80–97 (2004).
+3. Aksoy, M., Erdem, S. & Dinçol, G. Types of leukemia in chronic benzene poisoning. A study in thirty-four patients. Acta
+Haematol. 55(2), 65–72 (1976).
+4. Zheng, Y. et al. Galectins as potential emerging key targets in different types of leukemia. Eur. J. Pharmacol. 844, 73–78
+(2019).
+5. Löffler, H. & Gassmann, W. 3 Morphology and cytochemistry of acute lymphoblastic leukaemia. Baillière’s Clin.
+Haematol. 7 (2), 263–272 (1994).
+6. Aus, H. M. et al. Leukemia-related morphological features in blast cells. Cytometry 7(4), 365–370 (1986).
+7. Bernbeck, B. et al. Symptoms of childhood acute lymphoblastic leukemia: Red flags to recognize leukemia in daily
+practice. Klin. Padiatr. 221(06), 369–373 (2009).
+8. Jonsson, O. G., Sartain, P., Ducore, J. M. & Buchanan, G. R. Bone pain as an initial symptom of childhood acute
+lymphoblastic leukemia: association with nearly normal hematologic indexes. J. Pediatr. 117 (2), 233–237 (1990).
+9. Kavianpour, M., Ketabchi, N. & Saki, N. Prognostic significance of aberrant expression of CD markers in acute
+lymphoblastic leukemia. Memo. Mag. Eur. Med. Oncol. 10, 164–169 (2017).
+10. Ofran, Y. & Rowe, J. M. Treatment for relapsed acute myeloid leukemia: what is new? Curr. Opin. Hematol. 19 (2),
+89–94 (2012).
+11. Nishiyama, H., Inoue, T. & Mokuno, J., & Relative frequency and mortality rate of various types of leukemia in Japan.
+GANN Japanese J. Cancer Res. 60 (1), 71–81 (1969).
+12. El-Zine, M. A. Y., Alhadi, A. M., Ishak, A. A. & Al-Shamahy, H. A. Prevalence of different types of leukemia and
+associated factors among children with leukemia in children’s cancer units at Al-Kuwait Hospital. Sana’a City: a crosssectional study. Glob J. Ped Neonatol Car, 3(4). (2021).
+13. Nevo, S. & Tatarsky, I. Serum haptoglobin types and leukemia. Hum. Genet. 73, 240–244 (1986).
+14. Bennett, J. M. et al. The morphological classification of acute lymphoblastic leukaemia: Concordance among observers
+and clinical correlations. Br. J. Haematol. 47(4), 553–561 (1981).
+15. Onciu, M. Acute lymphoblastic leukemia. Hematol. Oncol. Clin. North Am. 23(4), 655–674 (2009).
+16. Bloomfield, C. D., Goldman, A. I., Alimena, G., Berger, R., Borgstrom, G. H., Brandt,L., … Garson, O. M. (1986).
+Chromosomal abnormalities identify high-risk and low-risk patients with acute lymphoblastic leukemia.
+17. Huang, I. C. et al. Child symptoms, parent behaviors, and family strain in long-term survivors of childhood acute
+lymphoblastic leukemia. Psychooncology 27(8), 2031–2038 (2018).
+18. Liu, W. et al. Behavioral symptoms and psychiatric disorders in child and adolescent long-term survivors of childhood
+acute lymphoblastic leukemia treated with chemotherapy only. Psychooncology 27(6), 1597–1607 (2018).
+
+Scientific Reports
+
+Article in Press
+
+https://doi.org/10.1038/s41598-026-77383-y
+
+19. Pui, C. H., Behm, F. G. & Crist, W. M. Clinical and biologic relevance of immunologic marker studies in childhood acute
+lymphoblastic leukemia. (1993).
+20. Garand, R., Béné, M. C. & Geil A new approach of acute lymphoblastic leukemia immunophenotypic classification:
+1984–1994 the GEIL experience. Leuk. Lymphoma. 13 (sup1), 1–5 (1994).
+21. Tiensiwakul, P., Lertlum, T., Nuchprayoon, I. & Seksarn, P. Immunophenotyping of acute lymphoblastic leukemia in
+pediatric patients by three-color flow cytometric analysis. Asian Pac. J. Allergy Immunol. 17 (1), 17 (1999).
+22. Hariprasath, S., Dharani, T. & Shaikh Mohammad, B. N. Automated detection of acute lymphocytic leukemia using blast
+cell morphological features. In 2nd International Conference on Advances in Science & Technology (ICAST). (2019),
+April.
+23. Labati, R. D., Piuri, V. & Scotti, F. All-IDB: The acute lymphoblastic leukemia image database for image processing. In
+2011 18th IEEE international conference on image processing (pp. 2045–2048). IEEE. (2011), September.
+24. Thanh, T. T. P., Vununu, C., Atoev, S., Lee, S. H. & Kwon, K. R. Leukemia blood cell image classification using
+convolutional neural network. Int. J. Comput. Theory Eng. 10(2), 54–58 (2018).
+25. Hendrawan, J., Halim, T. F., Gusman, J. B. & Budiharto, W. Hybrid deep learning model for acute lymphoblastic leukemia
+(ALL) detection using pre-trained ResNet-50 and Vision Transformer architecture. Procedia Comput. Sci. 269, 933–942.
+https://doi.org/10.1016/j.procs.2025.09.036 (2025).
+26. Muhammad, D., Salman, M., Keles, A. & Bendechache, M. ALL diagnosis: Can efficiency and transparency coexist? An
+explainble deep learning approach. Sci. Rep. 15, 12812. https://doi.org/10.1038/s41598-025-97297-5 (2025).
+27. Makem, M., Tamas, L. & Bușoniu, L. A reliable approach for identifying acute lymphoblastic leukemia in microscopic
+imaging. Front. Artif. Intell. 8, 1620252. https://doi.org/10.3389/frai.2025.1620252 (2025).
+28. Sahlol, A. T., Kollmannsberger, P. & Ewees, A. A. Efficient classification of white blood cell leukemia with improved
+swarm optimization of deep features. Sci. Rep. 10 (1), 2536 (2020).
+29. Gupta, A. et al. GCTI-SN: Geometry-inspired chemical and tissue invariant stain normalization of microscopic medical
+images. Med. Image Anal. 65, 101788 (2020).
+30. Duggal, R., Gupta, A., Gupta, R., Mallick, P. & Canada, Q. C. SD-layer: stain deconvolutional layer for CNNs in
+medical microscopic imaging. In Medical Image Computing and Computer Assisted Intervention– MICCAI 2017:
+20th International Conference, Quebec City, September 11–13, 2017, Proceedings, Part III 20 (pp. 435–443). Springer
+International Publishing. (2017).
+31. Gehlot, S., Gupta, A. & Gupta, R. SDCT-AuxNetθ: DCT augmented stain deconvolutional CNN with auxiliary classifier
+for cancer diagnosis. Med. Image. Anal. 61, 101661 (2020).
+32. Dang, Y., Jiang, N., Hu, H., Ji, Z. & Zhang, W. Image classification based on quantum K-nearest-neighbor algorithm.
+Quantum Inf. Process. 17, 1–18 (2018).
+33. Mathur, N. et al. Medical image classification via quantum neural networks. (2021). arXiv preprint arXiv:2109.01831.
+34. Lü, Y., Gao, Q., Lü, J., Ogorzałek, M. & Zheng, J. A quantum convolutional neural network for image classification. In
+2021 40th Chinese Control Conference (CCC) (pp. 6329–6334). IEEE. (2021), July.
+35. Cong, I., Choi, S. & Lukin, M. D. Quantum convolutional neural networks. Nat. Phys. 15 (12), 1273–1278 (2019).
+36. Zen, R. et al. Transfer learning for scalability of neural-network quantum states. Phys. Rev. E 101(5), 053301 (2020).
+37. Vedral, V. & Plenio, M. B. Basics of quantum computation. Prog. Quantum Electron. 22 (1), 1–39 (1998).
+38. Nielsen, M. A. & Chuang, I. L. Quantum computation and quantum information. Phys. Today. 54 (2), 60 (2001).
+39. Steane, A. Quantum computing. Rep. Prog. Phys. 61 (2), 117 (1998).
+40. Mari, A., Bromley, T. R., Izaac, J., Schuld, M. & Killoran, N. Transfer learning in hybrid classical-quantum neural
+networks. Quantum 4, 340 (2020).
+41. Gupta, A. & Gupta, R. ALL Challenge dataset of ISBI 2019 [Data set]. The Cancer Imaging Archive. (2019).
+Publisher’s note
+affiliations.
+
+Springer Nature remains neutral with regard to jurisdictional claims in published maps and institutional
+
+Authors and Affiliations
+Ayan Kumar1 · Abdul Quadir Md1 · H. Sabireen2 · T. V. Padmavathy1
+Abdul Quadir Md
+abdulquadir.md@vit.ac.in
+1
+
+School of Computer Science and Engineering, Vellore Institute of Technology, Chennai 600127, India
+
+Scientific Reports
+
+https://doi.org/10.1038/s41598-026-77383-y
+2
+
+Article in Press
+
+Department of Information Technology, Sri Sivasubramaniya Nadar College of Engineering, Kalavakkam
+603110, India
+
+Scientific Reports
+

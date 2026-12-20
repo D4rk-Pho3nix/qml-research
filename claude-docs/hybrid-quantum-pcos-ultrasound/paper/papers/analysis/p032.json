@@ -1,0 +1,7 @@
+{
+  "summary": "Proposes PQCNN, a parallel hybrid quantum-classical network for image classification, aimed at multi-class tasks where sequential hybrids lose accuracy and robustness. The abstract reports better accuracy and noise robustness than concatenative structures on binary datasets, and clearly improved accuracy on 5- and 10-class datasets.",
+  "key_method": "Classical-to-quantum transfer learning: a pretrained ResNet18 as the classical network, combined in parallel with a quantum layer (data encoding, variational quantum circuit, data decoding) and a classical layer. Evaluated on a cucumber plant dataset and MNIST.",
+  "introduction": "QNNs promise speedups but face NISQ hardware limits, barren plateaus and the curse of dimensionality. Hybrid networks pair small quantum circuits with classical networks. Existing serial hybrids limit expressivity and trainability, especially with many classes, which motivates a parallel structure.",
+  "conclusion": "not stated (conclusion section not found). The abstract claims PQCNN beats concatenative structures and gives significantly better accuracy on 5- and 10-class datasets.",
+  "shortcomings": "Authors admit serial hybrids have accuracy limits and NISQ devices are hard to use. No limits of PQCNN itself are stated because the conclusion was not found. Visible: few datasets (cucumber plant, MNIST); hardware versus simulator execution not stated; noise-robustness details not stated."
+}

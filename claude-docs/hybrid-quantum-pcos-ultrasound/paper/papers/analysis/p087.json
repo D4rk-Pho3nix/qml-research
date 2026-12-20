@@ -1,0 +1,7 @@
+{
+ "summary": "Prospective study of 59 PCOS patients and 56 controls using transvaginal shear wave elastography (SWE). PCOS ovaries showed more follicles, larger volume and higher stiffness (P < 0.001). SWE_mean of 12.5 kPa or more gave AUC 0.816 and correlated with AMH (r = 0.6776). A rat model probed fibrosis and basement membrane genes.",
+ "key_method": "Transvaginal 2D ultrasound and SWE (Mindray NuewaR9, 3-12 MHz) on cycle days 3-5 by one sonographer; Rotterdam-criteria PCOS versus age-matched controls; multivariate logistic regression. Rat PCOS model with histology, ELISA, qRT-PCR, western blot, transcriptomics and proteomics.",
+ "introduction": "not stated. From the abstract: PCOS is a common endocrine disorder, SWE is a noninvasive elasticity technique, and the study evaluates ovarian stiffness in PCOS and the biological mechanism behind increased stiffness.",
+ "conclusion": "Results support the value of SWE for PCOS diagnosis. Increased ovarian stiffness may be associated with altered basement membrane genes that mediate ovarian fibrosis. Authors say further work is needed to clarify gene function and validate wide clinical use of SWE.",
+ "shortcomings": "Admitted: gene functional mechanisms are not elucidated; wider clinical validation needed; the polycystic pattern is not unique to PCOS; some studies found no SWE difference. Seen: one hospital, one sonographer, April-October 2023 enrolment; rat findings may not transfer to humans."
+}

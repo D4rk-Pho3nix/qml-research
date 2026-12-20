@@ -1,0 +1,7 @@
+{
+  "summary": "Chest X-ray multi-label classifier combining hierarchical attention convolutional networks with a multi-label decoupling loss. On ChestX-ray14 it reports weighted F1 0.97, Hamming Loss 0.086 and AUC above 0.94 for all 14 pathologies.",
+  "key_method": "Adaptive dilated convolution (3x3 deformable kernels) for multi-scale lesions; channel-space dual-path attention for lung field partitioning and lesion localization; cross-scale skip connections; KL-divergence-constrained contrastive loss with orthogonal regularization to decouple 14 pathological features.",
+  "introduction": "Medical image analysis supports diagnosis, but multi-label classification suffers from coupled pathological features: co-occurring diseases confuse the feature space and cut accuracy. CheXNet-style single-label models ignore label associations. The paper seeks a feature decoupling mechanism for multi-label chest X-ray classification.",
+  "conclusion": "The architecture solves feature coupling in multi-label chest X-ray classification, reaching weighted F1 0.97 and Hamming loss 0.086 on ChestX-ray14. Future work: multimodal analysis, lightweight decoupling architectures, and anatomical priors for interpretability.",
+  "shortcomings": "Admitted: single data modality, high model computational complexity, insufficient interpretability of the decoupling process and clinical pathology. Visible: evaluation only on ChestX-ray14; no external validation or clinical testing stated in pack; no ablation or baseline figures in pack text."
+}

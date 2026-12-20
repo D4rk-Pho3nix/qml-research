@@ -1,0 +1,7 @@
+{
+  "summary": "Machine learning for non-invasive PCOS diagnosis from clinical, biochemical and ultrasound features structured to match the Rotterdam criteria. XGBoost beat ANN, SVM, LR and KNN. Clinical + USG + AMH gave AUC 0.9947 and accuracy 0.9553; Clinical + USG gave AUC 0.9852 and accuracy 0.9384.",
+  "key_method": "Compared ANN, SVM, LR, KNN and XGBoost, then developed XGBoost. Features were grouped as clinical, biochemical and ultrasound, and combinations were tested. Chi-square SelectKBest chose the top 10 features, checked with XGBoost importance, SHAP and expert clinical assessment. Follicle counts were most predictive.",
+  "introduction": "not stated (introduction section not found). The abstract frames the aim as faster, more accurate PCOS diagnosis, with attention to predictive performance and clinical applicability.",
+  "conclusion": "XGBoost with diverse feature sets advances PCOS diagnosis; ultrasound features, especially follicle count, were most predictive and, combined with clinical data, offer a reliable non-invasive alternative to biochemical tests. Subgroup exploration yields a fast, accurate diagnostic framework. Next steps: regulatory pathways, an EHR-compatible tool, and prospective validation.",
+  "shortcomings": "Admitted: perfect training scores raise overfitting concerns and independent-dataset validation is needed; one reported test result was lower (AUC 0.8364, F1 0.6349, accuracy 0.7890); prospective validation and regulatory work remain. Visible: data source and sample size not stated in pack."
+}

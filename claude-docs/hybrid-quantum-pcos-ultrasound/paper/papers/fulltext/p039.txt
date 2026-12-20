@@ -1,0 +1,960 @@
+Lean classical-quantum hybrid neural network model for
+image classification
+
+arXiv:2412.02059v3 [quant-ph] 27 May 2025
+
+Ao Liu,1 Cuihong Wen,1∗Jieci Wang,2†
+1
+College of information science and engineering, Hunan Normal University, Changsha,
+410081, China
+2
+
+Department of Physics and Key Laboratory of Low Dimensional Quantum Structures
+and Quantum Control of Ministry of Education, Hunan Normal University, Changsha,
+410081, China
+
+Abstract
+The integration of algorithms from quantum information with neural networks has
+enabled unprecedented advancements in various domains. Nonetheless, the application
+of quantum machine learning algorithms for image classification predominantly relies on
+traditional architectures such as variational quantum circuits. The performance of these
+models is closely tied to the scale of their parameters, with the substantial demand for
+parameters potentially leading to limitations in computational resources and a significant
+increase in computation time. In this paper, we introduce a Lean Classical-Quantum
+Hybrid Neural Network (LCQHNN), which achieves efficient classification performance
+with only four layers of variational circuits, thereby substantially reducing computational
+costs. Our experiments demonstrate that LCQHNN achieves 100%, 99.02%, and 85.55%
+classification accuracy on MNIST, FashionMNIST, and CIFAR-10 datasets. Under the
+same parameter conditions, the convergence speed of this method is also faster than that
+of traditional models. Furthermore, through visualization studies, it is found that the
+model effectively captures key data features during training and establishes a clear association between these features and their corresponding categories. This study confirms that
+the employment of quantum algorithms enhances the model’s ability to handle complex
+classification problems.
+
+1
+
+Introduction
+
+Neural Networks (NNs), as a vital machine learning tool, have achieved widespread success
+across various domains [1–6]. Extensive research has demonstrated the formidable capabilities of neural networks in pattern recognition, feature extraction, and classification decisionmaking [7–10]. However, the performance of traditional deep learning algorithms is intimately
+linked to the scale of the model and the size of the dataset. An increase in the scale of parameters can lead to constraints in computational resources and a significant escalation in
+computation time. Moreover, the optimization of hyperparameters presents a challenge, as
+there is currently no universally effective optimization method akin to gradient descent for
+hyperparameter optimization. When the parameter scale is large, the temporal cost of evaluating a set of hyperparameter configurations becomes exceedingly high. Recently, there has
+∗
+†
+
+E-mail: cuihongwen@hunnu.edu.cn
+E-mail: jieciwang@hunnu.edu.cn
+
+1
+
+been a notable increase in interest regarding the integration of neural networks with quantum
+technologies [11–17]. Quantum algorithms possess a range of distinctive advantages that have
+the potential to significantly enhance both the performance and efficiency of traditional computational methods [18–20]. For instance, Liu et al. proposed a hybrid quantum-classical convolutional neural network (QCCNN), which employs parametric quantum circuits to replace
+classical convolutional kernels, enabling the model to better extract patterns from complex
+data distributions [21]. Similarly, A. Senokosov et al. introduced parallel quantum layers
+(HQNN-Parallel) and quantum convolutional layers (HQNN-Quanv), demonstrating that hybrid models can outperform classical counterparts even with fewer trainable parameters [22].
+However, the same study also highlights that having fewer trainable parameters does not
+inherently guarantee more efficient execution in quantum machine learning (QML) models
+compared to classical ones. This limitation arises from the significantly higher computational
+overhead associated with quantum model training and inference.
+Variational Quantum Circuits (VQCs) constitute a class of quantum algorithms designed
+to solve optimization and machine learning problems through tunable parameterized quantum circuits [23–26]. Their core mechanism relies on optimizing a limited set of quantum
+gate parameters (typically maintaining controllable parameter scales) rather than relying on
+large-scale parameter accumulation to approximate optimal solutions. VQCs extract feature
+patterns through quantum entanglement hierarchies that are undetectable by classical neural
+networks [27], thereby significantly enhancing robustness against classical adversarial attacks
+and providing theoretical foundations for practical quantum advantages in machine learning [28]. Recent advancements in quantum machine learning have witnessed breakthroughs in
+two key technological pathways. On one hand, in the realm of hybrid quantum-classical feature
+engineering, Chen et al. [29] innovatively combined the multi-scale entanglement renormalization Ansatz with box-counting fractal feature extraction to construct a Quantum Convolutional Neural Network (QCNN). This network has demonstrated superior accuracy compared
+to classical Convolutional Neural Networks (CNNs) in medical imaging classification tasks
+for breast cancer. Moreover, the universality of this quantum feature engineering approach
+has been further validated in the field of high-energy physics. In particle collision event
+classification tasks [30], Chen et al. found that, with a comparable number of parameters,
+QCNNs outperformed classical CNNs [31] in both test accuracy and learning speed. On the
+other hand, to address the resource constraints of Noisy Intermediate-Scale Quantum (NISQ)
+devices, Zhou et al. proposed a hybrid quantum-classical Generative Adversarial Network
+(QGAN) [32]. This network innovatively employs image remapping techniques to transform
+complex multi-modal distributions into single-modal representations that are processable by
+quantum systems. The scheme successfully achieved high-quality reconstruction of MNIST
+and Fashion-MNIST images, marking a significant step toward the real-world deployment of
+quantum technologies.
+Although the participation of quantum algorithms can help models efficiently complete image classification tasks with limited computing resources, there are still many difficulties and
+limitations in specific applications [33, 34], mainly from the following two aspects. The ’curse
+of dimensionality’ poses a significant challenge in implementing quantum machine learning
+algorithms for image classification tasks [35–37]. Image data typically exhibits extremely high
+spatial dimensions, and encoding such data into quantum states requires substantial quantum bit resources. Specifically, a system composed of n qubits has a state space dimension
+of 2n , which implies that the quantum resources required for VQCs grow exponentially with
+increasing data dimensionality, far exceeding the processing capabilities of current NISQ hardware. Meanwhile, complex quantum systems are highly sensitive to noise, and increasing the
+depth of VQCs can lead to more noise accumulation. For instance, Wang et al. (2021) [38]
+demonstrated that noise in NISQ devices induces barren plateaus in the training landscape
+2
+
+(i.e., vanishing gradients). As the circuit depth of VQAs scales linearly with the number of
+qubits n, the parameter gradients vanish exponentially with n. In a parallel study, Aidan
+Pellow-Jarman et al. investigated the optimal circuit depth for the quantum approximate
+optimization algorithm (QAOA) and revealed that each additional layer introduces hardware
+noise [39]. Their experiments showed that task performance peaks at approximately six layers.
+Beyond this critical depth, noise accumulation dominates, leading to a gradual performance
+degradation. This noise-depth trade-off can be extended to high-dimensional tasks such as
+image classification. These studies indicate that the noise characteristics of current NISQ
+devices severely limit the scalability of quantum algorithms. Therefore, how to enhance algorithmic efficiency while ensuring the stability and reliability of quantum computing in image
+classification remains a critical challenge to be addressed.
+The development of effective quantum image classification models and the minimization of
+noise impact are critical research areas in machine learning. To realize quantum enhancement
+of image classification with limited hardware resources, this paper introduces a lean classicalquantum hybrid neural network (LCQHNN) for image classification. We employ classical
+multi-channel convolutional operators for nonlinear feature extraction from images. Compared
+to quantum convolution kernels, this approach offers superior hardware compatibility, ensuring better alignment with contemporary computing architectures. Meanwhile, we introduce
+a streamlined four-layer variational quantum circuit (VQC) module that effectively reduces
+quantum circuit complexity and mitigates noise sensitivity. By minimizing circuit depth and
+optimizing parameter sharing, our approach enhances stability and reliability, avoiding the
+decoherence errors and resource overhead often associated with parallel quantum circuits. Experimental results on public datasets demonstrate that LCQHNN significantly outperforms
+convolutional neural networks (CNNs) in terms of convergence speed and classification accuracy. Specifically, it achieved training convergence speeds that were 75% and 70.59% faster
+than those of CNNs with the same parameters on the MNIST and FashionMNIST datasets,
+while also achieving excellent accuracy on the test sets. In addition, we utilize Grad-CAM
+heat maps to visualize the prediction process of LCQHNN, revealing how it learns edge contours without prior knowledge. These visualizations enhance our understanding of the model’s
+decision-making process and validate its robustness in image recognition tasks.
+
+2
+
+Methodology
+
+2.1
+
+Introduction to the LCQHNN Algorithm
+
+Let’s first organize our theoretical framework. The quantum machine learning algorithm
+proposed in this study is a classical quantum classical process. We position the classical
+convolutional neural network at the front end of VQCs for feature extraction while reducing
+the spatial dimension to meet the quantum bit requirements of LCQHNN [40]. Although we
+have reduced the spatial dimension of the image, CNN maps the information that needs to
+be focused on to a higher feature dimension by increasing the number of channels, which is
+used to extract hidden features and improve accuracy [41]. Therefore, the features extracted
+by the CNN algorithm can be used as inputs for VQCs, where classical state data becomes
+quantum states. VQCs is the core of our algorithm, similar to the general approximation
+theorem in Artificial Neural Network. VQCs represents a circuit that can fit the objective
+function. During the training process, VQCs will repeat the feedforward process and compare
+the results with the true labels of the training data. By iteratively adjusting the parameters
+of the variational quantum circuit, the cost function is minimized in terms of the difference
+between the predicted label and the true label. Finally, the measurement results of the four
+qubits yield a set of 4-bit classical states. These classical data are then processed through a
+3
+
+*2
+MxM
+
+M/2 x M/2
+
+ReLU
+
+labels
+
+MSELoss
+
+a
+
+7x7x16
+
+28x28
+
+784
+
+c
+
+4
+
+d
+
+Q-Module
+
+CModule
+
+b
+
+outputs
+
+Normal Images
+
+Image processing
+Conv + Maxpool
+
+dropout + flatten
+BackPropagation
+
+Figure 1: Lean classical-quantum hybrid neural network structure for studying
+image classification. Firstly, feature extraction is performed using classical neural networks,
+and then the extracted features are passed on to VQCs for classification tasks. Finally, the
+quantum data is converted back to classical data through the measurement layer to obtain the
+final classification result.
+fully connected neural network for linear transformation, and subsequently normalized via the
+softmax activation function to produce a probabilistic distribution over all target classes.
+Prior to feature extraction, the input images undergo standardized preprocessing to ensure compatibility with the LCQHNN architecture. For the dataset used in the experiment
+mentioned in this paper, raw images are uniformly processed as follows.
+• Grayscale Normalization:
+– For grayscale datasets (MNIST/FashionMNIST), pixel values are linearly scaled
+from [0, 255] to [0.0, 1.0]:
+Inorm = Iraw /255.0
+– For RGB datasets (CIFAR-10), each channel is independently normalized:
+(c)
+(c)
+Inorm
+= Iraw
+/255.0,
+
+c ∈ {R, G, B}
+
+• Spatial Standardization:
+– MNIST/FashionMNIST images are resized to 28 × 28 pixels
+– CIFAR-10 images are resized to 32 × 32 pixels
+• Tensor Conversion:
+– MNIST/FashionMNIST: [1, 28, 28] (single channel)
+– CIFAR-10: [3, 32, 32] (RGB channels)
+
+4
+
+As shown in Figure 1, we construct the quantum algorithm model from five aspects to
+achieve image classification. Firstly, the feature extraction model of LCQHNN consists of two
+convolutional layers and two pooling layers. The convolutional layers are used to extract information to ensure reliable information transmission throughout the entire network architecture.
+Reducing the spatial dimension of the pooling layer can decrease the number of parameters
+and computational complexity in subsequent layers, making the network more efficient. In the
+second aspect, to ensure non-linear features, we added an activation layer composed of ReLU
+function between each convolutional layer and pooling layer. This work achieves nonlinear
+mapping of feature vectors. We assume that f is the input image, g is the convolution kernel,
+(i, j) are the coordinates of the input image, and (m, n) are the coordinates of the summation.
+P k−1
+P k−1
+2
+2
+So the convolution result should be (f ∗ g)(i, j) =
+k−1
+k−1 f (m, n)g(i − m, j − n).
+m=−
+
+2
+
+n=−
+
+2
+
+Where k is the size of the convolution kernel, we set it to 3. The formula for ReLU is max(0, x).
+We assume that W indow(i, j) represents a pooling window centered around (i, j), and P (i, j)
+is the value of the pooled output feature map at position (i, j). So the extracted feature
+results [42] are as follows.
+
+P (i, j) =
+
+max
+(m,n)∈Window(i,j)
+
+max(0,
+
+k−1
+
+k−1
+
+2
+X
+
+2
+X
+
+f (m, n)g(i − m, j − n))
+
+(1)
+
+m=− k−1
+n=− k−1
+2
+2
+
+Thirdly, after feature extraction, we set up a transition model composed of fully connected
+networks, which reduces the dimensionality of features from 256/400 to 4 to accommodate
+quantum computing constraints, the fully connected input dimension depends on the size of
+the initial input image. Due to the property of parameter sharing in convolutional neural
+networks, neurons in the network may develop complex co adaptation relationships. Therefore, we incorporate Dropout as a regularization technique into the module, which reduces co
+adaptation relationships among neurons by randomly discarding them. Intuitively described,
+it can be seen that each Dropout generates a different "sparse" network, which is equivalent
+to training many different networks and averaging their prediction results, which usually helps
+prevent overfitting of the training data by the network.
+Fourthly, we use quantum encoding technology to transform the 4-dimensional feature
+vector into a 4-dimensional 4-bit quantum state, followed by a series of carefully designed
+single bit operations. Finally, the quantum measurement results are processed through a fully
+connected network and softmax function to obtain the classification outcome. We will provide
+a detailed description of the quantum algorithm in Section 2.2.
+
+2.2
+
+Variational Quantum Circuit Architecture
+
+We employ quantum encoding techniques to process classical data [43]. Within the quantum
+deep learning model, the single-qubit unitary layer serves as the core structure for quantum
+state transformation, comprising a series of meticulously designed single-qubit operations [44].
+These operations include, but are not limited to rotation gates, phase gates, and Hadamard
+gates, which collectively act on qubits to facilitate efficient processing and learning of quantum data. In the encoding layer of LCQHNN, we introduce Hadamard (H) gates and U1
+gates for each qubit [45]. By appropriately selecting the rotation angle of the U1 gate in
+conjunction with the superposition characteristics of the H gate, we can effectively adjust and
+manipulate individual qubit states. Additionally, our model incorporates the controlled-not
+(CNOT) gate-a key multi-qubit operator that enables non-local state transfer through interactions between control and target qubits [46]. A notable feature of the CNOT gate is its
+parameter-free operation it relies solely on the current states of both qubits when they are in
+5
+
+a superposition state. The application of this CNOT gate results in entanglement between
+them, introducing powerful non-linear characteristics into quantum computation. Through
+this innovative encoding structure, as depicted in Figure 2, the LCQHNN not only achieves
+efficient quantum encoding of classical data but also fully leverages principles from quantum
+mechanics such as superposition and entanglement, significantly enhancing both its learning
+capacity and expressive power.
+
+Figure 2: Variational Quantum Circuit Structure. The encoding layer of this network
+introduces H gates and U1 gates to each qubit, enabling adjustment and manipulation of
+individual qubit states by selecting appropriate rotation angles for the U1 gates. The research
+model integrates CNOT gates, a crucial multi-qubit operator that facilitates non-local state
+transfer by controlling interactions between the control and target qubits.
+After the data have undergone the encoding phase, they proceed to a crucial transition
+step, the parametrized layer, which is composed of tunable quantum gates that can perform
+delicate adjustments and transformations on the quantum state. The core function of the
+parametrized layer is to capture and enhance the intrinsic features of the input data through
+the evolution of quantum states. Within this layer, each qubit undergoes a rotation around
+the Y-axis, achieved by applying RY gates. The parameters of the RY gates are trainable,
+determining the proximity of the qubits to the |0⟩ and |1⟩ basis states in the quantum state
+space [47]. The modulation of this proximity directly affects the model’s representational
+power, significantly influencing the depth and breadth of feature extraction. These parameters
+can be precisely adjusted through classical optimization algorithms to suit specific classification
+tasks. During the training process, the algorithm iteratively optimizes the parameters to
+minimize the discrepancy between the model’s predictions and the actual labels. This process
+not only enhances the model’s sensitivity to data features but also strengthens its capability
+to address complex classification problems. The VQCs algorithmic procedure is formulated in
+Equations (2-7).
+We first apply four Hadamard gates (H) to transform the four qubits from their initial
+state |0⟩ to a uniformly stacked state |ψ1 ⟩. Among them, Hadamard transforms |0⟩ into
+√1 (|0⟩ + |1⟩) [48].
+2
+|ψ1 ⟩ = H ⊗4 |0⟩⊗4
+
+(2)
+
+Then four single qubit rotation gates U1,i (δi) are applied to each qubit of |ψ1 ⟩. The rotation
+angle δi is twice the input data x[i]. This operation rotates the phase of each quantum bit by
+δi radians, thereby generating a new quantum state |ψ2 ⟩.
+|ψ2 ⟩ = U1,0 (δ0 ) ⊗ U1,1 (δ1 ) ⊗ U1,2 (δ2 ) ⊗ U1,3 (δ3 )|ψ1 ⟩(δi = 2 × x[i], i = 1, 2, 3, 4)
+
+(3)
+
+Here three controlled NOT gates (CNOT gates) are designed in VQCs for the application of
+|ψ2 ⟩. The CNOT gate CXi,j is controlled by the i-th quantum bit and targets the j-th quantum
+bit. This operation entangles the information between quantum bits together, resulting in a
+6
+
+new quantum state |ψ3 ⟩.
+|ψ3 ⟩ = CX0,1 · CX1,2 · CX2,3 |ψ2 ⟩
+
+(4)
+
+Afterwards, we apply four single qubit Y-axis rotation gates RY (ηi ) to each qubit of |ψ3 ⟩.
+The rotation angle ηi is a model parameter. This operation causes the state of each quantum
+bit to rotate by an angle of θi on the Y-axis of the Bloch sphere, thereby changing the phase
+and amplitude of the quantum state.
+|ψ4 ⟩ = RY (θi )⊗4 |ψ3 ⟩(i = 1, 2, 3, 4)
+
+(5)
+
+Then, we apply a series of CNOT gates to the |ψ4 ⟩ state, in order from right to left.
+This means that the rightmost quantum bit (3rd quantum bit) serves as the control bit first,
+followed by the 2nd quantum bit, and finally the 1st quantum bit. This sequential CNOT gate
+operation can be seen as an effect of "canceling" previous CNOT gate operations, as they are
+applied in the opposite order.
+|ψ5 ⟩ = CX2,3 · CX1,2 · CX0,1 |ψ4 ⟩
+
+(6)
+
+Finally, we apply Hadamard gates H0 to the first qubit of the |ψ5 ⟩ state, while keeping
+the other qubits unchanged (using unit gates I). This operation is typically used in the final
+stage of quantum circuits to prepare for measurements.
+|ψ6 ⟩ = H0 ⊗ I ⊗ I ⊗ I|ψ5 ⟩
+
+(7)
+
+To observe the impact of quantum gates and operations on the quantum state more intuitively, we have mapped the output states of the two circuits onto the Bloch sphere. The
+specific distribution of quantum states is shown in Figure 3. After the input bits pass through
+the H gates and U1 gates of the encoding circuit, they are uniformly distributed on the equatorial plane. At this point, the quantum bits are in an equal superposition state of the 0
+state and 1 state. The uniform distribution of quantum states implies that the quantum information is uniformly encoded in the quantum state space, which is beneficial for quantum
+entanglement and quantum error correction. Moreover, the uniform distribution of quantum
+states also indicates that our encoding strategy does not introduce any specific preferences
+when processing sample data. This is crucial for enhancing the model’s generalization capability. Such uniformity helps ensure that the model does not overfit to specific features in the
+training data, thereby maintaining high predictive accuracy and robustness when facing new,
+unseen data. Figure 3(b) illustrates the distribution of quantum states after rotation around
+the Y-axis. The parameters of the RY gate determine the final position of the quantum states
+on the Bloch sphere. Since the Bloch sphere can only represent a single quantum bit, a uniform distribution does not mean that there is no specific entanglement formed between the
+quantum bits.
+
+3
+
+Result
+
+3.1
+
+Preparations
+
+3.1.1
+
+Experimental Environment
+
+We conducted experiments on a server with a Xeon Gold 5315Y CPU and RTX3090 GPU,
+using Python 3.8.1, Pytorch 2.1.2, CUDA 11.8, Qiskit 1.0.2 [49, 50]. Qiskit is an open-source
+quantum computing software development kit (SDK) developed and maintained by the IBM
+Quantum team. It allows users to design, simulate, validate, and run quantum programs and
+algorithms on their simulators or real quantum computers. Qiskit provides a complete set of
+7
+
+Figure 3: Bloch sphere representation of encoded quantum states. (a) After the input
+qubit undergoes the encoding circuit with H and U1 gates, it becomes uniformly distributed
+on the equatorial plane of the Bloch sphere, at this point, the qubit is in a superposition state
+of |0⟩ and |1⟩. (b) The image displays the distribution of the quantum state after rotation
+around the y-axis. The parameter of the RY gate determines the final position of the quantum
+state on the Bloch sphere.
+tools for constructing quantum circuits, analyzing quantum information, and implementing
+quantum algorithms.
+Our experiment uses Qiskit to simulate quantum circuits on a classical computer and
+integrates Qiskit with Pytorch through the Aer plugin. This integration enables the direct
+use of PyTorch’s tensor operations in quantum circuits, as well as the utilization of PyTorch’s
+automatic differentiation function in quantum algorithms.
+3.1.2
+
+Datasets
+
+In order to evaluate the performance of the proposed image classification model, the MNIST,
+Fashion MNIST, and CIFAR-10 datasets were selected for experiments.
+MNIST (Modified National Institute of Standards and Technology database) is a large
+handwritten digit database created by Yann LeCun et al. in the 1990s [51]. It contains 60,000
+training samples and 10,000 test samples, each of which is a 28 × 28 pixel handwritten digit
+image ranging from 0 to 9. The images in the MNIST dataset are grayscale and have been
+centered and standardized to ensure that the format of each image is consistent. Due to the
+large amount of computing resources and time required for training and validation processes,
+we have chosen a subset of MNIST, which includes 2048 balanced training samples and 512
+balanced validation samples, respectively ("0" and "1"). We selected 1024 random samples as
+the test dataset to ensure the broad applicability of our method.
+FashionMNIST is a dataset provided by Zalando (a German fashion e-commerce platform)
+as an alternative to MNIST [52], aiming to provide a similar dataset structure but containing clothing images rather than handwritten digits. FashionMNIST contains 70,000 images,
+divided into 10 categories (such as T-shirts, pants, shoes, etc.), with 7000 images per category and a size of 28 × 28 pixels. In this study, we trained on 2048 images labeled with two
+categories ("pants" and "shirt"), validated with 512 images, and tested with 1024 images.
+Additionally, we used the CIFAR-10 dataset [53], which consists of 60,000 32 × 32 color
+images divided into 10 classes, with 6,000 images per class. For our binary classification task,
+we selected two classes ("airplane" and "car") from CIFAR-10. The training set included
+2048 images, the validation set included 512 images, and the test set included 1024 images.
+This selection allowed us to further evaluate the model’s performance on more complex, color
+images while maintaining a balanced dataset.
+8
+
+3.1.3
+
+Training Setting
+
+After converting the raw image data into feature maps, we trained the model using the Adam
+optimizer for 50 epochs with a batch size of 64 and a learning rate of 0.001. We determined a
+random seed of 42 to ensure the reproducibility of the algorithm.
+
+3.2
+
+Classification Analysis of Multiple Datasets
+
+To substantiate and evaluate the effectiveness of the methodologies proposed within this
+manuscript, we have selected accuracy (Acc) as the evaluative criterion to measure the performance of disparate models. The computation of accuracy is defined by Equation (2), where N
+denotes the total number of classes, T signifies the total number of samples, the true class of
+each sample is represented by yi , and the class predicted by the model is indicated by yˆi [54].
+PN
+
+i=1 Π(yˆi = yi )
+
+× 100%
+(8)
+T
+At the same time, we also compared the convergence speed of different models. Assuming
+EA represents the number of epochs for model A to converge and EB represents the number
+of epochs for model B to converge, the percentage improvement QAB in the convergence speed
+of model A compared to model B can be calculated using the following formula.
+
+
+EB − EA
+QAB =
+× 100%
+(9)
+EB
+Acc =
+
+Table 1: Model Architecture Comparison
+Model
+
+Architecture Description
+
+Number of parameters
+
+LCQHNN
+
+Variational Quantum Circuit (VQC)
+→ FC(4→2)
+
+4 + (4 × 2)
+
+CNN-4
+
+FC(4→1)
+→ FC(1→2)
+
+(4 × 1) + (1 × 2)
+
+CNN-8
+
+FC(4→2)
+→ FC(2→2)
+
+(4 × 2) + (2 × 2)
+
+CNN-16
+
+FC(4→4)
+→ FC(4→2)
+
+(4 × 4) + (4 × 2)
+
+= 8weights
+= 6weights
+= 12weights
+= 24weights
+
+We compared the LCQHNN against CNNs featuring fully connected modules with 4, 8,
+and 16 parameters, tracking the evolution of Accuracy throughout the training process. The
+classification module differences between models are shown in the Table 1, where the numerical
+suffix (4/8/16) denotes the parameter count of the first FC layer in the classical models.
+As can be seen from Figure 4(a), LCQHNN converges faster than a traditional cnn with 4
+variable parameters, and the accuracy exceeds 99% by the sixth epoch, which is 75% quicker
+than its CNNs counterpart with the same parameters. Traditional CNNs necessitate a larger
+number of parameters to match this performance. Figure 4(b) displays the accuracy of the
+four models after 10 epochs of training. It is apparent that the model introduced in this paper
+performs on par with, and occasionally exceeds, the capabilities of sophisticated traditional
+neural network models on the digit classification task. This hints at the VQCs’s superior
+linear transformation capacity in comparison to the classical fully connected layers, allowing
+9
+
+the model to concentrate on finer details, thereby attaining higher predictive precision. The
+data suggest that the LCQHNN possesses greater potential compared to conventional models.
+
+Figure 4: Experimental results on the MNIST dataset. (a) The comparison of the
+LCQHNN against traditional CNNs with varying numbers of parameters in terms of accuracy
+evolution during the training process was conducted following the unified setup described in
+the paper. (b) The accuracy of different models at the 10th epoch during training.
+Based on the previous experimental results, we trained four models on the more challenging
+FashionMNIST dataset and evaluated their classification accuracy on a separate test set,
+analogous to the structure of the previously discussed MNIST dataset. The experimental
+results are presented in Figure 5. Figure 5(a) illustrates the fluctuation in accuracy throughout
+the training process for all four models, with LCQHNN’s rapid convergence being particularly
+evident. The LCQHNN exceeded an accuracy threshold of 90% on the test set after only
+five epochs of training, representing a 70.59% improvement in convergence speed compared to
+traditional CNN models with an equivalent number of parameters. Even models with a larger
+array of parameters, such as CNN-8 and CNN-16, did not demonstrate such notable efficacy.
+This phenomenon can be attributed to VQCs’s adeptness at exploring high-dimensional feature
+spaces, facilitating quicker comprehension and adaptation to the underlying characteristics of
+the data. Figure 5(b) delineates each models precision on the FashionMNIST test set after
+ten epochs these outcomes substantiate that within an identical constrained training period,
+LCQHNN achieves superior classification precision, corroborating that incorporating quantum
+attributes significantly enhances classification proficiency within a reduced training duration.
+
+Figure 5: Experimental results on the FashionMNIST dataset. (a) Comparison of the
+accuracy change of LCQHNN training on the FashionMNIST dataset with traditional CNNs
+with different numbers of parameters. (b) The accuracy of each model on the FashionMNIST
+dataset after training for 10 epochs.
+
+10
+
+Table 2: Comparison of classification accuracy on public datasets.
+Model
+
+MNIST (10)
+
+MNIST (25)
+
+MNIST (50)
+
+FashionMNIST (10)
+
+FashionMNIST (25)
+
+FashionMNIST (50)
+
+LCQHNN (our)
+CNN-4
+CNN-8
+CNN-16
+
+100%
+86.33%
+99.61%
+99.8%
+
+100%
+99.22%
+100%
+100%
+
+100%
+100%
+100%
+100%
+
+96.88%
+76.56%
+91.41%
+90.43%
+
+98.24%
+91.41%
+95.12%
+96.48%
+
+99.02%
+93.95%
+96.68%
+98.24%
+
+Table 3: Performance comparison of LCQHNN with classical, quantum, and hybrid models
+on benchmark datasets.
+Model
+
+MNIST
+
+FashionMNIST
+
+CIFAR-10
+
+LCQHNN (our)
+CNN-16
+HQNN
+QNN
+
+100%
+100%
+100%
+85.93%
+
+99.02%
+98.24%
+99.12%
+78.13%
+
+85.55%
+83.89%
+83.79%
+60.93%
+
+The complete training data is presented in Table 2. The MNIST dataset is relatively
+straightforward and is primarily used to explore the quantum characteristics within the LCQHNN.
+In terms of experimental evaluation metrics, there is no significant difference compared with
+traditional CNNs. However, on the more complex FashionMNIST dataset, it is evident that
+the LCQHNN outperforms the other three traditional CNNs of varying complexities in both
+convergence speed and final accuracy. The results indicate that the final test accuracy of the
+LCQHNN on FashionMNIST is 0.78% higher than that of CNN-16, 2.34% higher than CNN-8,
+and shows a significant improvement of 5.07% over CNN-4.
+To further validate the generalizability of the LCQHNN model, we systematically compared
+it with current mainstream image classification architectures in benchmark tests. Among
+them, HQNN (Hybrid Quantum Neural Network) [50], as a similar hybrid architecture, is
+collaboratively constructed with classical convolutional modules and variational quantum circuits (VQCs), and its design paradigm originates from the cutting-edge research of the Qiskit
+machine learning team1 . QNN (Quantum Neural Network) [55], on the other hand, is a
+fully quantum circuit-based end-to-end architecture that does not integrate any classical computational units2 . By introducing the CIFAR-10 datasets, which contains complex textural
+features, this experiment aims to verify whether LCQHNN can maintain its architectural advantages when faced with visual tasks exhibiting significant cross-domain feature variations.
+As shown in Table 3, the experimental results demonstrate that in the binary classification
+task on CIFAR-10, our proposed LCQHNN achieves the best performance (85.55%) compared
+to CNN-16, HQNN, and QNN. Except for QNN, all other models achieve perfect accuracy
+on MNIST, highlighting the necessity of classical-quantum hybridization. On FashionMNIST,
+although HQNN achieves slightly higher accuracy than LCQHNN (99.12% vs. 99.02%), this result does not overshadow LCQHNN’s innovative architecture and its exceptional performance
+on CIFAR-10. The minor difference on FashionMNIST may be attributed to the dataset’s
+lower complexity, which aligns well with HQNN’s design. In contrast, LCQHNN’s ability to
+excel in both simple and highly complex tasks underscores its potential as a versatile and
+future-proof solution for advanced image classification challenges.
+Figure 6 illustrates the confusion matrices of LCQHNN across three datasets, highlighting
+its classification performance on varying image complexities. In the MNIST binary task, the
+model achieved 100% accuracy with zero misclassifications: all 512 negative samples ("0") and
+1
+
+Code available at: https://qiskit-community.github.io/qiskit-machine-learning/tutorials/05_
+torch_connector.html
+2
+Code available at: https://quict-docs.readthedocs.io/aa/latest/tutorials/algorithm/QNN
+
+11
+
+512 positive samples ("1") were perfectly categorized. For Fashion-MNIST, the model attained
+99.02% accuracy, with minor errors including 7 false positives (pants misclassified as shirts) and
+3 false negatives (shirts misclassified as pants). On the more challenging CIFAR-10 subset,
+LCQHNN achieved 85.55% accuracy in distinguishing airplanes from cars. While correctly
+identifying 443 airplanes (TN) and 433 cars (TP), it exhibited 69 false positives (airplanes
+misclassified as cars) and 79 false negatives (cars misclassified as airplanes), reflecting the
+dataset’s inherent complexity in fine-grained feature discrimination. These results demonstrate
+LCQHNN’s robustness in simple classification tasks and its competitive capability in complex
+scenarios, with errors primarily arising from subtle inter-class variations in advanced vision
+tasks.
+
+Figure 6: The confusion matrices of LCQHNN on two distinct datasets. In the binary
+classification task of MNIST (left), the model achieved 100% accuracy. On the Fashion-MNIST
+dataset (middle) and CIFAR-10 dataset, minor classification errors were observed.
+Although LCQHNN demonstrates promising performance on the Fashion-MNIST and
+CIFAR-10 datasets, its practical application is subject to several critical limitations. First,
+the experiments were conducted only on small-scale datasets (≤70k samples), and the model’s
+performance on larger-scale tasks (e.g., ImageNet) remains untested, potentially requiring architectural adaptations to handle increased data complexity. Second, the current evaluations
+rely on classical quantum simulators, which cannot fully replicate the noise characteristics of
+real quantum hardware. This discrepancy may lead to deviations between simulated results
+and actual performance in real-world quantum environments. Finally, it should be pointed
+out that our current model design is only for binary classification tasks, which to some extent
+limits its applicability to complex multi classification scenarios. We will investigate this issue
+in future work.
+
+3.3
+
+Visual Explanations
+
+Neural network models are frequently considered as black-box systems due to their inherently
+complex nonlinear transformations and opaque internal structural parameters. This lack of
+transparency prompts researchers to investigate the focal points of these models. To enhance
+our understanding of the model’s focus in this paper, we introduce Gradient-weighted Class
+Activation Mapping (Grad-CAM), an interpretability technique that leverages gradient information to identify regions in an image that contribute most significantly to the model’s
+predictions for a specific class. By combining gradients with activation maps from convolutional layers to generate Class Activation Maps (CAMs), areas with substantial activation are
+superimposed onto the original image, thereby highlighting regions that play a critical role in
+class prediction. We visualized the training process of MNIST and FashionMNIST through
+heat maps, which provide clearer insights into shifts in the model’s attention direction. We did
+not experiment on CIFAR-10 because the heat map visualization technique we used is specifically designed for grayscale images with a consistent pixel format. CIFAR-10 consists of color
+12
+
+images with a different spatial resolution (32 × 32 pixels) and channel structure (RGB), which
+makes it incompatible with our current visualization framework. The detailed computational
+formula is presented subsequently [56].
+We first calculated the partial derivative of the model output y with respect to the k-th
+convolutional layer output Ak . y is usually the score of the model for a specific category. This
+partial derivative represents the contribution of each convolutional layer output to the final
+classification result.
+∂y
+αk =
+(10)
+∂Ak
+Then, on the feature map Ak of the k-th convolutional layer, calculate the average of
+all partial derivatives αk within the window centered on (i, j). This average value ωk (i, j)
+represents the average contribution of the k-th convolutional layer to the final classification
+result within the window.
+ωk (i, j) =
+
+1
+Window Size
+
+X
+
+αk (m, n)
+
+(11)
+
+(m,n)∈Window(i,j)
+
+Finally, multiply the contribution degree ωk of all convolutional layers by their corresponding feature maps Ak , and sum up all layers. Then, apply the ReLU function to the results to
+ensure that only positive contributions are retained. The final G is a heatmap that displays
+the region in the input image that contributes the most to the classification results of a specific
+category.
+G = max(0,
+
+P
+
+k ωk A
+
+k
+
+
+
+)
+
+(12)
+
+The visualization interpretation results of the LCQHNN on the MNIST dataset are depicted in 7. We selected the last convolutional layer as the target layer to observe the significant areas the model uses for predictive concepts. Figure 7(a) presents the input original
+image, while Figures 6(b), 6(c), and 6(d) illustrate the visualization interpretation results of
+the model at different training stages. We use the heatmaps to represent the importance of
+various regions in the image for the target category. The closer the heatmap pixel color is to
+dark red, the more critical the model considers that area for predicting the target category.
+Initially, for the untrained model (Figure 7(b)), the visualization shows that the model’s focus
+is scattered and chaotic, with no discernible pattern. This indicates that the model’s initial
+cognition of the target category is inaccurate, and it has not yet learned effective features
+related to prediction. Subsequently, the model in the middle of training (Figure 7(c)) begins
+to learn some feature information from the training set data, the model starts to focus on the
+edge contours of the handwritten digits, signifying that it is gradually understanding some
+important features of the digit shapes through training. Finally, the model after completion
+of training (Figure 7(d)) shows that the areas of focus largely coincide with the shape of the
+handwritten digits. This demonstrates that the model has learned the feature information of
+the data and associated these features with the target categories after training. The model’s
+ability to accurately identify and locate the important areas of the handwritten digits confirms the effectiveness of the LCQHNN on this task. Moreover, this indicates the practicality
+of the VQCs in neural networks, enhancing the model’s expressive power and performance by
+combining classical and quantum computing advantages. By leveraging the unique features
+of quantum computing, VQCs can offer advantages in handling complex data patterns and
+tasks, providing superior predictive and interpretive capabilities.
+Furthermore, our investigation extends to visualizing the decision-making process of the
+LCQHNN on the FashionMNIST dataset. As depicted in Figure 8, the visualization outcomes allow us to distinctly perceive the progression of the model’s focal points of attention.
+13
+
+Figure 7: Visualization heatmap for model trained on MNIST dataset. (a) Original
+Images Input to the Model. (b) Visualization of Untrained Model. (c) Visualization of Model
+Trained for 25 Epochs. (d) Visualization of Model Trained for 50 Epochs.
+Initially, during the nascent training phase, the model’s attention was divided, and as the
+training progressed, the model gradually redirected its attention to the key components of the
+image, eventually accurately identifying the object in question. Nonetheless, contrary to the
+MNIST dataset, the heatmaps on FashionMNIST do not manifest a saturated phenomenon
+even after successive training iterations, a discrepancy potentially owing to the visual intricacy inherent in FashionMNIST images. By juxtaposing the heatmaps that evolve with each
+training epoch against the accuracy curves, a pronounced correlation emerges. As the model’s
+concentration on the predictive targets intensifies, there is a concomitant rise in test accuracy.
+This correlation substantiates that the model indeed seizes upon critical image data features
+throughout the training regimen, with these features being instrumental in the amelioration
+of classification proficiency. The visual analytics within this research not only offer a clear
+vantage point for deciphering the LCQHNN’s decision-making apparatus but also underscore
+the model’s capacity to refine its performance through attentive readjustments during the
+learning trajectory when confronted with sophisticated image data. These revelations furnish
+persuasive evidence for delving deeper into the nascent potential of quantum computation
+within the realm of deep learning, thereby establishing a groundwork for the innovation of
+hybrid quantum-classical models that are both more efficacious and precise.
+
+Figure 8: Visualization heatmap for model trained on FashionMNIST dataset. (a)
+Original Images Input to the Model. (b) Visualization of Untrained Model. (c) Visualization
+of Model Trained for 25 Epochs. (d) Visualization of Model Trained for 50 Epochs.
+
+14
+
+4
+
+Conclusion
+
+In this study, we propose an innovative hybrid model that integrates classical and quantum
+computing, named LCQHNN, and conduct an in-depth comparative analysis of it. The novelty
+of the LCQHNN model lies in its combination of the powerful feature extraction capabilities
+of traditional CNNs with the classification potential of VQCs. Specifically, the model first
+utilizes CNNs to extract feature information from images and then effectively hands off these
+features to VQCs for precise classification tasks. Experimental results demonstrate that the
+improved classical-quantum hybrid model exhibits superior performance in classification tasks
+across multiple public datasets, with enhancements in both recognition accuracy and convergence speed compared to traditional CNNs models with the same parameters. This means
+that the LCQHNN model combining classical networks and quantum computing can achieve
+higher accuracy and provide a reliable, flexible, and scalable deep learning method for image classification tasks. Additionally, we observed the model’s visual interpretation results,
+which show that the model effectively captured key data features during the training process
+and established associations with corresponding categories. This visual analysis highlights the
+capability of LCQHNN to enhance performance by fine-tuning its learning trajectory when
+dealing with complex image data. The LCQHNN framework holds significant promise for
+practical deployment in scenarios requiring high-precision and efficient image analysis. For instance, in medical diagnostics, it could enhance the detection of subtle anomalies in radiological
+images (e.g., early-stage tumors in MRI scans) by leveraging quantum-enhanced classification
+to reduce false negatives. In autonomous systems, such as self-driving vehicles, LCQHNN’s
+compactness and accuracy could improve real-time object recognition under dynamic environmental conditions. Despite its advantages, practical adoption of LCQHNN faces several
+challenges. First, current quantum hardware limitations, such as qubit decoherence, gate fidelity, and limited qubit counts, constrain the scalability of VQCs for large-scale datasets.
+Second, The LCQHNN’s reliance on transferring classical features (extracted by CNNs) to
+quantum circuits introduces a critical bottleneck: the dimensionality mismatch between highdimensional classical features and limited qubit resources. Current quantum encoders struggle
+to efficiently map complex image features (e.g., 512-dimensional CNN outputs) into low-qubit
+quantum states without significant information loss. This trade-off between encoding fidelity
+and quantum resource overhead may degrade performance in real-world scenarios with highresolution inputs. As quantum hardware advances, LCQHNN could emerge as a transitional
+framework that harmonizes classical and quantum paradigms, advancing AI solutions in domains where the interplay of precision and efficiency is critical.
+
+Acknowledgments
+This work was supported by the National Natural Science Foundation of China under Grants
+No. 12374408 and No. 12475051; the Natural Science Foundation of Hunan Province under
+grant No. 2023JJ30384; the science and technology innovation Program of Hunan Province
+under grant No. 2024RC1050; and the innovative research group of Hunan Province under
+Grant No. 2024JJ1006.
+Data availability: The datasets used and/or analysed during the current study available
+from the corresponding author on reasonable request.
+Code availability: The code and implementation details for this study are publicly
+available at https://github.com/LAAAAAAAAA/LCQHNN.
+
+15
+
+References
+[1] M. Jordan, T. Mitchell, Science 2015, 349 255.
+[2] Y. Sun, Q. Zhu, Y. Yang, C. Wang, T. Fan, J. Zhu, L. Chen, arXiv:2312.13583 2023.
+[3] D. P. Kingma, M. Welling, arXiv:1312.6114 2013.
+[4] I. J. Goodfellow, J. Pouget-Abadie, M. Mirza, B. Xu, D. Warde-Farley, S. Ozair,
+A. Courville, Y. Bengio, Advances in Neural Information Processing Systems 2014,
+27 2672.
+[5] A. Ho, A. Jain, P. Abbeel, arXiv:2006.11230 2020.
+[6] D. Rumelhart, G. Hinton, R. Williams, Nature 1986, 323 533.
+[7] A. Dosovitskiy, L. Beyer, A. Kolesnikov, D. Weissenborn, X. Zhai, T. Unterthiner, M. Dehghani, M. Minderer, G. Heigold, S. Gelly, J. Uszkoreit, N. Houlsby, arXiv:2010.11929
+2020.
+[8] K. He, X. Zhang, S. Ren, J. Sun, In Proceedings of the IEEE conference on computer
+vision and pattern recognition. 2016 770–778.
+[9] S. Hochreiter, J. Schmidhuber, Neural Computation 1997, 9 1735.
+[10] C. Subakan, M. Ravanelli, S. Cornell, M. Bronzi, J. Zhong, In ICASSP 2021 - 2021 IEEE
+International Conference on Acoustics, Speech and Signal Processing. 2021 21–25.
+[11] V. Dunjko, J. M. Taylor, H. J. Briegel, Phys. Rev. Lett. 2016, 117 130501.
+[12] S. Tamiya, H. Yamasaki, npj Quantum Information 2022, 8 90.
+[13] J. Jäger, R. V. Krems, Nature Communications 2023, 14 576.
+[14] F. Fan, Y. Shi, T. Guggemos, X. X. Zhu, IEEE Transactions on Neural Networks and
+Learning Systems 2024, 35 18145.
+[15] A. Wang, J. Hu, S. Zhang, L. Li, Quantum Information Processing 2024, 23 17.
+[16] P. Paayas, S. Sridevi, T. Kanimozhi, M. Valliammai, J. Mohanraj, N. Vinodh Kumar,
+A. Bakiya, N. Prasanna Kumar, M. Rithani, In 2023 14th International Conference on
+Computing Communication and Networking Technologies (ICCCNT). 2023 1–5.
+[17] Y. Tian, L. Che, X. Long, C. Ren, D. Lu, Advanced Quantum Technologies 2022, 5
+2200025.
+[18] L.-H. Gong, M.-L. Li, H. Cao, B. Wang, Laser Physics Letters 2024, 21, 5 055209.
+[19] A. Sebastianelli, D. A. Zaidenberg, D. Spiller, B. L. Saux, S. L. Ullo, IEEE Journal of
+Selected Topics in Applied Earth Observations and Remote Sensing 2022, 15 565.
+[20] F. Fan, Y. Shi, T. Guggemos, X. X. Zhu, IEEE Transactions on Neural Networks and
+Learning Systems 2024, 35, 12 18145.
+[21] J. Liu, K. H. Lim, K. L. Wood, W. Huang, C. Guo, H.-L. Huang, Science China Physics,
+Mechanics & Astronomy 2021, 64, 9 290311.
+
+16
+
+[22] A. Senokosov, A. Sedykh, A. Sagingalieva, B. Kyriacou, A. Melnikov, Machine Learning:
+Science and Technology 2024, 5, 1 015040.
+[23] J. Biamonte, P. Wittek, N. e. a. Pancotti, Nature 2017, 549 195.
+[24] J. Qi, C.-H. H. Yang, P.-Y. Chen, M.-H. Hsieh, npj Quantum Information 2023, 9 4.
+[25] Y. Bagoun, A. Zinedine, I. Berrada, In 2024 Sixth International Conference on Intelligent
+Computing in Data Sciences (ICDS). 2024 1–6.
+[26] S. Bhowmik, H. Thapliyal, In 2024 IEEE Computer Society Annual Symposium on VLSI
+(ISVLSI). 2024 634–639.
+[27] Y. Du, M.-H. Hsieh, T. Liu, S. You, D. Tao, PRX Quantum 2021, 2 040337.
+[28] M. T. West, S. M. Erfani, C. Leckie, M. Sevior, L. C. L. Hollenberg, M. Usman, Phys.
+Rev. Res. 2023, 5 023186.
+[29] G. Chen, Q. Chen, S. Long, W. Zhu, Z. Yuan, Y. Wu, Pattern Analysis and Applications.
+2023, 26, 2 655.
+[30] S. Y.-C. Chen, T.-C. Wei, C. Zhang, H. Yu, S. Yoo, Phys. Rev. Research 2022, 4 013231.
+[31] A. Krizhevsky, I. Sutskever, G. E. Hinton, In Advances in Neural Information Processing
+Systems, volume 25. 2012 1097–1105.
+[32] N. Zhou, T. Zhang, X. Xie, J.-Y. Wu, Signal Process. Image Commun. 2022, 110 116891.
+[33] J. R. McClean, S. Boixo, V. N. Smelyanskiy, R. Babbush, H. Neven, Nature Communications 2018, 9 1.
+[34] S. Chakrabarti, Y. Huang, T. Li, S. Feizi, X. Wu, In Advances in Neural Information
+Processing Systems, volume 32. 2019 6778–6789.
+[35] M. Schuld, N. Killoran, Phys. Rev. Lett. 2019, 122 040504.
+[36] H.-Y. Huang, M. Broughton, J. Cotler, S. Chen, J. Li, M. Mohseni, H. Neven, R. Babbush,
+R. Kueng, J. Preskill, J. R. McClean, Science 2022, 376, 6598 1182.
+[37] C. Zoufal, A. Lucchi, S. Woerner, npj Quantum Information 2019, 5, 1 103.
+[38] S. Wang, E. Fontana, M. Cerezo, K. Sharma, A. Sone, L. Cincio, P. J. Coles, Nature
+Communications 2021, 12, 1 6961.
+[39] A. Pellow-Jarman, S. McFarthing, I. Sinayskiy, D. K. Park, A. Pillay, F. Petruccione,
+Scientific Reports 2024, 14, 1 16011.
+[40] J. Y. Araz, M. Spannowsky, Phys. Rev. A 2022, 106 062423.
+[41] Y. Kim, arXiv:1408.5882 2014.
+[42] X. Zhang, X. Liu, Y. Huang, W. Lin, H. Zheng, R. Wada, A. Bonasera, Z. Chen, L. Chen,
+J. Han, R. Han, M. Huang, Q. Hu, Q. Leng, C. W. Ma, G. Qu, P. Ren, G. Tian, Z. Xu,
+Z. Yang, L. Zhang, Phys. Rev. C 2022, 105 034611.
+[43] J. C. Z. Castro, J. Larson, S. H. K. Narayanan, V. E. Colussi, M. A. Perlin, R. J. LewisSwan, Phys. Rev. A 2024, 110 052615.
+17
+
+[44] M. Kuś, I. Bengtsson, Phys. Rev. A 2009, 80 022319.
+[45] M. A. Yurtalan, J. Shi, M. Kononenko, A. Lupascu, S. Ashhab, Phys. Rev. Lett. 2020,
+125 180504.
+[46] F. Luis, A. Repollés, M. J. Martínez-Pérez, D. Aguilà, O. Roubeau, D. Zueco, P. J.
+Alonso, M. Evangelisti, A. Camón, J. Sesé, L. A. Barrios, G. Aromí, Phys. Rev. Lett.
+2011, 107 117203.
+[47] K. Kubo, Y. O. Nakagawa, S. Endo, S. Nagayama, Phys. Rev. A 2021, 103 052425.
+[48] R. Aurich, M. Sieber, F. Steiner, Phys. Rev. Lett. 1988, 61 483.
+[49] A. Paszke, S. Gross, F. Massa, A. Lerer, J. Bradbury, G. Chanan, T. Killeen, Z. Lin,
+N. Gimelshein, L. Antiga, A. Desmaison, A. Köpf, E. Yang, Z. DeVito, M. Raison, A. Tejani, S. Chilamkurthy, B. Steiner, L. Fang, J. Bai, S. Chintala, In Advances in Neural
+Information Processing Systems 32. 2019 8024–8035.
+[50] A. Javadi-Abhari, M. Treinish, K. Krsulich, C. J. Wood, J. Lishman, J. Gacon, S. Martiel, P. D. Nation, L. S. Bishop, A. W. Cross, B. R. Johnson, J. M. Gambetta,
+arXiv:2405.08810 2024.
+[51] Y. LeCun, L. Bottou, Y. Bengio, P. Haffner, Proceedings of the IEEE 1998, 86 2278.
+[52] H. Xiao, K. Rasul, R. Vollgraf, arXiv:1708.07747 2017.
+[53] A. Krizhevsky, G. Hinton, Handbook of Systemic Autoimmune Diseases 2009, 1, 4.
+[54] R. A. Fisher, Annals of Human Genetics 1936, 7 179.
+[55] E. Farhi, H. Neven, arXiv:1802.06002 2018.
+[56] R. R. Selvaraju, M. Cogswell, A. Das, R. Vedantam, D. Parikh, D. Batra, In Proceedings
+of IEEE International Conference on Computer Vision (ICCV). 2017 618–626.
+
+18
+
